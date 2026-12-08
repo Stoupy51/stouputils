@@ -336,7 +336,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		Also attempts best-effort cleanup of queue artifacts and the lock file
 		itself when it is safe to do so (no waiting clients and the lock is not held).
 		This avoids leaving behind ``<lock>.queue/`` and ``<lock>``
-		files when they are no longer in use.
+		files when nothing uses them.
 		"""
 		with suppress(Exception):
 			self.release()

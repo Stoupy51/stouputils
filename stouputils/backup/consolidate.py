@@ -82,7 +82,7 @@ def consolidate_backups(zip_path: str, destination_zip: str) -> None:
 def build_file_registry(backup_paths: list[str]) -> tuple[dict[str, tuple[str, zipfile.ZipInfo]], set[str]]:
 	""" The newest stored version of every file across backups, and the files some backup marked as deleted.
 
-	A file a backup deletes is no longer taken from older backups, while one stored in that same backup still counts.
+	A file a backup deletes is not taken from older backups, while one stored in that same backup still counts.
 
 	Args:
 		backup_paths: Backup ZIP files, newest first.

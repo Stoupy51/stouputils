@@ -27,3 +27,28 @@ def test_the_comment_freezing_a_long_file_is_reported_once_the_file_is_short(tmp
 	short: str = "# stouputils: ignore[long-file]\nx = 1\n\n"
 	assert found(tmp_path / "short.py", short, file_max_lines=5) == [(1, "unused-ignore")]
 
+
+def test_history_words_are_found_in_comments_and_docstrings(tmp_path: Path) -> None:
+	source: str = (
+		"# It is no longer needed\n"
+		"def f() -> None:\n"
+		"\t''' Previously a loop, formerly two. '''\n"
+		"\tx = 1  # Nowadays a constant\n"
+		"\ty = 'anymore'\n\n"
+	)
+	assert found(tmp_path / "a.py", source) == [(line, "narrative-words") for line in (1, 3, 3, 4)]
+
+
+def test_plain_used_to_and_run_time_states_are_left_alone_or_silenced(tmp_path: Path) -> None:
+	assert found(tmp_path / "a.py", "# A helper used to parse input, with a preview\nx = 1\n\n") == []
+	silenced: str = "# The parent is no longer listening  # stp: ignore[narrative-words]\nx = 1\n\n"
+	assert found(tmp_path / "b.py", silenced) == []
+	docstring: str = "def f() -> None:\n\t''' It no longer waits.\n\t'''  # stp: ignore[narrative-words]\n\n"
+	assert found(tmp_path / "c.py", docstring) == []
+
+
+def test_markdown_lines_are_checked_outside_code_fences(tmp_path: Path) -> None:
+	text: str = "\nIt was changed last year.\n\n```python\n# no longer here\n```\n\nIt is NOWADAYS fine.\n\n"
+	assert found(tmp_path / "a.md", text) == [(2, "narrative-words"), (8, "narrative-words")]
+	assert found(tmp_path / "b.md", text, per_file_ignores={"*.md": ["narrative-words"]}) == []
+

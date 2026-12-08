@@ -31,6 +31,7 @@ RULES: dict[str, str] = {
 	"dense-paragraph": "A run of statements with no blank or comment line between them, too long, branching and binding too much",
 	"constant-comment": "A module constant documented by a trailing comment instead of a docstring below it",
 	"long-file": "A Python file of more lines than the limit",
+	"narrative-words": "Words telling the history of the code instead of what it is, in comments, docstrings and Markdown",
 	"syntax-error": "A Python file the tokenizer or the parser rejects",
 	"unused-ignore": "A suppression comment naming no rule, an unknown one, or one it does not silence",
 }

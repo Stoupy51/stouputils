@@ -15,6 +15,7 @@ from dataclasses import replace
 from itertools import pairwise
 
 from .rules import CheckConfig, Suppression, Violation
+from .text import narrative_errors
 
 # Constants
 CLAUSE_ENDINGS: tuple[str, ...] = (".", "!", "?", ":", ";", ",")
@@ -213,6 +214,7 @@ def comment_errors(tokens: list[tokenize.TokenInfo], config: CheckConfig) -> Ite
 			message: str = f"comment longer than {config.comment_max_lines} lines, keep one line per comment"
 			yield Violation(comments[block_start][0], "long-comment", message)
 	yield from split_spans((number, text) for number, _, text in comments)
+	yield from narrative_errors((token.start[0], token.string) for token in tokens if token.type == tokenize.COMMENT)
 
 
 def docstring_layout_errors(tree: ast.Module, config: CheckConfig) -> Iterator[Violation]:
@@ -356,6 +358,7 @@ def docstring_errors(docstring: str, first_line: int, config: CheckConfig) -> It
 			yield Violation(number, "stranded-fragment", STRANDED_FRAGMENT)
 		previous, previous_indent = content, indent
 	yield from split_spans(prose)
+	yield from narrative_errors(prose)
 
 
 def split_spans(lines: Iterable[tuple[int, str]]) -> Iterator[Violation]:

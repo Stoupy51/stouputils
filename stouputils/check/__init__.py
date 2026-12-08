@@ -86,6 +86,10 @@ from .rules import (
 	Violation as Violation,
 )
 from .text import (
+	CODE_FENCE as CODE_FENCE,
+	NARRATIVE_WORDS as NARRATIVE_WORDS,
+	markdown_prose as markdown_prose,
+	narrative_errors as narrative_errors,
 	text_errors as text_errors,
 )
 
