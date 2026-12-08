@@ -16,6 +16,7 @@ from .scanner import CentralEntry, ZipScanner
 
 
 # Classes
+# Every recovered entry advances entry_index and adds its name to seen_names
 @dataclass
 class RecoveredArchive:
 	""" Archive being rebuilt, which decides what each recovered entry is named. """

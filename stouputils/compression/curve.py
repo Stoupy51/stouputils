@@ -29,6 +29,7 @@ METRIC_TOLERANCE: float = 0.01
 
 
 # Classes
+# Each held point narrows the slopes, and each written point moves where the line starts
 @dataclass
 class MetricCurve:
 	""" What one metric key has written so far, and the span of points it is holding back.
@@ -87,6 +88,7 @@ class MetricCurve:
 		self.pending = None
 
 
+# Every feed moves the corner it holds and the slopes still open
 @dataclass
 class CurveCompressor:
 	""" Thin a stream of metrics down to the corners of the line a viewer will draw through them.

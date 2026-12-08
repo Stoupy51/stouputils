@@ -183,4 +183,5 @@ ignore = [
 
 [tool.stouputils.check]
 ignore = ["long-docstring"]
+per-file-ignores = { "README.md" = ["narrative-words"] }
 

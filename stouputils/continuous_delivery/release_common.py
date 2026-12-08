@@ -19,6 +19,7 @@ from ..print.message import info, progress, warning
 from .cd_utils import clean_version, format_changelog, handle_response, version_to_float
 
 
+# Built by a platform's helper, then given its files by the release function
 @dataclass
 class PlatformConfig:
 	""" Configuration for a Git hosting platform release. """

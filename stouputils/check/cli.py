@@ -18,6 +18,7 @@ from pathlib import Path
 from ..config import StouputilsConfig as Cfg
 from .python import python_errors, suppressions
 from .rules import RULES, CheckConfig, Suppression, Violation
+from .text import text_errors
 
 # Constants
 BANNED_CHARACTERS: re.Pattern[str] = re.compile(
@@ -127,6 +128,7 @@ def check_file(path: Path, config: CheckConfig) -> list[Violation]:
 		if (char := found.group())
 	]
 
+	violations += text_errors(path.suffix, text, config)
 	silenced: list[Suppression] = []
 	if path.suffix == ".py":
 		violations += python_errors(text, config)

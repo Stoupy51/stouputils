@@ -67,6 +67,8 @@ from .python import (
 	docstring_layout_errors as docstring_layout_errors,
 	indentation_errors as indentation_errors,
 	is_docstring as is_docstring,
+	is_mutable_dataclass as is_mutable_dataclass,
+	mutable_dataclass_errors as mutable_dataclass_errors,
 	paragraph_errors as paragraph_errors,
 	paragraphs as paragraphs,
 	python_errors as python_errors,
@@ -84,5 +86,12 @@ from .rules import (
 	CheckConfig as CheckConfig,
 	Suppression as Suppression,
 	Violation as Violation,
+)
+from .text import (
+	CODE_FENCE as CODE_FENCE,
+	NARRATIVE_WORDS as NARRATIVE_WORDS,
+	markdown_prose as markdown_prose,
+	narrative_errors as narrative_errors,
+	text_errors as text_errors,
 )
 

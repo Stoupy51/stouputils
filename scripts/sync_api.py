@@ -206,7 +206,7 @@ class Syncer:
 
 	@staticmethod
 	def strip_marker(text: str, fqn: str) -> str:
-		""" Drop a previously generated marker block, matching it whole so nothing is left behind. """
+		""" Drop a generated marker block, matching it whole so nothing is left behind. """
 		stripped: str = MARKER_PATTERN.sub("", text)
 		if "__lazy_modules__" in stripped:
 			raise SystemExit(f"{fqn} declares __lazy_modules__ by hand, remove it and let this script own it")

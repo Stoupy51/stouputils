@@ -251,7 +251,7 @@ def _subprocess_wrapper[R](
 		# Execute the target function and put the result in the queue
 		result: R = func(*args, **kwargs)
 		if result_queue is not None:
-			# Use timeout to prevent blocking if parent is no longer listening (it may have terminated)
+			# Use timeout to prevent blocking if parent stopped listening (it may have terminated)
 			with suppress(Exception):
 				result_queue.put({"ok": True, "result": result}, timeout=5.0)
 
@@ -275,7 +275,7 @@ def _subprocess_wrapper[R](
 					pickle.loads(pickled)
 				except Exception:
 					pickled = None
-				# Use timeout to prevent blocking if parent is no longer listening
+				# Use timeout to prevent blocking if parent stopped listening
 				result_queue.put({
 					"ok": False,
 					"exc_type": e.__class__.__name__,

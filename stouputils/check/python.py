@@ -15,6 +15,7 @@ from dataclasses import replace
 from itertools import pairwise
 
 from .rules import CheckConfig, Suppression, Violation
+from .text import narrative_errors
 
 # Constants
 CLAUSE_ENDINGS: tuple[str, ...] = (".", "!", "?", ":", ";", ",")
@@ -81,6 +82,7 @@ def python_errors(source: str, config: CheckConfig) -> Iterator[Violation]:
 	yield from docstring_layout_errors(tree, config)
 	yield from constant_errors(tree, tokens)
 	yield from paragraph_errors(tree, source.splitlines(), config)
+	yield from mutable_dataclass_errors(tree, source.splitlines())
 	for node in statements(tree):
 		if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
 			yield from docstring_errors(node.value.value, node.lineno, config)
@@ -213,6 +215,7 @@ def comment_errors(tokens: list[tokenize.TokenInfo], config: CheckConfig) -> Ite
 			message: str = f"comment longer than {config.comment_max_lines} lines, keep one line per comment"
 			yield Violation(comments[block_start][0], "long-comment", message)
 	yield from split_spans((number, text) for number, _, text in comments)
+	yield from narrative_errors((token.start[0], token.string) for token in tokens if token.type == tokenize.COMMENT)
 
 
 def docstring_layout_errors(tree: ast.Module, config: CheckConfig) -> Iterator[Violation]:
@@ -317,6 +320,44 @@ def paragraphs(block: list[ast.stmt], lines: list[str]) -> Iterator[list[ast.stm
 		yield paragraph
 
 
+def mutable_dataclass_errors(tree: ast.Module, lines: list[str]) -> Iterator[Violation]:
+	""" Dataclasses that are not frozen, with no comment line directly above the decorator, ``lines`` being the source in lines.
+
+	>>> errors = lambda source: [v.line for v in mutable_dataclass_errors(ast.parse(source), source.splitlines())]
+	>>> body = "class A:\\n\\tx: int\\n"
+	>>> errors("@dataclass\\n" + body), errors("@dataclasses.dataclass(slots=True)\\n" + body), errors(body)
+	([1], [1], [])
+	>>> errors("@dataclass(frozen=True)\\n" + body), errors("# Grows as lines are read.\\n@dataclass\\n" + body)
+	([], [])
+	>>> errors("@dataclass(frozen=False)\\n" + body), errors("# Classes\\n@dataclass\\n" + body)
+	([1], [2])
+	"""
+	decorators: Iterator[ast.expr] = (
+		decorator for node in statements(tree) if isinstance(node, ast.ClassDef) for decorator in node.decorator_list
+	)
+	for decorator in decorators:
+		# A banner such as "# Classes" names a section, not what changes the fields
+		above: list[str] = lines[decorator.lineno - 2].split() if decorator.lineno > 1 else []
+		if is_mutable_dataclass(decorator) and not (above[:1] == ["#"] and len(above) > 2):
+			message: str = "dataclass that is not frozen, write a comment above it saying what changes its fields, or freeze it"
+			yield Violation(decorator.lineno, "mutable-dataclass", message)
+
+
+def is_mutable_dataclass(decorator: ast.expr) -> bool:
+	""" Whether a decorator is ``dataclass``, bare, called or reached through a module, without ``frozen=True``.
+
+	>>> [is_mutable_dataclass(ast.parse(source, mode="eval").body) for source in ("dataclass", "dc.dataclass(order=True)", "cache")]
+	[True, True, False]
+	>>> is_mutable_dataclass(ast.parse("dataclass(frozen=True)", mode="eval").body)
+	False
+	"""
+	function: ast.expr = decorator.func if isinstance(decorator, ast.Call) else decorator
+	name: str | None = function.attr if isinstance(function, ast.Attribute) else getattr(function, "id", None)
+	keywords: list[ast.keyword] = decorator.keywords if isinstance(decorator, ast.Call) else []
+	frozen: bool = any(keyword.arg == "frozen" and getattr(keyword.value, "value", None) is True for keyword in keywords)
+	return name == "dataclass" and not frozen
+
+
 def is_docstring(node: ast.stmt) -> bool:
 	""" Whether a statement is a bare string literal. """
 	return isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
@@ -356,6 +397,7 @@ def docstring_errors(docstring: str, first_line: int, config: CheckConfig) -> It
 			yield Violation(number, "stranded-fragment", STRANDED_FRAGMENT)
 		previous, previous_indent = content, indent
 	yield from split_spans(prose)
+	yield from narrative_errors(prose)
 
 
 def split_spans(lines: Iterable[tuple[int, str]]) -> Iterator[Violation]:

@@ -139,7 +139,7 @@ def numpy_segments_to_obj(
 			"",
 		]
 		obj_lines.extend(f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in verts)
-		# Faces are offset by all previously written vertices
+		# Faces are offset by all the vertices written so far
 		obj_lines.extend(f"f {a+1+vertex_offset} {b+1+vertex_offset} {c+1+vertex_offset}" for a, b, c in faces)
 		obj_lines.append("")
 

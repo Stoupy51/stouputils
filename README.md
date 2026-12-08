@@ -485,6 +485,9 @@ A directory expands to the files git tracks or does not ignore, and binary or no
 - Docstrings have no `Examples:` header, no type repeated in `Args:`, and at most 15 lines on a function or class.
 - A module docstring sits on line 1, and a constant is documented by a docstring below it rather than a trailing comment.
 - A run of statements with no blank or comment line between them spans 7 lines at most when it holds more than 2 `if`, loops, `try`, `with` or `match` and assigns more than 1 name.
+- A `.py` file has 600 lines at most, so that a growing file is split by what each part does.
+- A comment, a docstring or a `.md` line outside code fences does not tell the history of the code with `no longer`, `previously`, `formerly`, `anymore`, `used to be`, `nowadays`, `was changed` or `has been changed`, which say what the code was instead of what it is.
+- A `@dataclass` is `frozen=True`, or a comment line directly above its decorator says what changes its fields.
 
 ```bash
 stouputils check              # current directory
@@ -506,6 +509,7 @@ fragment-max-words = 2                            # 3 by default
 paragraph-max-lines = 10                          # 7 by default
 paragraph-max-branches = 3                        # 2 by default
 paragraph-max-bindings = 2                        # 1 by default
+file-max-lines = 800                              # 600 by default
 per-file-ignores = { "tests/**" = ["long-comment"], "*.json" = ["final-newlines"] }   # a pattern without "/" matches file names anywhere
 ```
 
@@ -517,7 +521,8 @@ stouputils check src --ignore tab-indentation,space-alignment --final-newlines .
 
 In a `.py` file, a comment silences rules by name, on its own line or for the whole file.
 On the closing line of a multi-line string it covers the whole string, which is how a docstring is reached.
-A rule such a comment names without silencing anything is reported as `unused-ignore`.
+A rule such a comment names without silencing anything is reported as `unused-ignore`, which is how a `long-file` comment is found once the file is short again.
+A line describing a state at run time, where `narrative-words` is wrong, takes `# stp: ignore[narrative-words]`, and a `.md` file takes `per-file-ignores`.
 
 ```python
 X = 1  # stp: ignore[banned-characters]
