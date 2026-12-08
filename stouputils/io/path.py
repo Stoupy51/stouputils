@@ -6,7 +6,10 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import os
+import secrets
 import shutil
+from collections.abc import Generator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import IO, Any
 
@@ -111,6 +114,56 @@ def super_open(file_path: str | Path, mode: str, encoding: str = "utf-8") -> IO[
 	if "b" in mode:
 		return open(file_path, mode)
 	return open(file_path, mode, encoding = encoding) # Always use utf-8 encoding to avoid issues
+
+# For files that a crash or a reader must never see half written
+@contextmanager
+def atomic_open(file_path: str | Path, mode: str = "w", encoding: str = "utf-8") -> Generator[IO[Any]]:
+	""" Open a file to write it whole, which takes the place of the old one only once the block ends without an error.
+
+	The content goes to a temporary file in the same directory, which is then renamed over the file:
+	a reader sees either the old content or the new one, and a process killed mid-write leaves the old one.
+	The new file keeps the permissions of the one it replaces, and the directory is created if it doesn't exist.
+
+	Args:
+		file_path: The path to the file
+		mode:      "w" for text, "wb" for bytes
+		encoding:  The encoding of a text file (default: "utf-8")
+	Returns:
+		The temporary file, ready to be written
+
+	>>> import tempfile
+	>>> folder = tempfile.mkdtemp()
+	>>> with atomic_open(f"{folder}/state.json") as f:
+	...     _ = f.write('{"ready": true}')
+	>>> with atomic_open(f"{folder}/state.json") as f:
+	...     _ = f.write('{"ready": fa')
+	...     raise ValueError("stopped mid-write")
+	Traceback (most recent call last):
+	...
+	ValueError: stopped mid-write
+	>>> read_file(f"{folder}/state.json"), os.listdir(folder)
+	('{"ready": true}', ['state.json'])
+	>>> shutil.rmtree(folder)
+	"""
+	assert mode in ("w", "wb"), f"atomic_open() writes a whole file, its mode is 'w' or 'wb', not {mode!r}"
+	file_path = clean_path(file_path)
+	directory: str = os.path.dirname(file_path) or "."
+	os.makedirs(directory, exist_ok=True)
+
+	# In the same directory, as os.replace() only renames within one filesystem
+	temporary: str = f"{directory}/.{os.path.basename(file_path)}.{secrets.token_hex(4)}.tmp"
+	try:
+		with open(temporary, mode.replace("w", "x"), encoding=None if "b" in mode else encoding) as f:
+			yield f
+			f.flush()
+			os.fsync(f.fileno())
+		if os.path.exists(file_path):
+			shutil.copymode(file_path, temporary)
+		os.replace(temporary, file_path)
+	except BaseException:
+		with suppress(FileNotFoundError):
+			os.remove(temporary)
+		raise
 
 def read_file(file_path: str | Path, encoding: str = "utf-8") -> str:
 	""" Read the content of a file and return it as a string

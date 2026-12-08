@@ -248,6 +248,7 @@ from .image import (
 from .io import (
 	LINK_TYPE_ALIASES as LINK_TYPE_ALIASES,
 	ask_link_type as ask_link_type,
+	atomic_open as atomic_open,
 	clean_path as clean_path,
 	confirm_or_abort as confirm_or_abort,
 	copytree_with_progress as copytree_with_progress,

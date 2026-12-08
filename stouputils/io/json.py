@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import IO, Any
 
-from .path import super_open
+from .path import atomic_open, super_open
 
 
 # JSON dump with indentation for levels
@@ -20,7 +20,8 @@ def json_dump(
 	max_level: int | None = 2,
 	indent: str | int = '\t',
 	suffix: str = "\n",
-	ensure_ascii: bool = False
+	ensure_ascii: bool = False,
+	atomic: bool = False
 ) -> str:
 	r""" Writes the provided data to a JSON file with a specified indentation depth.
 	For instance, setting max_level to 2 will limit the indentation to 2 levels.
@@ -32,6 +33,8 @@ def json_dump(
 		indent:       The indentation character (default: '\t')
 		suffix:       The suffix to add at the end of the string (default: '\n')
 		ensure_ascii: Whether to escape non-ASCII characters (default: False)
+		atomic:       Whether a path is written through :py:func:`~stouputils.io.path.atomic_open`,
+			so that no reader nor crash ever finds it half written (default: False)
 	Returns:
 		The content of the file in every case
 
@@ -69,7 +72,7 @@ def json_dump(
 	if file:
 		from pathlib import Path
 		if isinstance(file, (str, Path)):
-			with super_open(str(file), "w") as f:
+			with atomic_open(file) if atomic else super_open(file, "w") as f:
 				f.write(content)
 		else:
 			file.write(content)
