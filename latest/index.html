@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.13.0"
+    data-current="26.14.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.13.0</span>
+    <span>26.14.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -739,6 +739,9 @@ A directory expands to the files git tracks or does not ignore, and binary or no
 <li><p>Docstrings have no <code class="docutils literal notranslate"><span class="pre">Examples:</span></code> header, no type repeated in <code class="docutils literal notranslate"><span class="pre">Args:</span></code>, and at most 15 lines on a function or class.</p></li>
 <li><p>A module docstring sits on line 1, and a constant is documented by a docstring below it rather than a trailing comment.</p></li>
 <li><p>A run of statements with no blank or comment line between them spans 7 lines at most when it holds more than 2 <code class="docutils literal notranslate"><span class="pre">if</span></code>, loops, <code class="docutils literal notranslate"><span class="pre">try</span></code>, <code class="docutils literal notranslate"><span class="pre">with</span></code> or <code class="docutils literal notranslate"><span class="pre">match</span></code> and assigns more than 1 name.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">.py</span></code> file has 600 lines at most, so that a growing file is split by what each part does.</p></li>
+<li><p>A comment, a docstring or a <code class="docutils literal notranslate"><span class="pre">.md</span></code> line outside code fences does not tell the history of the code with <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">longer</span></code>, <code class="docutils literal notranslate"><span class="pre">previously</span></code>, <code class="docutils literal notranslate"><span class="pre">formerly</span></code>, <code class="docutils literal notranslate"><span class="pre">anymore</span></code>, <code class="docutils literal notranslate"><span class="pre">used</span> <span class="pre">to</span> <span class="pre">be</span></code>, <code class="docutils literal notranslate"><span class="pre">nowadays</span></code>, <code class="docutils literal notranslate"><span class="pre">was</span> <span class="pre">changed</span></code> or <code class="docutils literal notranslate"><span class="pre">has</span> <span class="pre">been</span> <span class="pre">changed</span></code>, which say what the code was instead of what it is.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">&#64;dataclass</span></code> is <code class="docutils literal notranslate"><span class="pre">frozen=True</span></code>, or a comment line directly above its decorator says what changes its fields.</p></li>
 </ul>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>stouputils<span class="w"> </span>check<span class="w">              </span><span class="c1"># current directory</span>
 stouputils<span class="w"> </span>check<span class="w"> </span>src<span class="w"> </span>tests
@@ -757,6 +760,7 @@ The nearest <code class="docutils literal notranslate"><span class="pre">pyproje
 <span class="n">paragraph-max-lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w">                          </span><span class="c1"># 7 by default</span>
 <span class="n">paragraph-max-branches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w">                        </span><span class="c1"># 2 by default</span>
 <span class="n">paragraph-max-bindings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w">                        </span><span class="c1"># 1 by default</span>
+<span class="n">file-max-lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">800</span><span class="w">                              </span><span class="c1"># 600 by default</span>
 <span class="n">per-file-ignores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"tests/**"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"long-comment"</span><span class="p">],</span><span class="w"> </span><span class="s2">"*.json"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"final-newlines"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1"># a pattern without "/" matches file names anywhere</span>
 </pre></div>
 </div>
@@ -766,7 +770,8 @@ The nearest <code class="docutils literal notranslate"><span class="pre">pyproje
 </div>
 <p>In a <code class="docutils literal notranslate"><span class="pre">.py</span></code> file, a comment silences rules by name, on its own line or for the whole file.
 On the closing line of a multi-line string it covers the whole string, which is how a docstring is reached.
-A rule such a comment names without silencing anything is reported as <code class="docutils literal notranslate"><span class="pre">unused-ignore</span></code>.</p>
+A rule such a comment names without silencing anything is reported as <code class="docutils literal notranslate"><span class="pre">unused-ignore</span></code>, which is how a <code class="docutils literal notranslate"><span class="pre">long-file</span></code> comment is found once the file is short again.
+A line describing a state at run time, where <code class="docutils literal notranslate"><span class="pre">narrative-words</span></code> is wrong, takes <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">stp:</span> <span class="pre">ignore[narrative-words]</span></code>, and a <code class="docutils literal notranslate"><span class="pre">.md</span></code> file takes <code class="docutils literal notranslate"><span class="pre">per-file-ignores</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># stp: ignore[banned-characters]</span>
 
 <span class="kd">def</span><span class="w"> </span><span class="nf">build</span><span class="p">():</span>
@@ -965,5 +970,5 @@ stouputils<span class="w"> </span>redirect<span class="w"> </span><span class="s
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=887e0c81"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script><script src="_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=6d603b1c"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script><script src="_static/treeview.js?v=265ad9b8"></script></body>
 </html>

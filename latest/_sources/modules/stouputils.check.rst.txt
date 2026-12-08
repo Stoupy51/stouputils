@@ -13,10 +13,16 @@ python
 ------------
 
 .. automodule:: stouputils.check.python
-   :members: CLAUSE_BOUNDARY, CLAUSE_ENDINGS, CONTROL_FLOW, EXAMPLES_HEADER, LAYOUT_TOKENS, NEW_ITEM, SPAN_DELIMITERS, STRANDED_FRAGMENT, SUPPRESSION, TYPED_ARGUMENT, bound_names, code_block_indent, comment_errors, constant_errors, directive_lines, docstring_errors, docstring_layout_errors, indentation_errors, is_docstring, paragraph_errors, paragraphs, python_errors, split_spans, statement_blocks, statements, strands_fragment, string_content_lines, suppression_from_comment, suppressions, tab_aligned_lines
+   :members: CLAUSE_BOUNDARY, CLAUSE_ENDINGS, CONTROL_FLOW, EXAMPLES_HEADER, LAYOUT_TOKENS, NEW_ITEM, SPAN_DELIMITERS, STRANDED_FRAGMENT, SUPPRESSION, TYPED_ARGUMENT, bound_names, code_block_indent, comment_errors, constant_errors, directive_lines, docstring_errors, docstring_layout_errors, indentation_errors, is_docstring, is_mutable_dataclass, mutable_dataclass_errors, paragraph_errors, paragraphs, python_errors, split_spans, statement_blocks, statements, strands_fragment, string_content_lines, suppression_from_comment, suppressions, tab_aligned_lines
 
 rules
 ----------
 
 .. automodule:: stouputils.check.rules
    :members: RULES, CheckConfig, Suppression, Violation
+
+text
+--------
+
+.. automodule:: stouputils.check.text
+   :members: CODE_FENCE, NARRATIVE_WORDS, markdown_prose, narrative_errors, text_errors
