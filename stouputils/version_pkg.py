@@ -31,7 +31,7 @@ from .config import StouputilsConfig as Cfg
 
 
 # Classes
-@dataclass
+@dataclass(frozen=True)
 class VersionPrinter:
 	""" Prints a package and its dependencies, either as a flat list or as a tree.
 	>>> VersionPrinter.dependency_name('msgspec[toml,yaml]>=0.20.0')

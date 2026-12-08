@@ -27,7 +27,7 @@ READ_SIZE: int = 65536
 
 
 # Classes
-@dataclass
+@dataclass(frozen=True)
 class FdChannel:
 	""" One redirected descriptor: where it pointed before, and the end the reader thread reads it from. """
 	fd: int

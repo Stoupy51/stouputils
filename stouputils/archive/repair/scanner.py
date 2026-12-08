@@ -43,6 +43,7 @@ class CentralEntry:
 	local_offset: int
 	""" Announced offset of the matching local header, used as a hint only. """
 
+# Only __post_init__ writes a field, once, to index the signatures of the archive it just read
 @dataclass
 class ZipScanner:
 	""" Read only view over the bytes of an archive, with every lookup tolerant to corruption.

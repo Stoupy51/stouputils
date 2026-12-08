@@ -32,6 +32,7 @@ RULES: dict[str, str] = {
 	"constant-comment": "A module constant documented by a trailing comment instead of a docstring below it",
 	"long-file": "A Python file of more lines than the limit",
 	"narrative-words": "Words telling the history of the code instead of what it is, in comments, docstrings and Markdown",
+	"mutable-dataclass": "A dataclass that is not frozen, with no comment above saying what changes its fields",
 	"syntax-error": "A Python file the tokenizer or the parser rejects",
 	"unused-ignore": "A suppression comment naming no rule, an unknown one, or one it does not silence",
 }

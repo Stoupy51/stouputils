@@ -52,3 +52,18 @@ def test_markdown_lines_are_checked_outside_code_fences(tmp_path: Path) -> None:
 	assert found(tmp_path / "a.md", text) == [(2, "narrative-words"), (8, "narrative-words")]
 	assert found(tmp_path / "b.md", text, per_file_ignores={"*.md": ["narrative-words"]}) == []
 
+
+def test_a_dataclass_is_frozen_or_says_what_changes_its_fields(tmp_path: Path) -> None:
+	bare: str = "from dataclasses import dataclass\n\n@dataclass\nclass A:\n\tx: int\n\n"
+	assert found(tmp_path / "a.py", bare) == [(3, "mutable-dataclass")]
+	assert found(tmp_path / "b.py", bare.replace("@dataclass\n", "@dataclass(frozen=True)\n")) == []
+	assert found(tmp_path / "c.py", bare.replace("@dataclass\n", "# Counted up by every call\n@dataclass(slots=True)\n")) == []
+	assert found(tmp_path / "d.py", bare.replace("@dataclass\n", "@dataclass(frozen=False)\n")) == [(3, "mutable-dataclass")]
+
+
+def test_a_mutable_dataclass_is_silenced_on_its_decorator(tmp_path: Path) -> None:
+	source: str = "from dataclasses import dataclass\n\n@dataclass  # stp: ignore[mutable-dataclass]\nclass A:\n\tx: int\n\n"
+	assert found(tmp_path / "a.py", source) == []
+	whole_file: str = "# stouputils: ignore[mutable-dataclass]\n" + source.replace("  # stp: ignore[mutable-dataclass]", "")
+	assert found(tmp_path / "b.py", whole_file) == []
+

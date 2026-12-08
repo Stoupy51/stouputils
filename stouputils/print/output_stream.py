@@ -27,6 +27,7 @@ REDRAW_CHECKPOINT_SECONDS: float = 60.0
 
 
 # Classes
+# Every token fed moves the mode and the buffer of the line being written
 @dataclass
 class LineState:
 	""" Where a non-terminal output stands in the line one thread is writing, so it receives what a terminal ends up showing.
@@ -126,6 +127,7 @@ class LineState:
 		return remaining
 
 
+# Its lines are updated as threads write, and __post_init__ reads whether the output is a terminal
 @dataclass
 class TeeTarget:
 	""" One output of a :class:`TeeMultiOutput`, with how it is written to and which thread it listens to. """

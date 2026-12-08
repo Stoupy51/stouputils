@@ -487,6 +487,7 @@ A directory expands to the files git tracks or does not ignore, and binary or no
 - A run of statements with no blank or comment line between them spans 7 lines at most when it holds more than 2 `if`, loops, `try`, `with` or `match` and assigns more than 1 name.
 - A `.py` file has 600 lines at most, so that a growing file is split by what each part does.
 - A comment, a docstring or a `.md` line outside code fences does not tell the history of the code with `no longer`, `previously`, `formerly`, `anymore`, `used to be`, `nowadays`, `was changed` or `has been changed`, which say what the code was instead of what it is.
+- A `@dataclass` is `frozen=True`, or a comment line directly above its decorator says what changes its fields.
 
 ```bash
 stouputils check              # current directory

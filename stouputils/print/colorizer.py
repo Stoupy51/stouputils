@@ -18,7 +18,7 @@ from ..config import StouputilsConfig as Cfg
 
 
 # Classes
-@dataclass
+@dataclass(frozen=True)
 class WordColorizer:
 	""" Colors the tokens of a text, one word at a time.
 	>>> WordColorizer().colorize_text("Found 42 items") == f"Found {Cfg.MAGENTA}42{Cfg.RESET} items"

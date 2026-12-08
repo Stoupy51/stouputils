@@ -67,6 +67,8 @@ from .python import (
 	docstring_layout_errors as docstring_layout_errors,
 	indentation_errors as indentation_errors,
 	is_docstring as is_docstring,
+	is_mutable_dataclass as is_mutable_dataclass,
+	mutable_dataclass_errors as mutable_dataclass_errors,
 	paragraph_errors as paragraph_errors,
 	paragraphs as paragraphs,
 	python_errors as python_errors,
