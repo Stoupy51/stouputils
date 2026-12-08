@@ -9,7 +9,6 @@
 - :py:func:`~path.relative_path`: Get the relative path of a file relative to a given directory
 - :py:func:`~path.super_copy`: Copy a file (or a folder) from the source to the destination (always create the directory)
 - :py:func:`~path.super_open`: Open a file with the given mode, creating the directory if it doesn't exist (only if writing)
-- :py:func:`~path.atomic_open`: Open a file to write it whole, which no reader nor crash ever finds half written
 - :py:func:`~path.replace_tilde`: Replace the "~" by the user's home directory
 - :py:func:`~path.clean_path`: Clean the path by replacing backslashes with forward slashes and simplifying the path
 - :py:func:`~redirect.copytree_with_progress`: Copy a directory tree with a colored progress bar
@@ -56,7 +55,6 @@ from .json import (
 	json_load as json_load,
 )
 from .path import (
-	atomic_open as atomic_open,
 	clean_path as clean_path,
 	get_root_path as get_root_path,
 	read_file as read_file,
