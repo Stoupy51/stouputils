@@ -99,6 +99,7 @@ from .check import (
 	suppression_from_comment as suppression_from_comment,
 	suppressions as suppressions,
 	tab_aligned_lines as tab_aligned_lines,
+	text_errors as text_errors,
 )
 from .collections import (
 	FeistelHelpers as FeistelHelpers,

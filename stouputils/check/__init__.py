@@ -85,4 +85,7 @@ from .rules import (
 	Suppression as Suppression,
 	Violation as Violation,
 )
+from .text import (
+	text_errors as text_errors,
+)
 

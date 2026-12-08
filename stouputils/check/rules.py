@@ -30,6 +30,7 @@ RULES: dict[str, str] = {
 	"module-docstring-position": "A module docstring below line 1",
 	"dense-paragraph": "A run of statements with no blank or comment line between them, too long, branching and binding too much",
 	"constant-comment": "A module constant documented by a trailing comment instead of a docstring below it",
+	"long-file": "A Python file of more lines than the limit",
 	"syntax-error": "A Python file the tokenizer or the parser rejects",
 	"unused-ignore": "A suppression comment naming no rule, an unknown one, or one it does not silence",
 }
@@ -134,6 +135,8 @@ class CheckConfig:
 	""" Most branching or looping statements a paragraph over ``paragraph_max_lines`` may hold. """
 	paragraph_max_bindings: int = 1
 	""" Most names a paragraph over both other limits may assign at its own level, the state its reader carries along. """
+	file_max_lines: int = 600
+	""" Most lines a Python file may have. """
 
 	def __post_init__(self) -> None:
 		named: set[str] = {*self.ignore, *(rule for rules in self.per_file_ignores.values() for rule in rules)}
