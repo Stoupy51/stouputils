@@ -176,24 +176,45 @@ def unpack_payload(payload: JsonDict) -> Any:
 	raise pickle.loads(pickled) from remote
 
 
-def kill_process_tree(process: "Process") -> None:
-	""" Stop a process and every process it started, terminating them first and killing whatever outlives three seconds. """
-	if not process.is_alive():
+def kill_process_tree(process: "Process | int", timeout: float = 3.0) -> None:
+	""" Stop a process and every process it started, terminating them first and killing whatever outlives ``timeout`` seconds.
+
+	The whole tree is listed before anything is stopped, so a child is stopped even when its parent exits first.
+	It blocks until the tree is gone: from an asyncio loop, call it through :py:func:`asyncio.to_thread`.
+
+	Args:
+		process: A :py:class:`multiprocessing.Process`, joined once stopped,
+			or the pid of any process, such as :py:attr:`subprocess.Popen.pid`
+		timeout: Seconds each process is given to exit once terminated, before it is killed
+
+	>>> import subprocess
+	>>> child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+	>>> kill_process_tree(child.pid)
+	>>> child.wait(timeout=5) is not None
+	True
+	"""
+	if not isinstance(process, int):
+		if process.is_alive() and process.pid is not None:
+			kill_process_tree(process.pid, timeout)
+			process.join()
 		return
-	process.terminate()
-	time.sleep(0.5)
-	if process.is_alive():
-		import psutil
-		proc = psutil.Process(process.pid)
-		procs = [proc, *proc.children(recursive=True)]
-		for p in procs:
-			with suppress(Exception):
-				p.terminate()
-		_, alive = psutil.wait_procs(procs, timeout=3)
-		for p in alive:
-			with suppress(Exception):
-				p.kill()
-	process.join()
+
+	import psutil
+	try:
+		parent = psutil.Process(process)
+		tree: list[psutil.Process] = [parent, *parent.children(recursive=True)]
+	except psutil.NoSuchProcess:
+		return
+
+	for each in tree:
+		with suppress(psutil.NoSuchProcess):
+			each.terminate()
+	_, alive = psutil.wait_procs(tree, timeout=timeout)
+
+	for each in alive:
+		with suppress(psutil.NoSuchProcess):
+			each.kill()
+	psutil.wait_procs(alive, timeout=timeout)
 
 
 # "Private" function for subprocess wrapper (must be at module level for pickling on Windows)

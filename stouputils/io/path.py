@@ -5,9 +5,15 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import io
 import os
+import secrets
 import shutil
+import stat
+import sys
+from contextlib import suppress
 from pathlib import Path
+from types import TracebackType
 from typing import IO, Any
 
 
@@ -92,25 +98,164 @@ def super_copy(src: str | Path, dst: str | Path, create_dir: bool = True, symlin
 	return dst
 
 # For easy file management
-def super_open(file_path: str | Path, mode: str, encoding: str = "utf-8") -> IO[Any]:
+def super_open(file_path: str | Path, mode: str, encoding: str = "utf-8", atomic: bool = True) -> IO[Any]:
 	""" Open a file with the given mode, creating the directory if it doesn't exist (only if writing)
+
+	In ``"w"`` or ``"wb"`` mode the file is written atomically: the content goes to a temporary file beside it,
+	which takes its place once closed. A reader sees the old content or the new one, never half of it,
+	and a process killed mid-write, or a ``with`` block that raises, leaves the old file.
+	The new file keeps the permissions and the owner of the old one, and a symlink keeps pointing to it.
+	A hard-linked file, a device, a pipe, or a file whose owner this process cannot give back is written in place.
+	Atomic does not mean durable: call ``os.fsync(f.fileno())`` before closing a file that must survive a power cut.
 
 	Args:
 		file_path: The path to the file
 		mode:      The mode to open the file with, ex: "w", "r", "a", "wb", "rb", "ab"
 		encoding:  The encoding to use when opening the file (default: "utf-8")
+		atomic:    Whether "w" and "wb" write atomically, False for a file read while written, such as a log (default: True)
 	Returns:
 		The file object, ready to be used
+
+	>>> import tempfile
+	>>> folder = tempfile.mkdtemp()
+	>>> with super_open(f"{folder}/state.json", "w") as f:
+	...     _ = f.write('{"ready": true}')
+	>>> with super_open(f"{folder}/state.json", "w") as f:
+	...     _ = f.write('{"ready": fa')
+	...     raise ValueError("stopped mid-write")
+	Traceback (most recent call last):
+	...
+	ValueError: stopped mid-write
+	>>> read_file(f"{folder}/state.json"), os.listdir(folder)
+	('{"ready": true}', ['state.json'])
+	>>> shutil.rmtree(folder)
 	"""
 	# Make directory
 	file_path = clean_path(file_path)
 	if "/" in file_path and ("w" in mode or "a" in mode):
 		os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
+	# Write under a temporary name, unless only a write in place keeps the file what it is
+	if atomic and mode in ("w", "wt", "wb") and (target := _replaceable(file_path)):
+		with suppress(PermissionError):
+			raw = _ReplacingFile(*target)
+			if "b" in mode:
+				return _ReplacingBytes(raw)
+			return _ReplacingText(raw, encoding)
+
 	# Open file and return
 	if "b" in mode:
 		return open(file_path, mode)
 	return open(file_path, mode, encoding = encoding) # Always use utf-8 encoding to avoid issues
+
+# Function that says which file a rename may replace for a path
+def _replaceable(file_path: str) -> tuple[str, os.stat_result | None] | None:
+	""" The file a rename may replace when writing a path, a symlink's target rather than the link, with its status if it exists.
+
+	Args:
+		file_path: The path to write
+	Returns:
+		The path to rename over and its status, None when only a write in place keeps the file what it is
+
+	>>> _replaceable("a/path/that/does/not/exist.json")
+	('a/path/that/does/not/exist.json', None)
+	"""
+	try:
+		status: os.stat_result = os.lstat(file_path)
+		if stat.S_ISLNK(status.st_mode):
+			file_path = os.path.realpath(file_path)
+			status = os.stat(file_path)
+	except FileNotFoundError:
+		return file_path, None
+
+	# A device or a pipe is written in place, and a hard link renamed over would leave the other names the old content
+	if not stat.S_ISREG(status.st_mode) or status.st_nlink > 1:
+		return None
+	return file_path, status
+
+# The file super_open() writes under a temporary name
+class _ReplacingFile(io.FileIO):
+	""" A temporary file beside the one it replaces, renamed over it once closed, or removed when its ``with`` block raised. """
+
+	def __init__(self, target: str, status: os.stat_result | None) -> None:
+		""" Create the temporary file, with the permissions and the owner of the file it replaces.
+
+		Args:
+			target: The file to replace once closed
+			status: The status of that file, None if it doesn't exist yet
+		Raises:
+			PermissionError: The directory refuses a new file, or the owner of the old one cannot be given back
+		"""
+		# In the same directory, as os.replace() only renames within one filesystem
+		self.temporary: str = f"{os.path.dirname(target) or '.'}/.{os.path.basename(target)}.{secrets.token_hex(4)}.tmp"
+		""" Where the content goes until the file is closed """
+		self.failed: bool = False
+		""" Whether the block writing the file raised, which keeps the old one """
+		super().__init__(self.temporary, "x")
+		self.name = target
+
+		if status and sys.platform != "win32":
+			try:
+				os.chmod(self.fileno(), stat.S_IMODE(status.st_mode))
+				created: os.stat_result = os.fstat(self.fileno())
+				if (created.st_uid, created.st_gid) != (status.st_uid, status.st_gid):
+					os.chown(self.fileno(), status.st_uid, status.st_gid)
+			except PermissionError:
+				self.failed = True
+				self.close()
+				raise
+
+	def close(self) -> None:
+		""" Rename the temporary file over the one it replaces, or remove it if its ``with`` block raised. """
+		if self.closed:
+			return
+		super().close()
+		if self.failed:
+			os.remove(self.temporary)
+			return
+
+		# Windows refuses to rename over a file another process holds open, as a sticky directory over another user's file
+		try:
+			os.replace(self.temporary, str(self.name))
+		except PermissionError:
+			try:
+				shutil.copyfile(self.temporary, str(self.name))
+			finally:
+				os.remove(self.temporary)
+
+# The text file super_open() returns for a "w" mode
+class _ReplacingText(io.TextIOWrapper):
+	""" A text file whose content takes the place of the old one once closed, unless its ``with`` block raised. """
+
+	def __init__(self, replacing: _ReplacingFile, encoding: str) -> None:
+		super().__init__(io.BufferedWriter(replacing), encoding=encoding)
+		self.replacing: _ReplacingFile = replacing
+
+	@property
+	def mode(self) -> str:
+		""" The mode super_open() was given, as open() tells it """
+		return "w"
+
+	def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None:
+		self.replacing.failed = exc_type is not None
+		super().__exit__(exc_type, exc_val, exc_tb)
+
+# The binary file super_open() returns for a "wb" mode
+class _ReplacingBytes(io.BufferedWriter):
+	""" A binary file whose content takes the place of the old one once closed, unless its ``with`` block raised. """
+
+	def __init__(self, replacing: _ReplacingFile) -> None:
+		super().__init__(replacing)
+		self.replacing: _ReplacingFile = replacing
+
+	@property
+	def mode(self) -> str:
+		""" The mode super_open() was given, as open() tells it """
+		return "wb"
+
+	def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None:
+		self.replacing.failed = exc_type is not None
+		super().__exit__(exc_type, exc_val, exc_tb)
 
 def read_file(file_path: str | Path, encoding: str = "utf-8") -> str:
 	""" Read the content of a file and return it as a string

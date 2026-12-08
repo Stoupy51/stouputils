@@ -24,33 +24,55 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import argparse
+import os
 import re
 import subprocess
+import sys
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 
 from ..decorators import handle_error
 from ..io.path import super_open
+from ..parallel.subprocess import kill_process_tree
 from ..print.message import info, progress, warning
 from .cd_utils import clean_version, format_changelog, version_to_float
 
 
-def run_git_command(args: list[str], cwd: str | None = None) -> str:
-	""" Run a git command and return the output.
+def run_git_command(args: list[str], cwd: str | Path | None = None, timeout: float | None = None) -> str:
+	""" Run a git command and return the output, without ever waiting on a password prompt or opening a console window.
 
 	Args:
-		args: Git command arguments (without 'git' prefix)
-		cwd:  Working directory for the command
+		args:    Git command arguments (without 'git' prefix)
+		cwd:     Working directory for the command
+		timeout: Seconds after which git and the helpers it started are stopped, None to wait for the command to end
 	Returns:
 		Command output (stdout)
 	Raises:
-		:py:exc:`RuntimeError`: If the git command fails
+		:py:exc:`RuntimeError`:              If the git command fails, a remote that asks for credentials included
+		:py:exc:`subprocess.TimeoutExpired`: If the command outlived ``timeout``
+
+	>>> run_git_command(["--version"]).startswith("git version")
+	True
 	"""
 	cmd: list[str] = ["git", *args]
-	result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, encoding="utf-8", errors="replace")
-	if result.returncode != 0:
-		raise RuntimeError(f"Git command failed: {' '.join(cmd)}\n{result.stderr}")
-	return result.stdout.strip() if result.stdout else ""
+	with subprocess.Popen(
+		cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd,
+		text=True, encoding="utf-8", errors="replace",
+		# Credentials are asked neither in a terminal nor in Git Credential Manager's window: the command fails instead
+		env=os.environ | {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"},
+		creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+	) as process:
+		try:
+			stdout, stderr = process.communicate(timeout=timeout)
+		except subprocess.TimeoutExpired:
+			# A fetch runs in helpers that hold git's pipes open, which communicate() would wait for
+			kill_process_tree(process.pid, timeout=0)
+			process.communicate()
+			raise
+	if process.returncode != 0:
+		raise RuntimeError(f"Git command failed: {' '.join(cmd)}\n{stderr}")
+	return stdout.strip()
 
 
 def get_local_tags(cwd: str | None = None) -> list[tuple[str, str]]:

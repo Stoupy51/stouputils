@@ -95,8 +95,8 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 
 	def __enter__(self) -> LogToFile:
 		""" Enter context manager which opens the log file and redirects stdout/stderr """
-		# Open file
-		self.file = super_open(self.path, mode=self.mode, encoding=self.encoding)
+		# Open file, written in place so that the log can be read while it grows
+		self.file = super_open(self.path, mode=self.mode, encoding=self.encoding, atomic=False)
 
 		# Capturing the descriptors catches Python's output as well, in the order it was written
 		if self.capture_fd:
