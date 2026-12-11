@@ -71,7 +71,7 @@ def is_generic_instance(obj: Any, type_hint: Any) -> TypeIs[Any]:
 	if isinstance(type_hint, str):
 		try:
 			type_hint = eval(type_hint, globals())
-		except Exception:
+		except Exception:  # noqa: BLE001 # evaluating a string annotation may raise anything
 			return False
 	if type_hint is Any:
 		return True

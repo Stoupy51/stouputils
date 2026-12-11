@@ -90,6 +90,7 @@ def get_install_path(
 	program_name: str,
 	platform_str: str = platform.system(),
 	ask_global: int = 0,
+	*,
 	add_path: bool = True,
 	append_to_path: str = "",
 	) -> str:
@@ -160,6 +161,7 @@ def install_program(
 	install_path: str = "",
 	platform_str: str = platform.system(),
 	program_name: str = "",
+	*,
 	add_path: bool = True,
 	append_to_path: str = "",
 	) -> bool:
@@ -246,8 +248,8 @@ def install_program(
 				extract_archive(
 					final_install_path,
 					temp_dir,
-					lambda path: zip_ref.extractall(path),
-					lambda: zip_ref.namelist()
+					zip_ref.extractall,
+					zip_ref.namelist
 				)
 
 		# Extract the program if it's a tar.xz file
@@ -256,8 +258,8 @@ def install_program(
 				extract_archive(
 					final_install_path,
 					temp_dir,
-					lambda path: tar_ref.extractall(path),
-					lambda: tar_ref.getnames()
+					tar_ref.extractall,
+					tar_ref.getnames
 				)
 
 		# Else, it's a directory so we just need to copy it

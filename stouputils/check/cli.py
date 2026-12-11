@@ -99,7 +99,7 @@ def expand_paths(paths: Iterable[Path]) -> Iterator[Path]:
 			yield path
 			continue
 		command: list[str] = ["git", "-C", str(path), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
-		listing: subprocess.CompletedProcess[str] = subprocess.run(command, capture_output=True, text=True)
+		listing: subprocess.CompletedProcess[str] = subprocess.run(command, capture_output=True, text=True, check=False)
 		if listing.returncode == 0:
 			candidates: Iterable[Path] = (path / name for name in listing.stdout.split("\0") if name)
 		else:

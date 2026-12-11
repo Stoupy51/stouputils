@@ -169,7 +169,7 @@ class TeeTarget:
 		# ValueError is raised when writing to a closed file
 		except ValueError:
 			return None
-		except Exception:
+		except Exception:  # noqa: BLE001 # a stream whose size cannot be read counts as empty
 			return 0
 
 	def flush(self) -> None:
@@ -266,7 +266,8 @@ class TeeMultiOutput:
 		return (counts[0] or 0) if counts else 0
 
 	def add_file(
-		self, file: IO[Any], thread: int | None = None, strip_colors: bool = True, ascii_only: bool = True, ignore_lineup: bool = True
+		self, file: IO[Any], thread: int | None = None,
+		*, strip_colors: bool = True, ascii_only: bool = True, ignore_lineup: bool = True,
 	) -> None:
 		""" Start writing to one more output.
 

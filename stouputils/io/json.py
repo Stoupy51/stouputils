@@ -20,6 +20,7 @@ def json_dump(
 	max_level: int | None = 2,
 	indent: str | int = '\t',
 	suffix: str = "\n",
+	*,
 	ensure_ascii: bool = False
 ) -> str:
 	r""" Writes the provided data to a JSON file with a specified indentation depth.

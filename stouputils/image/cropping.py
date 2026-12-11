@@ -25,9 +25,9 @@ def auto_crop(
 	mask: "NDArray[np.bool_] | None" = None,
 	threshold: "int | float | Callable[[NDArray[T]], int | float] | None" = None,
 	return_type: Literal["same"] = "same",
+	*,
 	contiguous: bool = True,
 	padding: int | tuple[int, ...] = 0,
-	*,
 	return_offsets: Literal[False] = False,
 ) -> "Image.Image": ...
 
@@ -37,9 +37,9 @@ def auto_crop(
 	mask: "NDArray[np.bool_] | None" = None,
 	threshold: "int | float | Callable[[NDArray[T]], int | float] | None" = None,
 	return_type: Literal["same"] = "same",
+	*,
 	contiguous: bool = True,
 	padding: int | tuple[int, ...] = 0,
-	*,
 	return_offsets: Literal[False] = False,
 ) -> "NDArray[T]": ...
 
@@ -76,9 +76,9 @@ def auto_crop(
 	mask: "NDArray[np.bool_] | None" = None,
 	threshold: "int | float | Callable[[NDArray[T]], int | float] | None" = None,
 	return_type: Literal["same"] = "same",
+	*,
 	contiguous: bool = True,
 	padding: int | tuple[int, ...] = 0,
-	*,
 	return_offsets: Literal[True],
 ) -> "tuple[Image.Image, tuple[list[int], list[int]]]": ...
 
@@ -88,9 +88,9 @@ def auto_crop(
 	mask: "NDArray[np.bool_] | None" = None,
 	threshold: "int | float | Callable[[NDArray[T]], int | float] | None" = None,
 	return_type: Literal["same"] = "same",
+	*,
 	contiguous: bool = True,
 	padding: int | tuple[int, ...] = 0,
-	*,
 	return_offsets: Literal[True],
 ) -> "tuple[NDArray[T], tuple[list[int], list[int]]]": ...
 
@@ -126,6 +126,7 @@ def auto_crop(
 	mask: "NDArray[np.bool_] | None" = None,
 	threshold: "int | float | Callable[[NDArray[T]], int | float] | None" = None,
 	return_type: "type | str" = "same",
+	*,
 	contiguous: bool = True,
 	padding: int | tuple[int, ...] = 0,
 	return_offsets: bool = False,
@@ -262,7 +263,7 @@ def auto_crop(
 		depth: NDArray[np.bool_] = np.any(image_array > threshold_value, axis=(0, 1))
 		contents.append(depth if depth.any() else np.ones_like(depth))
 
-	cropped, offsets = crop_to_content(image_array, contents, padding_per_axis(padding, image_array.ndim), contiguous)
+	cropped, offsets = crop_to_content(image_array, contents, padding_per_axis(padding, image_array.ndim), contiguous=contiguous)
 	as_pil: bool = original_was_pil if return_type == "same" else return_type == Image.Image
 	result: Any = Image.fromarray(cropped) if as_pil else cropped
 	return (result, offsets) if return_offsets else result
@@ -283,7 +284,7 @@ def padding_per_axis(padding: int | tuple[int, ...], ndim: int) -> tuple[int, ..
 
 
 def crop_to_content(
-	array: "NDArray[T]", contents: "list[NDArray[np.bool_]]", padding: tuple[int, ...], contiguous: bool
+	array: "NDArray[T]", contents: "list[NDArray[np.bool_]]", padding: tuple[int, ...], *, contiguous: bool
 ) -> "tuple[NDArray[T], tuple[list[int], list[int]]]":
 	""" Crop the leading axes of an array to the indices holding content, plus padding.
 

@@ -28,6 +28,7 @@ def doctest_slow(x: int) -> int:
 def multiprocessing[T, R](
 	func: Callable[..., R] | list[Callable[..., R]],
 	args: Iterable[T],
+	*,
 	use_starmap: bool = False,
 	chunksize: int = 1,
 	desc: str = "",
@@ -109,24 +110,31 @@ def multiprocessing[T, R](
 
 	# Handle parameters
 	args, max_workers, verbose, desc, task, bar_format = normalize_parallel_params(
-		func, args, use_starmap, delay_first_calls, max_workers, desc, color, bar_format, smooth_tqdm, tqdm_kwargs
+		func, args, use_starmap=use_starmap, delay_first_calls=delay_first_calls, max_workers=max_workers, desc=desc, color=color,
+		bar_format=bar_format, smooth_tqdm=smooth_tqdm, tqdm_kwargs=tqdm_kwargs,
 	)
 
 	# Do multiprocessing only if there is more than 1 argument and more than 1 CPU
 	if max_workers <= 1 or len(args) <= 1:
-		return run_sequential(task, args, verbose, desc, bar_format, ascii, tqdm_kwargs)
+		return run_sequential(task, args, verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs)
 
 	capturer: CaptureOutput | None = CaptureOutput() if capture_output else None
 	if capturer is not None:
 		capturer.start_listener()
 	worker_func, worker_args = wrap_for_workers(task, args, nice, resolve_process_title(process_title), capturer)
 	try:
-		return run_pool(worker_func, worker_args, max_workers, chunksize, verbose, desc, bar_format, ascii, tqdm_kwargs)
+		return run_pool(
+			worker_func, worker_args, max_workers, chunksize,
+			verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs,
+		)
 	except RuntimeError as e:
 		if "SemLock created in a fork context is being shared with a process in a spawn context" not in str(e):
 			raise
 		with SetMPStartMethod("spawn" if mp.get_start_method() != "spawn" else "fork"):
-			return run_pool(worker_func, worker_args, max_workers, chunksize, verbose, desc, bar_format, ascii, tqdm_kwargs)
+			return run_pool(
+			worker_func, worker_args, max_workers, chunksize,
+			verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs,
+		)
 	finally:
 		if capturer is not None:
 			capturer.parent_close_write()
@@ -155,6 +163,7 @@ def run_pool(
 	args: list[Any],
 	max_workers: int,
 	chunksize: int,
+	*,
 	verbose: bool,
 	desc: str,
 	bar_format: str,
@@ -175,6 +184,7 @@ def run_pool(
 def multithreading[T, R](
 	func: Callable[..., R] | list[Callable[..., R]],
 	args: Iterable[T],
+	*,
 	use_starmap: bool = False,
 	desc: str = "",
 	max_workers: int | float = Cfg.CPU_COUNT,
@@ -244,7 +254,8 @@ def multithreading[T, R](
 
 	# Handle parameters
 	args, max_workers, verbose, desc, func, bar_format = normalize_parallel_params(
-		func, args, use_starmap, delay_first_calls, max_workers, desc, color, bar_format, smooth_tqdm, tqdm_kwargs
+		func, args, use_starmap=use_starmap, delay_first_calls=delay_first_calls, max_workers=max_workers, desc=desc, color=color,
+		bar_format=bar_format, smooth_tqdm=smooth_tqdm, tqdm_kwargs=tqdm_kwargs,
 	)
 
 	# Do multithreading only if there is more than 1 argument and more than 1 CPU
@@ -260,7 +271,7 @@ def multithreading[T, R](
 
 	# Single process execution
 	else:
-		return run_sequential(func, args, verbose, desc, bar_format, ascii, tqdm_kwargs)  # pyright: ignore[reportArgumentType]
+		return run_sequential(func, args, verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs)  # pyright: ignore[reportArgumentType]
 
 
 # "Private" function for capturing multiprocessing subprocess

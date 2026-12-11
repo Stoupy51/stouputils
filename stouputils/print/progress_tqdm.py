@@ -17,6 +17,7 @@ def progress_bar[T](
 	desc: str = "Processing",
 	color: str = Cfg.MAGENTA,
 	bar_format: str = Cfg.BAR_FORMAT,
+	*,
 	ascii: bool = False,
 	smooth_tqdm: bool = True,
 	**kwargs: Any

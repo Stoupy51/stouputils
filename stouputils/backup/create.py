@@ -90,7 +90,7 @@ def create_delta_backup(source_path: str, destination_folder: str, exclude_patte
 				try:
 					add_file_to_zip(zipf, full_path, arcname, file_hash)
 					has_changes = True
-				except Exception as e:
+				except Exception as e:  # noqa: BLE001 # a file that cannot be backed up is reported and skipped
 					warning(f"Error writing file {full_path} to backup: {e}")
 			previous_files.discard(arcname)
 

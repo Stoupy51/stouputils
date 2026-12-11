@@ -20,6 +20,7 @@ def image_resize[T: "Image.Image | NDArray[np.number]"](
 	resampling: "Image.Resampling | None" = None,
 	min_or_max: Callable[[int, int], int] = max,
 	return_type: type[T] | str = "same",
+	*,
 	keep_aspect_ratio: bool = True,
 ) -> Any:
 	""" Resize an image while preserving its aspect ratio by default.

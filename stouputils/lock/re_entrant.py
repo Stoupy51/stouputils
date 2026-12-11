@@ -72,6 +72,7 @@ class RLockFifo(LockFifo):
 		self,
 		name: str,
 		timeout: float | None = None,
+		*,
 		blocking: bool = True,
 		check_interval: float = 0.05,
 		fifo: bool = True,
@@ -87,7 +88,7 @@ class RLockFifo(LockFifo):
 		)
 		self.key: tuple[str, int, int] = (self.path, os.getpid(), __import__("threading").get_ident())
 
-	def acquire(self, timeout: float | None = None, blocking: bool | None = None, check_interval: float | None = None) -> None:
+	def acquire(self, timeout: float | None = None, *, blocking: bool | None = None, check_interval: float | None = None) -> None:
 		""" Acquire the lock with re-entrancy for the same owner.
 
 		If the current owner (same ``self.key``) already holds the lock,

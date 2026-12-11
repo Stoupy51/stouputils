@@ -81,7 +81,7 @@ def archive_cli() -> None:
 		try:
 			repair_zip_file(input_file, output_file)
 			info(f"Successfully repaired zip file: {output_file}")
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001 # told to the user before the command exits
 			error(f"Error repairing zip file: {e}", exit=False)
 			sys.exit(1)
 
@@ -95,7 +95,7 @@ def archive_cli() -> None:
 				ignore_patterns=args.ignore
 			)
 			info(f"Successfully created archive: {args.destination}")
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001 # told to the user before the command exits
 			error(f"Error creating archive: {e}", exit=False)
 			sys.exit(1)
 

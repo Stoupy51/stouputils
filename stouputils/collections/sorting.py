@@ -9,7 +9,7 @@ from typing import Any
 
 
 # Functions
-def sort_dict_keys[T](dictionary: dict[T, Any], order: list[T], reverse: bool = False) -> dict[T, Any]:
+def sort_dict_keys[T](dictionary: dict[T, Any], order: list[T], *, reverse: bool = False) -> dict[T, Any]:
 	""" Sort dictionary keys using a given order list (reverse optional)
 
 	Args:

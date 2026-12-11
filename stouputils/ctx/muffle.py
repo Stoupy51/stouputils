@@ -12,7 +12,7 @@ import logging
 import os
 import sys
 from collections.abc import Sequence
-from typing import IO, Any
+from typing import IO, Any, Self
 
 from .common import AbstractBothContextManager
 
@@ -71,6 +71,7 @@ class Muffle(AbstractBothContextManager["Muffle"]):
 	"""
 	def __init__(
 		self,
+		*,
 		mute_stderr: bool = False,
 		replay_on_error: bool = False,
 		error_log_level: int | None = None,
@@ -97,7 +98,7 @@ class Muffle(AbstractBothContextManager["Muffle"]):
 		self._watched: list[logging.Logger] = []
 		""" Loggers the detector is currently attached to """
 
-	def __enter__(self) -> Muffle:
+	def __enter__(self) -> Self:
 		""" Enter context manager which redirects stdout (and optionally stderr) to a sink """
 		self.original_stdout = sys.stdout
 
@@ -171,7 +172,7 @@ class Muffle(AbstractBothContextManager["Muffle"]):
 		stream.write(text.encode(encoding, errors="replace").decode(encoding, errors="replace"))
 		stream.flush()
 
-	async def __aenter__(self) -> Muffle:
+	async def __aenter__(self) -> Self:
 		""" Enter async context manager which redirects stdout and stderr to devnull """
 		return self.__enter__()
 

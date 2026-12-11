@@ -7,7 +7,7 @@ from ..lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from typing import Any
+from typing import Any, Self
 
 from .common import AbstractBothContextManager
 
@@ -38,7 +38,7 @@ class SetMPStartMethod(AbstractBothContextManager["SetMPStartMethod"]):
 		self.old_method: str | None = None
 		""" The original start method to restore """
 
-	def __enter__(self) -> SetMPStartMethod:
+	def __enter__(self) -> Self:
 		""" Enter context manager which sets the start method """
 		if self.start_method is None:
 			return self
@@ -58,7 +58,7 @@ class SetMPStartMethod(AbstractBothContextManager["SetMPStartMethod"]):
 		if self.old_method != self.start_method:
 			mp.set_start_method(self.old_method, force=True)
 
-	async def __aenter__(self) -> SetMPStartMethod:
+	async def __aenter__(self) -> Self:
 		""" Enter async context manager which sets the start method """
 		return self.__enter__()
 

@@ -216,7 +216,9 @@ def test_a_muffle_inside_a_log_keeps_its_silence_until_an_error(tmp_path: Path) 
 def run_script(tmp_path: Path, code: str) -> subprocess.CompletedProcess[str]:
 	""" Run a Python script in a process of its own, so its descriptors are its own and not pytest's capture. """
 	(tmp_path / "script.py").write_text(code)
-	return subprocess.run([sys.executable, str(tmp_path / "script.py")], capture_output=True, text=True, cwd=tmp_path, timeout=120)
+	return subprocess.run([sys.executable, str(tmp_path / "script.py")], capture_output=True, text=True,
+		cwd=tmp_path, timeout=120, check=False,
+	)
 
 
 def test_capturing_descriptors_logs_what_bypasses_python(tmp_path: Path) -> None:

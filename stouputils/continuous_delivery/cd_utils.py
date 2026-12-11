@@ -239,7 +239,7 @@ def clean_version(version: str, keep: str = "") -> str:
 	return "".join(c for c in version if c in "0123456789." + keep)
 
 # Convert a version string to a float
-def version_to_float(version: str, error: bool = True) -> Any:
+def version_to_float(version: str, *, error: bool = True) -> Any:
 	""" Converts a version string into a float for comparison purposes.
 	The version string is expected to follow the format of major.minor.patch.something_else....,
 	where each part is separated by a dot and can be extended indefinitely.

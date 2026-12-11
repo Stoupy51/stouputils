@@ -7,7 +7,7 @@ from ..lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from typing import Any
+from typing import Any, Self
 
 from .common import AbstractBothContextManager
 
@@ -35,14 +35,14 @@ class DoNothing(AbstractBothContextManager["DoNothing"]):
 	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		""" No initialization needed, this is a no-op context manager """
 
-	def __enter__(self) -> DoNothing:
+	def __enter__(self) -> Self:
 		""" Enter context manager (does nothing) """
 		return self
 
 	def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
 		""" Exit context manager (does nothing) """
 
-	async def __aenter__(self) -> DoNothing:
+	async def __aenter__(self) -> Self:
 		""" Enter async context manager (does nothing) """
 		return self
 

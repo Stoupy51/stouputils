@@ -17,6 +17,7 @@ def numpy_to_gif(
 	array: "NDArray[Any]",
 	duration: int = 100,
 	loop: int = 0,
+	*,
 	mkdir: bool = True,
 	**kwargs: Any
 ) -> None:

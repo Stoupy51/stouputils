@@ -69,6 +69,7 @@ def check_admin_linux() -> bool:
 def get_install_path_linux(
 	program_name: str,
 	ask_global: int = 0,
+	*,
 	add_path: bool = True,
 	append_to_path: str = "",
 	default_global: str = "/usr/local/bin",

@@ -66,7 +66,7 @@ def check_admin_windows() -> bool:
 	try:
 		import ctypes
 		return cast(bool, cast(Any, ctypes).windll.shell32.IsUserAnAdmin() != 0)
-	except Exception:
+	except (AttributeError, OSError):
 		return False
 
 
@@ -74,6 +74,7 @@ def check_admin_windows() -> bool:
 def get_install_path_windows(
 	program_name: str,
 	ask_global: int = 0,
+	*,
 	add_path: bool = True,
 	append_to_path: str = "",
 	default_global: str = os.environ.get("PROGRAMFILES", "C:\\Program Files")

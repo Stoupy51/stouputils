@@ -24,9 +24,9 @@ def csv_dump(
 	data: Any,
 	file: IO[Any] | str | None = None,
 	delimiter: str = ',',
+	*args: Any,
 	has_header: bool = True,
 	index: bool = False,
-	*args: Any,
 	**kwargs: Any
 ) -> str:
 	""" Writes data to a CSV file with customizable options and returns the CSV content as a string.
@@ -50,7 +50,7 @@ def csv_dump(
 	"""
 	if isinstance(data, str | bytes | dict):
 		raise ValueError("Data must be a list of lists, list of dicts, pandas DataFrame, or Polars DataFrame")
-	content: str = csv_text(data, delimiter, has_header, index, args, kwargs)
+	content: str = csv_text(data, delimiter, has_header=has_header, index=index, args=args, kwargs=kwargs)
 	if file:
 		if isinstance(file, str):
 			with super_open(file, "w") as f:
@@ -60,7 +60,7 @@ def csv_dump(
 	return content
 
 
-def csv_text(data: Any, delimiter: str, has_header: bool, index: bool, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
+def csv_text(data: Any, delimiter: str, *, has_header: bool, index: bool, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
 	""" The CSV text of a Polars or pandas DataFrame, or of a list of dicts or of lists, as :func:`csv_dump` writes it.
 
 	Args:
@@ -95,9 +95,9 @@ def csv_text(data: Any, delimiter: str, has_header: bool, index: bool, args: tup
 def csv_load(
 	file_path: str,
 	delimiter: str = ',',
+	*,
 	has_header: bool = True,
 	as_dict: bool = False,
-	*,
 	as_dataframe: Literal[True],
 	use_polars: Literal[True],
 	**kwargs: Any
@@ -107,9 +107,9 @@ def csv_load(
 def csv_load(
 	file_path: str,
 	delimiter: str = ',',
+	*,
 	has_header: bool = True,
 	as_dict: bool = False,
-	*,
 	as_dataframe: Literal[True],
 	use_polars: Literal[False] = False,
 	**kwargs: Any
@@ -119,8 +119,8 @@ def csv_load(
 def csv_load(
 	file_path: str,
 	delimiter: str = ',',
-	has_header: bool = True,
 	*,
+	has_header: bool = True,
 	as_dict: Literal[True],
 	as_dataframe: bool = False,
 	use_polars: bool = False,
@@ -131,17 +131,17 @@ def csv_load(
 def csv_load(
 	file_path: str,
 	delimiter: str = ',',
+	*args: Any,
 	has_header: bool = True,
 	as_dict: bool = False,
 	as_dataframe: bool = False,
 	use_polars: bool = False,
-	*args: Any,
 	**kwargs: Any
 ) -> list[list[str]]: ...
 
 def csv_load(
-	file_path: str, delimiter: str = ',', has_header: bool = True, as_dict: bool = False, as_dataframe: bool = False,
-	use_polars: bool = False, *args: Any, **kwargs: Any,
+	file_path: str, delimiter: str = ',', *args: Any, has_header: bool = True, as_dict: bool = False, as_dataframe: bool = False,
+	use_polars: bool = False, **kwargs: Any,
 ) -> Any:
 	""" Load a CSV file from the given path
 

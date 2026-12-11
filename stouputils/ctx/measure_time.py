@@ -9,7 +9,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Self
 
 from ..print.message import debug
 from .common import AbstractBothContextManager
@@ -42,6 +42,7 @@ class MeasureTime(AbstractBothContextManager["MeasureTime"]):
 		self,
 		print_func: Callable[..., None] = debug,
 		message: str = "Execution time",
+		*,
 		perf_counter: bool = True
 	) -> None:
 		self.print_func: Callable[..., None] = print_func
@@ -55,7 +56,7 @@ class MeasureTime(AbstractBothContextManager["MeasureTime"]):
 		self.start_ns: int = 0
 		""" Start time in nanoseconds """
 
-	def __enter__(self) -> MeasureTime:
+	def __enter__(self) -> Self:
 		""" Enter context manager, record start time """
 		self.start_ns = self.ns()
 		return self
@@ -87,7 +88,7 @@ class MeasureTime(AbstractBothContextManager["MeasureTime"]):
 					hours: int = hours % 24
 					self.print_func(f"{self.message}: {days}d {hours}h {minutes}m {seconds}s")
 
-	async def __aenter__(self) -> MeasureTime:
+	async def __aenter__(self) -> Self:
 		""" Enter async context manager, record start time """
 		return self.__enter__()
 

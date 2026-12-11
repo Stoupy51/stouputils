@@ -31,7 +31,7 @@ def get_file_hash(file_path: str) -> str | None:
 					break
 				sha256_hash.update(chunk)
 		return sha256_hash.hexdigest()
-	except Exception as e:
+	except OSError as e:
 		warning(f"Error computing hash for file {file_path}: {e}")
 		return None
 

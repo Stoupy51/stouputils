@@ -151,7 +151,7 @@ class FileTicketQueue(BaseTicketQueue):
 			return False
 		try:
 			head_ticket: int = int(files[0].split(".")[0])
-		except Exception:
+		except (ValueError, IndexError):
 			return False
 		return head_ticket == ticket
 
@@ -175,7 +175,7 @@ class FileTicketQueue(BaseTicketQueue):
 			p: str = os.path.join(self.queue_dir, head)
 			try:
 				mtime: float = os.path.getmtime(p)
-			except Exception:
+			except OSError:
 				return
 			if time.time() - mtime >= stale:
 				with suppress(Exception):
@@ -188,7 +188,7 @@ class FileTicketQueue(BaseTicketQueue):
 		"""
 		try:
 			files: list[str] = sorted(os.listdir(self.queue_dir))
-		except Exception:
+		except OSError:
 			return True
 		# Exclude the seq file which is used to allocate tickets
 		members = [f for f in files if f != "seq"]
@@ -283,7 +283,7 @@ class RedisTicketQueue(BaseTicketQueue):
 		head_member: str = head[0].decode()
 		try:
 			head_ticket: int = int(head_member.split(":")[0])
-		except Exception:
+		except (ValueError, IndexError):
 			return False
 		return head_ticket == ticket
 
@@ -319,7 +319,7 @@ class RedisTicketQueue(BaseTicketQueue):
 			client: redis.Redis = self.ensure_client()
 			cnt = client.zcard(f"{self.name}:queue")
 			return cnt == 0
-		except Exception:
+		except Exception:  # noqa: BLE001 # a Redis error counts as a queue that is not empty
 			# On error assume non-empty to avoid aggressive cleanup
 			return False
 

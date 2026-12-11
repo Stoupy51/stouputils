@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 # Functions
 def add_default_colors_to_segments(
 	segments: "list[NDArray[Any]]",
+	*,
 	skip_unique_color: bool = False
 ) -> "list[tuple[NDArray[Any], tuple[float, float, float, float]]]":
 	""" Ensure all segments have an associated RGB color. If a segment is provided as a bare array, assign it a default color.
@@ -46,6 +47,7 @@ def numpy_segments_to_obj(
 	spacing: tuple[float, float, float] = (1.0, 1.0, 1.0),
 	threshold: float = 0.5,
 	step_size: int = 1,
+	*,
 	pad_array: bool = True,
 	verbose: int = 0
 ) -> None:
@@ -114,7 +116,7 @@ def numpy_segments_to_obj(
 			debug(f"Processing segment {seg_idx}: shape={array.shape}, color=({r},{g},{b},{a}), non-zero={np.count_nonzero(array):,}")
 
 		# Extract vertices and faces using marching cubes
-		verts, faces = extract_verts_faces_from_segment(array, spacing, threshold, step_size, pad_array)
+		verts, faces = extract_verts_faces_from_segment(array, spacing, threshold, step_size, pad_array=pad_array)
 
 		if verbose > 1:
 			debug(f"Segment {seg_idx}: {len(verts):,} vertices, {len(faces):,} faces")

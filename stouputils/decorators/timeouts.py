@@ -119,7 +119,7 @@ def run_in_thread[T](func: Callable[..., T], args: tuple[Any, ...], kwargs: dict
 	def target() -> None:
 		try:
 			result_container.append(func(*args, **kwargs))
-		except BaseException as e:
+		except BaseException as e:  # noqa: BLE001 # handed to the caller's thread, which raises it
 			exception_container.append(e)
 
 	thread = threading.Thread(target=target, daemon=True)

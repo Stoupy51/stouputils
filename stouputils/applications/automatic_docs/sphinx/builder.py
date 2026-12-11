@@ -85,6 +85,7 @@ def sphinx_docs(
 	default_mode: str = "dark",
 	autodoc_mock_imports: list[str] | None = None,
 	version: str | None = None,
+	*,
 	skip_undocumented: bool = True,
 	recent_minor_versions: int = 2,
 	external_links: list[str] | None = None,

@@ -261,7 +261,7 @@ def _subprocess_wrapper[R](
 		pass
 
 	# Handle cleanup and exceptions
-	except Exception as e:
+	except Exception as e:  # noqa: BLE001 # handed to the parent process, which raises it
 		if result_queue is not None:
 			# Nothing we can do if even this reporting fails
 			with suppress(Exception):
@@ -273,7 +273,7 @@ def _subprocess_wrapper[R](
 				try:
 					pickled = pickle.dumps(e)
 					pickle.loads(pickled)
-				except Exception:
+				except Exception:  # noqa: BLE001 # an exception that does not pickle is sent without itself
 					pickled = None
 				# Use timeout to prevent blocking if parent stopped listening
 				result_queue.put({

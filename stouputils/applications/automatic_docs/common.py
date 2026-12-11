@@ -78,7 +78,7 @@ def get_versions_from_github(github_user: str, github_repo: str, recent_minor_ve
 		)
 		info(f"Found versions from GitHub: {all_versions}")
 		return ["latest", *keep_recent_patches(all_versions, recent_minor_versions)]
-	except Exception as e:
+	except Exception as e:  # noqa: BLE001 # whatever fails on GitHub, the docs fall back to latest
 		info(f"Failed to get versions from GitHub: {e}")
 		return ["latest"]
 

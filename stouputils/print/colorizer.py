@@ -50,7 +50,7 @@ class WordColorizer:
 	WORD_SPLIT_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"(\s+)")
 	""" Splits a text into tokens, keeping the whitespace as tokens of its own. """
 
-	def wrap(self, text: str, bold: bool = False) -> str:
+	def wrap(self, text: str, *, bold: bool = False) -> str:
 		""" Surround a text with the color code and the reset code.
 
 		Args:

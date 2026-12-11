@@ -30,14 +30,14 @@ def update_pip_and_required_packages() -> int:
 		Return code of the subprocess.run call.
 	"""
 	command: str = f"{sys.executable} -m pip install --upgrade pip setuptools build twine pkginfo packaging"
-	return subprocess.run(command, shell=True).returncode
+	return subprocess.run(command, shell=True, check=False).returncode
 
 def build_package() -> int:
 	""" Build the package.
 	Returns:
 		Return code of the subprocess.run call.
 	"""
-	return subprocess.run(f"{sys.executable} -m build", shell=True).returncode
+	return subprocess.run(f"{sys.executable} -m build", shell=True, check=False).returncode
 
 def upload_package(repository: str, filepath: str) -> int:
 	""" Upload the package to PyPI.
@@ -48,7 +48,7 @@ def upload_package(repository: str, filepath: str) -> int:
 	Returns:
 		Return code of the subprocess.run call.
 	"""
-	return subprocess.run(f"{sys.executable} -m twine upload --verbose -r {repository} {filepath}", shell=True).returncode
+	return subprocess.run(f"{sys.executable} -m twine upload --verbose -r {repository} {filepath}", shell=True, check=False).returncode
 
 @handle_error(message="Error while doing the pypi full routine", error_log=LogLevels.ERROR_TRACEBACK)
 def pypi_full_routine(
@@ -131,17 +131,17 @@ def pypi_full_routine_using_uv() -> None:
 	# Increment version in pyproject.toml
 	if "--no-bump" not in sys.argv and "--no_bump" not in sys.argv:
 		increment: str = next((arg for arg in reversed(sys.argv) if arg in ("patch", "minor", "major", "none")), "patch")
-		if increment != "none" and subprocess.run(f"uv version --bump {increment} --frozen", shell=True).returncode != 0:
+		if increment != "none" and subprocess.run(f"uv version --bump {increment} --frozen", shell=True, check=False).returncode != 0:
 			raise Exception("Error while incrementing version using 'uv version'")
 
 	# Build the package using 'uv build'
 	import shutil
 	shutil.rmtree("dist", ignore_errors=True)
-	if subprocess.run(f"{sys.executable} -m uv build", shell=True).returncode != 0:
+	if subprocess.run(f"{sys.executable} -m uv build", shell=True, check=False).returncode != 0:
 		raise Exception("Error while building the package using 'uv build'")
 
 	# Upload the most recent file to PyPI using 'uv publish'
 	publish_requested: bool = "--upload" in sys.argv or "--publish" in sys.argv
-	if publish_requested and subprocess.run(f"{sys.executable} -m uv publish", shell=True).returncode != 0:
+	if publish_requested and subprocess.run(f"{sys.executable} -m uv publish", shell=True, check=False).returncode != 0:
 		raise Exception("Error while publishing the package using 'uv publish'")
 

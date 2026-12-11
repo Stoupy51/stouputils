@@ -65,7 +65,7 @@ def relative_path(file_path: str | Path, relative_to: str | Path = "") -> str:
 	return file_path or "."
 
 # For easy file copy
-def super_copy(src: str | Path, dst: str | Path, create_dir: bool = True, symlink: bool = False) -> str:
+def super_copy(src: str | Path, dst: str | Path, *, create_dir: bool = True, symlink: bool = False) -> str:
 	""" Copy a file (or a folder) from the source to the destination
 
 	Args:
@@ -98,7 +98,7 @@ def super_copy(src: str | Path, dst: str | Path, create_dir: bool = True, symlin
 	return dst
 
 # For easy file management
-def super_open(file_path: str | Path, mode: str, encoding: str = "utf-8", atomic: bool = True) -> IO[Any]:
+def super_open(file_path: str | Path, mode: str, encoding: str = "utf-8", *, atomic: bool = True) -> IO[Any]:
 	""" Open a file with the given mode, creating the directory if it doesn't exist (only if writing)
 
 	In ``"w"`` or ``"wb"`` mode the file is written atomically: the content goes to a temporary file beside it,
@@ -292,7 +292,7 @@ def replace_tilde(path: str | Path) -> str:
 	return path.replace("\\", "/")
 
 # Utility function to clean the path
-def clean_path(file_path: str | Path, trailing_slash: bool = True) -> str:
+def clean_path(file_path: str | Path, *, trailing_slash: bool = True) -> str:
 	""" Clean the path by replacing backslashes with forward slashes and simplifying the path
 
 	Args:

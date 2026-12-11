@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 # Main program
-def launch_tests(root_dir: str, strict: bool = True, pattern: str = "*") -> int:
+def launch_tests(root_dir: str, *, strict: bool = True, pattern: str = "*") -> int:
 	""" Main function to launch tests for all modules in the given directory.
 
 	Args:
@@ -131,7 +131,7 @@ def import_modules(module_paths: list[str]) -> "tuple[list[ModuleType], list[str
 			with MeasureTime(print_func=progress, message=f"Importing module '{module_path}' {separator}took"):
 				modules.append(importlib.import_module(module_path))
 			separators.append(separator)
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001 # a module of the project, which may raise anything as it is imported
 			warning(f"Failed to import module '{module_path}': ({type(e).__name__}) {e}")
 	return modules, separators
 

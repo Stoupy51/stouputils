@@ -121,6 +121,7 @@ def resolve_process_title(process_title: str | None) -> str | None:
 def handle_parameters[T, R](
 	func: Callable[[T], R] | list[Callable[[T], R]],
 	args: list[T],
+	*,
 	use_starmap: bool,
 	delay_first_calls: float,
 	max_workers: int,
@@ -173,6 +174,7 @@ def handle_parameters[T, R](
 def normalize_parallel_params(
 	func: Callable[..., Any] | list[Callable[..., Any]],
 	args: Iterable[Any],
+	*,
 	use_starmap: bool,
 	delay_first_calls: float,
 	max_workers: int | float,
@@ -207,7 +209,10 @@ def normalize_parallel_params(
 
 	# Determine verbosity and handle parameters
 	verbose: bool = desc != ""
-	desc, func, args_list = handle_parameters(func, args_list, use_starmap, delay_first_calls, max_workers_int, desc, color)
+	desc, func, args_list = handle_parameters(
+		func, args_list, use_starmap=use_starmap, delay_first_calls=delay_first_calls,
+		max_workers=max_workers_int, desc=desc, color=color,
+	)
 
 	# Substitute color in bar_format if it matches the default
 	if bar_format == Cfg.BAR_FORMAT:
@@ -232,6 +237,7 @@ def normalize_parallel_params(
 def run_sequential(
 	func: Callable[..., Any],
 	args: list[Any],
+	*,
 	verbose: bool,
 	desc: str,
 	bar_format: str,

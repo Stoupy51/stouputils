@@ -48,7 +48,7 @@ from .config import WAIFU2X_NCNN_VULKAN_RELEASES, Config
 
 
 # Function to convert a PNG frame to JPG format
-def convert_frame(frame_path: str, delete_png: bool = True) -> None:
+def convert_frame(frame_path: str, *, delete_png: bool = True) -> None:
 	""" Convert a PNG frame to JPG format to take less space.
 
 	Args:
@@ -182,7 +182,7 @@ def upscale(input_path: str, output_path: str, upscale_ratio: int) -> None:
 	cmd[cmd.index("INPUT_PATH")] = input_path             # Replace the input path
 	cmd[cmd.index("OUTPUT_PATH")] = output_path           # Replace the output path
 	cmd[cmd.index("UPSCALE_RATIO")] = str(upscale_ratio)  # Replace the upscaled ratio (if using waifu2x-ncnn-vulkan)
-	subprocess.run(cmd, capture_output=True)
+	subprocess.run(cmd, capture_output=True, check=False)
 
 	# If the input was a temporary folder, delete it
 	if temp_dir:
@@ -216,6 +216,7 @@ def upscale_folder(
 	input_folder: str,
 	output_folder: str,
 	upscale_ratio: int,
+	*,
 	slightly_faster_mode: bool = True,
 	desc: str = "Upscaling folder"
 ) -> None:

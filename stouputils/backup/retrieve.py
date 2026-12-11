@@ -62,7 +62,7 @@ def get_all_previous_backups(backup_folder: str, all_before: str | None = None) 
 	for zip_path in reversed(list_dir):
 		try:
 			backups[zip_path] = read_backup_hashes(zip_path, resolved_files)
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001 # a damaged backup is reported and skipped
 			warning(f"Error reading backup {zip_path}: {e}")
 	return backups
 

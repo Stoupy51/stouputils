@@ -11,7 +11,7 @@ import os
 import threading
 from collections.abc import Mapping
 from contextlib import suppress
-from typing import Any
+from typing import Any, Self
 
 import psutil
 
@@ -86,6 +86,7 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 	def __init__(
 		self,
 		pid: int | None = None,
+		*,
 		children: bool = True,
 		sampling_interval: float = 10.0,
 		samples_before_logging: int = 1,
@@ -137,14 +138,14 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 		"""
 
 	# Context manager interface
-	def __enter__(self) -> ProcessMetricsMonitor:
+	def __enter__(self) -> Self:
 		self.start()
 		return self
 
 	def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: Any | None) -> None:
 		self.finish()
 
-	async def __aenter__(self) -> ProcessMetricsMonitor:
+	async def __aenter__(self) -> Self:
 		return self.__enter__()
 
 	async def __aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: Any | None) -> None:
@@ -315,7 +316,7 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 		for step, released in batched.items():
 			try:
 				mlflow.log_metrics(dict(released), step=step, run_id=self.run_id) # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
-			except Exception as e:
+			except Exception as e:  # noqa: BLE001 # a failed log is reported and never stops the run
 				warning(f"Failed to log process metrics at step {step}: {e}")
 
 	def monitor_loop(self) -> None:

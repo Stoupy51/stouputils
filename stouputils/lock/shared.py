@@ -35,6 +35,7 @@ def resolve_path(path: str) -> str:
 
 
 def resolve_acquire_defaults(
+	*,
 	blocking_arg: bool | None,
 	timeout_arg: float | None,
 	check_interval_arg: float | None,
@@ -54,7 +55,7 @@ def resolve_acquire_defaults(
 	return blocking, timeout, check_interval, deadline
 
 
-def wait_or_raise(blocking: bool, deadline: float | None, check_interval: float, name: str) -> None:
+def wait_or_raise(*, blocking: bool, deadline: float | None, check_interval: float, name: str) -> None:
 	""" Sleep one check interval before the next attempt on a busy lock, or raise when waiting is not allowed.
 
 	Args:

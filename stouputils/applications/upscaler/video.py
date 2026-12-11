@@ -161,7 +161,7 @@ def upscale_video(video_file: str, input_folder: str, progress_folder: str, outp
 
 		# Extract frames using ffmpeg
 		command: list[str] = [Config.FFMPEG_EXECUTABLE, "-i", input_path, f"{p_extracted_path}/%09d.png"]
-		subprocess.run(command, capture_output = True)
+		subprocess.run(command, capture_output = True, check=False)
 
 	# Convert all frames to JPG format
 	frames_to_convert: list[str] = get_all_files(p_extracted_path, ".png")
@@ -203,7 +203,7 @@ def upscale_video(video_file: str, input_folder: str, progress_folder: str, outp
 		*Config.FFMPEG_ARGS,                 # Additional arguments from the config
 		"-r", original_framerate,            # Set the *output* video framerate
 		output_path,                         # Output video
-	])
+	], check=False)
 
 
 def resolve_upscale_ratio(extracted_frame: str, upscaled_frame: str | None) -> int:
@@ -283,7 +283,7 @@ def video_upscaler_cli(input_folder: str, progress_folder: str, output_folder: s
 	if shutdown_after_script:
 		info("Shutting down the computer...")
 		if os.name == "nt":
-			subprocess.run(["shutdown", "/s", "/t", "0", "/f"], capture_output = False)
+			subprocess.run(["shutdown", "/s", "/t", "0", "/f"], capture_output = False, check=False)
 		else:
-			subprocess.run(["shutdown", "now"], capture_output = False)
+			subprocess.run(["shutdown", "now"], capture_output = False, check=False)
 

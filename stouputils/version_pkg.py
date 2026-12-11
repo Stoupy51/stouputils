@@ -59,10 +59,10 @@ class VersionPrinter:
 		Returns:
 			Version of the package, ex: "1.0.0"
 		"""
-		from importlib.metadata import version
+		from importlib.metadata import PackageNotFoundError, version
 		try:
 			return version(package_name).split("version: ")[-1]
-		except Exception:
+		except PackageNotFoundError:
 			return ""
 
 	@staticmethod
@@ -80,7 +80,7 @@ class VersionPrinter:
 		return name.strip()
 
 	@classmethod
-	def dependencies_of(cls, package_name: str, with_extras: bool = True) -> list[str]:
+	def dependencies_of(cls, package_name: str, *, with_extras: bool = True) -> list[str]:
 		""" Sorted names of the packages a package depends on, without duplicates.
 
 		Args:
@@ -89,13 +89,13 @@ class VersionPrinter:
 		Returns:
 			Names of the dependencies, ex: ["numpy", "tqdm"]
 		"""
-		from importlib.metadata import requires
+		from importlib.metadata import PackageNotFoundError, requires
 		try:
 			requirements: list[str] = requires(package_name) or []
 			if not with_extras:
 				requirements = [requirement for requirement in requirements if "extra ==" not in requirement]
 			return sorted({cls.dependency_name(requirement) for requirement in requirements})
-		except Exception:
+		except PackageNotFoundError:
 			return []
 
 	def separators(self, length: int) -> tuple[str, str]:
@@ -139,7 +139,7 @@ class VersionPrinter:
 		return f"{Cfg.YELLOW}Already shown ^: {self.primary_color}{', '.join(package_names)}{Cfg.RESET}"
 
 	@staticmethod
-	def indent_block(lines: list[str], is_last: bool) -> list[str]:
+	def indent_block(lines: list[str], *, is_last: bool) -> list[str]:
 		""" Hang a subtree under its parent, the first line carrying the connector.
 
 		Args:

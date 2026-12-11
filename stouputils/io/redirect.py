@@ -55,7 +55,7 @@ def create_junction(source: str, target: str) -> None:
 	tgt_win = target.replace("/", "\\")
 	result = subprocess.run(
 		["cmd", "/c", "mklink", "/J", src_win, tgt_win],
-		capture_output=True, text=True
+		capture_output=True, text=True, check=False
 	)
 	if result.returncode != 0:
 		raise OSError(f"Failed to create junction: {result.stderr.strip()}")
@@ -79,7 +79,7 @@ def create_bind_mount(source: str, target: str) -> None:
 	import subprocess
 	result = subprocess.run(
 		["sudo", "mount", "--bind", target, source],
-		capture_output=True, text=True
+		capture_output=True, text=True, check=False
 	)
 	if result.returncode != 0:
 		raise OSError(f"Failed to create bind mount: {result.stderr.strip()}")

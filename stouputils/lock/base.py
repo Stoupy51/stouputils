@@ -12,7 +12,7 @@ import os
 import sys
 import time
 from contextlib import AbstractContextManager, suppress
-from typing import IO, Any
+from typing import IO, Any, Self
 
 from .shared import LockError, resolve_acquire_defaults, resolve_path, wait_or_raise
 
@@ -22,7 +22,7 @@ else:
 	import fcntl
 
 
-def _lock_fd(fd: int, blocking: bool, timeout: float | None) -> None:
+def _lock_fd(fd: int, *, blocking: bool, timeout: float | None) -> None:
 	""" Take an exclusive lock on an open file descriptor, waiting for it only when ``blocking`` without a ``timeout``.
 
 	Raises:
@@ -187,6 +187,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		self,
 		name: str,
 		timeout: float | None = None,
+		*,
 		blocking: bool = True,
 		check_interval: float = 0.05,
 		fifo: bool = True,
@@ -228,7 +229,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 				self.queue = FileTicketQueue(self.queue_dir, stale_timeout=stale_timeout)
 			else:
 				self.queue = None
-		except Exception:
+		except Exception:  # noqa: BLE001 # the queue is optional
 			# Swallow errors; queue is optional
 			self.queue = None
 
@@ -246,7 +247,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 			return
 		self.queue.cleanup_stale()
 
-	def perform_lock(self, blocking: bool, timeout: float | None, check_interval: float) -> None:
+	def perform_lock(self, *, blocking: bool, timeout: float | None, check_interval: float) -> None:
 		""" Take the OS lock on the lock file, retrying until the deadline. Used by both Fifo and non-Fifo paths. """
 		deadline: float | None = None if timeout is None else (time.monotonic() + timeout)
 
@@ -257,16 +258,16 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 
 		while True:
 			try:
-				_lock_fd(self.fd, blocking, timeout)
+				_lock_fd(self.fd, blocking=blocking, timeout=timeout)
 				self.is_locked = True
 				return
 			except BlockingIOError:
 				pass
 			except OSError as exc:
 				raise LockError(str(exc)) from exc
-			wait_or_raise(blocking, deadline, check_interval, self.path)
+			wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
 
-	def acquire(self, timeout: float | None = None, blocking: bool | None = None, check_interval: float | None = None) -> None:
+	def acquire(self, timeout: float | None = None, *, blocking: bool | None = None, check_interval: float | None = None) -> None:
 		""" Acquire the lock, optionally using Fifo ordering.
 
 		When Fifo is enabled (default), a ticket file is created and the caller
@@ -276,12 +277,13 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		"""
 		# Use instance defaults if parameters not provided
 		blocking, timeout, check_interval, deadline = resolve_acquire_defaults(
-			blocking, timeout, check_interval, self.blocking, self.timeout, self.check_interval
+			blocking_arg=blocking, timeout_arg=timeout, check_interval_arg=check_interval,
+			default_blocking=self.blocking, default_timeout=self.timeout, default_check_interval=self.check_interval,
 		)
 
 		if not self.fifo or self.queue is None:
 			# Fast path: original behaviour
-			return self.perform_lock(blocking, timeout, check_interval)
+			return self.perform_lock(blocking=blocking, timeout=timeout, check_interval=check_interval)
 
 		# Fifo path using queue backend
 		ticket, member = self.queue.register()
@@ -292,8 +294,8 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 				self.queue.cleanup_stale()
 				if self.queue.is_head(ticket):
 					# The ticket stays in the queue until release, which is what keeps the lock exclusive
-					return self.perform_lock(blocking, timeout, check_interval)
-				wait_or_raise(blocking, deadline, check_interval, self.path)
+					return self.perform_lock(blocking=blocking, timeout=timeout, check_interval=check_interval)
+				wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
 		finally:
 			# Ensure our ticket is removed if we timed out or an unexpected error occurred
 			with suppress(Exception):
@@ -323,7 +325,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 					self.member = None
 		# Keep file open for potential re-acquire; do not remove file
 
-	def __enter__(self) -> LockFifo:
+	def __enter__(self) -> Self:
 		self.acquire()
 		return self
 

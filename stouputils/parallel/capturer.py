@@ -138,7 +138,7 @@ class CaptureOutput:
 					# Decode bytes to text & append to buffer
 					try:
 						chunk: str = data.decode(self.encoding, errors=self.errors)
-					except Exception:
+					except (UnicodeDecodeError, LookupError):
 						chunk = data.decode(self.encoding, errors="replace")
 					buffer += chunk
 					_handle_buffer()

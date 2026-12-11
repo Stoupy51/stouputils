@@ -62,7 +62,7 @@ def consolidate_backups(zip_path: str, destination_zip: str) -> None:
 					chunk_size: int = Cfg.LARGE_CHUNK_SIZE if inf.file_size > 52428800 else Cfg.CHUNK_SIZE
 					with zipf_in.open(inf, "r") as source, zipf_out.open(inf, "w", force_zip64=True) as target:
 						shutil.copyfileobj(source, target, length=chunk_size)
-				except Exception as e:
+				except Exception as e:  # noqa: BLE001 # a damaged backup is reported and skipped
 					warning(f"Error copying file {filename} from {backup_path}: {e}")
 					continue
 
@@ -101,7 +101,7 @@ def build_file_registry(backup_paths: list[str]) -> tuple[dict[str, tuple[str, z
 						file_registry[filename] = (backup_path, inf)
 				if "__deleted_files__.txt" in zipf_in.namelist():
 					deleted_files.update(zipf_in.read("__deleted_files__.txt").decode().splitlines())
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001 # a damaged backup is reported and skipped
 			warning(f"Error processing backup {backup_path}: {e}")
 	return file_registry, deleted_files
 

@@ -26,7 +26,7 @@ BAR_FORMAT: str = Cfg.BAR_FORMAT
 # Enable colors on Windows 10 terminal if applicable
 if os.name == "nt":
 	import subprocess
-	subprocess.run("color", shell=True)
+	subprocess.run("color", shell=True, check=False)
 
 # Shared memory for print functions
 class PrintMemory:

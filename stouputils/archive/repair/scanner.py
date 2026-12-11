@@ -242,7 +242,7 @@ class ZipScanner:
 				if used > 0:
 					return content, data_start + used
 				return content, end
-		except Exception:
+		except Exception:  # noqa: BLE001 # a damaged archive may raise anything as it is parsed
 			return None
 
 		return None

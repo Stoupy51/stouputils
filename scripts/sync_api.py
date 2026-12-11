@@ -304,7 +304,7 @@ def main() -> int:
 	return 1 if problems or (check_only and changed) else 0
 
 
-def sync_modules(modules: dict[str, Module], write: bool) -> list[str]:
+def sync_modules(modules: dict[str, Module], *, write: bool) -> list[str]:
 	""" Names of the modules whose file is out of sync, each one rewritten when ``write`` is True. """
 	changed: list[str] = []
 	for fqn, module in modules.items():

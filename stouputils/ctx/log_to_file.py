@@ -10,7 +10,7 @@ __lazy_modules__ = ALWAYS_LAZY
 import os
 import sys
 import threading
-from typing import IO, Any
+from typing import IO, Any, Self
 
 from ..io.path import super_open
 from ..print.output_stream import TeeMultiOutput
@@ -61,6 +61,7 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 		path: str,
 		mode: str = "w",
 		encoding: str = "utf-8",
+		*,
 		tee_stdout: bool = True,
 		tee_stderr: bool = True,
 		strip_colors: bool = False,
@@ -93,7 +94,7 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 		self.fd_capture: FdCapture | None = None
 		""" Capture of the descriptors while it runs, through which the file then receives everything """
 
-	def __enter__(self) -> LogToFile:
+	def __enter__(self) -> Self:
 		""" Enter context manager which opens the log file and redirects stdout/stderr """
 		# Open file, written in place so that the log can be read while it grows
 		self.file = super_open(self.path, mode=self.mode, encoding=self.encoding, atomic=False)
@@ -136,7 +137,7 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 			self.tees = {}
 		self.file.close()
 
-	async def __aenter__(self) -> LogToFile:
+	async def __aenter__(self) -> Self:
 		""" Enter async context manager which opens the log file and redirects stdout/stderr """
 		return self.__enter__()
 

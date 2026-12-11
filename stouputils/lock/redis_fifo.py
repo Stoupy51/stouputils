@@ -11,7 +11,7 @@ import time
 import uuid
 from collections.abc import Awaitable
 from contextlib import AbstractContextManager, suppress
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 if TYPE_CHECKING:
 	import redis
@@ -123,6 +123,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 		name: str,
 		redis_client: redis.Redis | None = None,
 		timeout: float | None = None,
+		*,
 		blocking: bool = True,
 		check_interval: float = 0.05,
 		fifo: bool = True,
@@ -185,7 +186,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 			raise LockError(str(exc)) from exc
 		return bool(ok)
 
-	def acquire(self, timeout: float | None = None, blocking: bool | None = None, check_interval: float | None = None) -> None:
+	def acquire(self, timeout: float | None = None, *, blocking: bool | None = None, check_interval: float | None = None) -> None:
 		""" Acquire the Redis lock.
 
 		When Fifo is enabled (default), this function obtains a ticket via INCR
@@ -194,7 +195,8 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 		"""
 		# Use instance defaults if parameters not provided
 		blocking, timeout, check_interval, deadline = resolve_acquire_defaults(
-			blocking, timeout, check_interval, self.blocking, self.timeout, self.check_interval
+			blocking_arg=blocking, timeout_arg=timeout, check_interval_arg=check_interval,
+			default_blocking=self.blocking, default_timeout=self.timeout, default_check_interval=self.check_interval,
 		)
 		self.client = self.ensure_client()
 		token: str = uuid.uuid4().hex
@@ -202,7 +204,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 		# Non-Fifo fast path
 		if not self.fifo:
 			while not self._try_set_nx(token, timeout):
-				wait_or_raise(blocking, deadline, check_interval, self.name)
+				wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.name)
 			self.token = token
 			return
 
@@ -222,7 +224,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 						self.queue.remove(self.queue_member)
 						self.queue_member = None
 					return
-				wait_or_raise(blocking, deadline, check_interval, self.name)
+				wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.name)
 		except Exception:
 			# On error, ensure we remove our queue entry if present
 			with suppress(Exception):
@@ -262,7 +264,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 					with suppress(Exception):
 						self.queue.maybe_cleanup()
 
-	def __enter__(self) -> RedisLockFifo:
+	def __enter__(self) -> Self:
 		self.acquire()
 		return self
 

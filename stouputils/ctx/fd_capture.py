@@ -52,7 +52,7 @@ class FdCapture:
 		strip_colors:  Whether the log receives the text without ANSI colors.
 		ignore_lineup: Whether the log receives what a terminal ends up showing, see :class:`~stouputils.print.LineState`.
 	"""
-	def __init__(self, file: IO[Any], strip_colors: bool, ignore_lineup: bool) -> None:
+	def __init__(self, file: IO[Any], *, strip_colors: bool, ignore_lineup: bool) -> None:
 		self.file: IO[Any] = file
 		self.strip_colors: bool = strip_colors
 		self.ignore_lineup: bool = ignore_lineup

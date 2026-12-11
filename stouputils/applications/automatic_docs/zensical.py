@@ -66,6 +66,7 @@ def get_zensical_config_content(
 	github_user: str = "",
 	github_repo: str = "",
 	version_list: list[str] | None = None,
+	*,
 	skip_undocumented: bool = True,
 	api_pages: list[tuple[str, str]] | None = None,
 ) -> str:
@@ -306,7 +307,7 @@ def generate_documentation(
 		[zensical_cmd, "build", "-f", config_path, "--clean"],
 		cwd=root_path,
 		stdout=sys.stdout,
-		stderr=sys.stderr,
+		stderr=sys.stderr, check=False
 	)
 	if result.returncode != 0:
 		raise RuntimeError(f"Zensical build failed (exit code {result.returncode})")
@@ -324,6 +325,7 @@ def zensical_docs(
 	github_user: str = "",
 	github_repo: str = "",
 	version: str | None = None,
+	*,
 	skip_undocumented: bool = True,
 	recent_minor_versions: int = 2,
 

@@ -58,7 +58,7 @@ def is_same_print(*args: Any, **kwargs: Any) -> bool:
 		if PrintMemory.previous_args_kwards == (args, kwargs):
 			PrintMemory.nb_values += 1
 			return True
-	except Exception:
+	except Exception:  # noqa: BLE001 # comparing complex objects may raise anything, and falls back to their text
 		# Comparison failed (e.g., comparing DataFrames or other complex objects)
 		# Use str() for comparison instead
 		current_str: str = str((args, kwargs))

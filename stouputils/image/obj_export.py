@@ -20,6 +20,7 @@ def extract_verts_faces_from_segment(
 	spacing: tuple[float, float, float],
 	threshold: float,
 	step_size: int,
+	*,
 	pad_array: bool
 ) -> tuple["NDArray[np.floating]", "NDArray[np.integer]"]:
 	""" Extract vertices and faces from a single segmentation array using marching cubes.
@@ -76,6 +77,7 @@ def numpy_to_obj(
 	spacing: tuple[float, float, float] = (1.0, 1.0, 1.0),
 	threshold: float = 0.5,
 	step_size: int = 1,
+	*,
 	pad_array: bool = True,
 	verbose: int = 0
 ) -> None:
@@ -113,7 +115,7 @@ def numpy_to_obj(
 		)
 
 	# Extract vertices and faces using marching cubes
-	verts, faces = extract_verts_faces_from_segment(array, spacing, threshold, step_size, pad_array)
+	verts, faces = extract_verts_faces_from_segment(array, spacing, threshold, step_size, pad_array=pad_array)
 
 	if verbose > 1:
 		debug(f"Generated mesh with {len(verts):,} vertices and {len(faces):,} faces")

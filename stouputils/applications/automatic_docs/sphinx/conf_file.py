@@ -44,6 +44,7 @@ def get_sphinx_conf_content(
 	github_user: str = "",
 	github_repo: str = "",
 	version_switcher_url: str = "",
+	*,
 	skip_undocumented: bool = True,
 	repo_url: str = "",
 	repo_provider: str = "github",

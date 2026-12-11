@@ -16,7 +16,7 @@ from .consolidate import consolidate_backups
 # Function to limit the number of delta backups by consolidating the oldest ones
 @measure_time(message="Limiting backups")
 @handle_error
-def limit_backups(max_backups: int, backup_folder: str, keep_oldest: bool = True) -> None:
+def limit_backups(max_backups: int, backup_folder: str, *, keep_oldest: bool = True) -> None:
 	""" Limits the number of delta backups by consolidating the oldest ones.
 
 	If the number of backups exceeds max_backups, the oldest backups are consolidated
@@ -85,7 +85,7 @@ def limit_backups(max_backups: int, backup_folder: str, keep_oldest: bool = True
 		try:
 			os.remove(backup_path)
 			info(f"Deleted old backup: {os.path.basename(backup_path)}")
-		except Exception as e:
+		except OSError as e:
 			warning(f"Error deleting backup {backup_path}: {e}")
 
 	info(f"Successfully limited backups to {max_backups}. Consolidated backup: {consolidated_filename}")
