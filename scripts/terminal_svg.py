@@ -1,20 +1,22 @@
-""" Run the Python or bash code block right above each demo image and render what the terminal shows as an animated SVG.
+""" Run the Python or bash code block right above each demo image and render the code with what the terminal shows as an animated SVG.
 
-Run it with ``uv run --with pyte --with "fonttools[woff]" scripts/terminal_svg.py [name]...`` when a demo or the log format changes.
+Run it with ``uv run --with pyte --with pygments --with "fonttools[woff]" scripts/terminal_svg.py [name]...``
+when a demo or the log format changes, adding ``--with "pywinpty; sys_platform == 'win32'"`` on Windows.
+The mlflow demo also needs ``--with mlflow`` and ``MLFLOW_DISABLE_AGENT_HINT=1``, which keeps MLflow's install hint out of the image.
 Naming SVGs (``print_module``) rewrites only those, the others keep their bytes.
 """
 
+# winpty and the pygments lexer submodules ship no type stubs
+# pyright: reportMissingTypeStubs=false
+
 # Imports
 import base64
-import fcntl
 import os
-import pty
 import re
-import struct
+import shutil
 import subprocess
 import sys
 import tempfile
-import termios
 import textwrap
 import time
 import urllib.request
@@ -23,10 +25,18 @@ from pathlib import Path
 from xml.sax.saxutils import escape, unescape
 
 import pyte
+from demos import DEMOS, gallery_html
+from pygments import highlight
+from pygments.formatters import TerminalTrueColorFormatter
+from pygments.lexer import Lexer
+from pygments.lexers.python import PythonLexer
+from pygments.lexers.shell import BashLexer
+
+from stouputils.applications.automatic_docs.sphinx.highlighting import VSCodeDarkPlusStyle, VSCodeSemanticFilter
 
 # Constants
 ROOT: Path = Path(__file__).resolve().parent.parent
-COLUMNS: int = 104
+COLUMNS: int = 120
 ROWS: int = 200
 """ Tall enough that a demo never scrolls, the SVG is cropped to the rows actually used. """
 FONT_URL: str = "https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2"
@@ -40,7 +50,20 @@ MIN_LOG_LINE_SECONDS: float = 0.35
 """ Least delay between a log line (``[INFO 12:00:00] ...``) and the frame before it, so a burst of logs reads one by one. """
 MIN_FRAME_SECONDS: float = 0.05
 """ Other output closer than this to the frame before it joins that frame, so a report or a fast progress bar shows at once. """
+PAUSE_SECONDS: float = 2.5
+""" Time the written code stays alone on screen before the output of its run. """
 ANSI_ESCAPE: re.Pattern[bytes] = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]")
+TEMP_PATH: re.Pattern[bytes] = re.compile(rb"[A-Za-z]:[^\s'\"]*?tmp[a-z0-9_]{8}")
+""" Absolute path of a folder made by tempfile, from its drive to its random name. """
+HEREDOC: re.Pattern[str] = re.compile(r"^cat > (?P<name>\S+) <<'EOF'\n(?P<body>.*?)^EOF\n", re.M | re.S)
+""" A file the demo writes with a heredoc, shown as already written rather than typed. """
+RULE_CELL: str = ""
+""" Placeholder of a whole row, drawn by render_row as the rule between the files and the terminal. """
+RULE_COLOR: str = "#3c3c3c"
+RULE_Y: float = LINE_HEIGHT / 2 - BASELINE
+MUTED_SGR: str = "\x1b[38;2;133;133;133m"
+PROMPT_SGR: str = "\x1b[38;2;13;188;121m"
+DEFAULT_SGR: str = "\x1b[39m"
 CODE_BLOCK: re.Pattern[str] = re.compile(
 	r"^```(?P<markdown_language>python|bash)\n(?P<markdown>.*?)^```"
 	r"|^(?P<indent>[ \t]*)\.\. code-block:: (?P<rst_language>python|bash)\n\n(?P<rst>(?:(?P=indent)[ \t]+[^\n]*\n|[ \t]*\n)+)",
@@ -55,55 +78,16 @@ PALETTE: dict[str, str] = {
 	"brightblue": "#3b8eea", "brightmagenta": "#d670d6", "brightcyan": "#29b8db", "brightwhite": "#e5e5e5",
 }
 """ VS Code's default dark terminal theme, keyed by pyte color names. """
+README: Path = ROOT / "README.md"
+GALLERY_PATTERN: re.Pattern[str] = re.compile(r"<!-- gallery:start -->.*?<!-- gallery:end -->", re.S)
+""" Gallery block of the README, between two HTML comments that GitHub and Sphinx both hide. """
 
 # Classes
-@dataclass(frozen=True)
-class Demo:
-	source: str
-	svg: str
-	title: str
-
 @dataclass(frozen=True)
 class Frame:
 	start: float
 	lines: tuple[str, ...]
 	""" SVG markup of each screen row down to the last non-empty one. """
-
-DEMOS: list[Demo] = [
-	Demo(source="README.md", svg="assets/quick_start.svg", title="Quick start"),
-	Demo(source="stouputils/all_doctests/__init__.py", svg="assets/all_doctests_module.svg", title="stouputils.all_doctests"),
-	Demo(source="stouputils/archive/__init__.py", svg="assets/archive_module.svg", title="stouputils.archive"),
-	Demo(source="stouputils/backup/__init__.py", svg="assets/backup_module.svg", title="stouputils.backup"),
-	Demo(source="stouputils/check/__init__.py", svg="assets/check_module.svg", title="stouputils.check"),
-	Demo(source="stouputils/collections/__init__.py", svg="assets/collections_module.svg", title="stouputils.collections"),
-	Demo(source="stouputils/compression/__init__.py", svg="assets/compression_module.svg", title="stouputils.compression"),
-	Demo(
-		source="stouputils/continuous_delivery/__init__.py",
-		svg="assets/continuous_delivery_module.svg",
-		title="stouputils.continuous_delivery",
-	),
-	Demo(source="stouputils/ctx/__init__.py", svg="assets/ctx_module.svg", title="stouputils.ctx"),
-	Demo(source="stouputils/decorators/__init__.py", svg="assets/decorators_module.svg", title="stouputils.decorators"),
-	Demo(source="stouputils/image/__init__.py", svg="assets/image_module.svg", title="stouputils.image"),
-	Demo(source="stouputils/installer/__init__.py", svg="assets/installer_module.svg", title="stouputils.installer"),
-	Demo(source="stouputils/io/__init__.py", svg="assets/io_module.svg", title="stouputils.io"),
-	Demo(source="stouputils/lock/__init__.py", svg="assets/lock_module.svg", title="stouputils.lock"),
-	Demo(source="stouputils/mlflow/__init__.py", svg="assets/mlflow_module.svg", title="stouputils.mlflow"),
-	Demo(source="stouputils/parallel/__init__.py", svg="assets/parallel_module.svg", title="stouputils.parallel"),
-	Demo(source="stouputils/print/__init__.py", svg="assets/print_module.svg", title="stouputils.print"),
-	Demo(source="stouputils/system.py", svg="assets/system_module.svg", title="stouputils.system"),
-	Demo(source="stouputils/typing/__init__.py", svg="assets/typing_module.svg", title="stouputils.typing"),
-	Demo(source="stouputils/version_pkg.py", svg="assets/version_pkg_module.svg", title="stouputils.version_pkg"),
-	Demo(
-		source="stouputils/continuous_delivery/pyproject.py",
-		svg="assets/increment_version_from_pyproject.svg",
-		title="stp.increment_version_from_pyproject()",
-	),
-	Demo(source="stouputils/io/redirect.py", svg="assets/copytree_with_progress.svg", title="stp.copytree_with_progress()"),
-	Demo(source="stouputils/io/redirect.py", svg="assets/redirect_folder.svg", title="stp.redirect_folder()"),
-	Demo(source="stouputils/parallel/subprocess.py", svg="assets/run_in_subprocess.svg", title="stp.run_in_subprocess()"),
-	Demo(source="stouputils/print/color_formatting.py", svg="assets/colored.svg", title="stp.colored()"),
-]
 
 # Functions
 def main() -> None:
@@ -114,32 +98,105 @@ def main() -> None:
 			text: str = (ROOT / demo.source).read_text(encoding="utf-8")
 			*_, block = CODE_BLOCK.finditer(text[:text.index(demo.svg)])
 			language: str = block["markdown_language"] or block["rst_language"]
-			frames: list[Frame] = to_frames(record(block["markdown"] or textwrap.dedent(block["rst"]), language))
+			code: str = block["markdown"] or textwrap.dedent(block["rst"])
+			frames: list[Frame] = to_frames(demo_chunks(code, language))
 			(ROOT / demo.svg).write_text(render(frames, demo.title, font), encoding="utf-8")
 			print(f"{demo.svg}: {len(frames)} frames")
+	update_readme()
+
+def update_readme() -> None:
+	""" Rewrite the gallery block of the README from DEMOS, the rest of the file stays as it is. """
+	block: str = f"<!-- gallery:start -->\n{gallery_html()}\n<!-- gallery:end -->"
+	README.write_text(GALLERY_PATTERN.sub(block, README.read_text(encoding="utf-8")), encoding="utf-8")
+
+def demo_chunks(code: str, language: str) -> list[tuple[float, bytes]]:
+	""" The files and commands of the demo as already written, then the output of running them after a pause. """
+	output: list[tuple[float, bytes]] = record(code, language)
+	return [(0.0, show_demo(code, language).encode())] + [(PAUSE_SECONDS + at, data) for at, data in output]
+
+def split_demo(code: str, language: str) -> tuple[list[tuple[str, str]], list[str]]:
+	""" Files the demo shows as already written, and the terminal lines that run them, comments left out. """
+	if language == "python":
+		return [("example.py", code)], ["python example.py"]
+	files: list[tuple[str, str]] = [(match["name"], match["body"]) for match in HEREDOC.finditer(code)]
+	commands: list[str] = [line for line in HEREDOC.sub("", code).splitlines() if line.strip() and not line.startswith("#")]
+	return files, commands
+
+def show_demo(code: str, language: str) -> str:
+	""" Each file in Python colours with its line numbers under its name, a rule, then each command after a prompt. """
+	files, commands = split_demo(code, language)
+	python_lexer: Lexer = PythonLexer(stripnl=False, filters=[VSCodeSemanticFilter()])
+	shell_lexer: Lexer = BashLexer()
+	formatter: TerminalTrueColorFormatter[str] = TerminalTrueColorFormatter(style=VSCodeDarkPlusStyle)
+	lines: list[str] = []
+	for name, body in files:
+		lines += [name, numbered(body, python_lexer, formatter), ""]
+	lines.append(RULE_CELL * COLUMNS)
+	lines += [f"{PROMPT_SGR}${DEFAULT_SGR} " + highlight(command, shell_lexer, formatter).rstrip("\n") for command in commands]
+	return "\r\n".join(lines).replace("\n", "\r\n") + "\r\n"
+
+def numbered(body: str, lexer: Lexer, formatter: TerminalTrueColorFormatter[str]) -> str:
+	""" Highlighted lines of a file, each one preceded by its line number in muted colour. """
+	code_lines: list[str] = highlight(body.expandtabs(4), lexer, formatter).rstrip("\n").split("\n")
+	width: int = len(str(len(code_lines)))
+	return "\r\n".join(f"{MUTED_SGR}{number:>{width}}{DEFAULT_SGR}  {text}" for number, text in enumerate(code_lines, start=1))
 
 def record(code: str, language: str) -> list[tuple[float, bytes]]:
-	""" Run the code in a pseudo-terminal and return its output chunks with their time since launch, in seconds. """
+	""" Run the code in a terminal and return its output chunks with their time since launch, in seconds. """
 	with tempfile.TemporaryDirectory() as folder:
-		script: Path = Path(folder) / "demo"
+		script: Path = Path(folder) / ("example.py" if language == "python" else "demo.sh")
 		script.write_text(code, encoding="utf-8")
-		master, slave = pty.openpty()
-		fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLUMNS, 0, 0))
-		interpreter: str = sys.executable if language == "python" else language
-		process = subprocess.Popen([interpreter, script], stdin=slave, stdout=slave, stderr=slave, cwd=folder)
-		os.close(slave)
-		start: float = time.monotonic()
-		chunks: list[tuple[float, bytes]] = []
-		while True:
-			try:
-				data: bytes = os.read(master, 65536)
-			except OSError:  # EIO once every process holding the terminal has exited
-				break
-			chunks.append((time.monotonic() - start, data))
-		os.close(master)
-		if process.wait():
-			print(f"Exit code {process.returncode}, check the SVG shows what the demo means to")
-		return chunks
+		interpreter: str = sys.executable if language == "python" else shutil.which(language) or language
+		command: list[str] = [interpreter, str(script)]
+		chunks, status = read_windows(command, folder) if sys.platform == "win32" else read_posix(command, folder)
+		if status:
+			print(f"Exit code {status}, check the SVG shows what the demo means to")
+		return [(at, anonymise(data)) for at, data in chunks]
+
+def anonymise(data: bytes) -> bytes:
+	""" Replaces the temporary folders and the home folder of the machine, which a public image must not show. """
+	home: str = str(Path.home())
+	data = TEMP_PATH.sub(b"demo", data)
+	return data.replace(home.encode(), b"~").replace(home.replace("\\", "/").encode(), b"~")
+
+def read_posix(command: list[str], folder: str) -> tuple[list[tuple[float, bytes]], int | None]:
+	""" Run the command in a POSIX pseudo-terminal, the only kind the standard library offers. """
+	if sys.platform == "win32":
+		raise OSError("POSIX pseudo-terminals do not exist on Windows")
+	import fcntl
+	import pty
+	import struct
+	import termios
+
+	master, slave = pty.openpty()
+	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLUMNS, 0, 0))
+	process = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave, cwd=folder)
+	os.close(slave)
+	start: float = time.monotonic()
+	chunks: list[tuple[float, bytes]] = []
+	while True:
+		try:
+			data: bytes = os.read(master, 65536)
+		except OSError:  # EIO once every process holding the terminal has exited
+			break
+		chunks.append((time.monotonic() - start, data))
+	os.close(master)
+	return chunks, process.wait()
+
+def read_windows(command: list[str], folder: str) -> tuple[list[tuple[float, bytes]], int | None]:
+	""" Run the command in a Windows pseudo-console (ConPTY) through pywinpty, the Windows counterpart of a POSIX pty. """
+	from winpty import PtyProcess  # Windows only, the package is not installed elsewhere
+
+	process = PtyProcess.spawn(command, cwd=folder, dimensions=(ROWS, COLUMNS), env={**os.environ, "PYTHONUTF8": "1"})  # pyright: ignore[reportUnknownMemberType]
+	start: float = time.monotonic()
+	chunks: list[tuple[float, bytes]] = []
+	while True:
+		try:
+			data: str = process.read(65536)
+		except EOFError:
+			break
+		chunks.append((time.monotonic() - start, data.encode()))
+	return chunks, process.wait()
 
 def to_frames(chunks: list[tuple[float, bytes]]) -> list[Frame]:
 	""" Replay the output in a terminal emulator, one frame per chunk and per log line, paced by MIN_LOG_LINE_SECONDS. """
@@ -153,12 +210,16 @@ def to_frames(chunks: list[tuple[float, bytes]]) -> list[Frame]:
 			if frames and lines == frames[-1].lines:
 				continue
 			is_log_line: bool = ANSI_ESCAPE.sub(b"", piece).lstrip(b"\r").startswith(b"[")
-			if frames and not is_log_line and start < frames[-1].start + MIN_FRAME_SECONDS:
-				frames[-1] = replace(frames[-1], lines=lines)
-				continue
-			least: float = MIN_LOG_LINE_SECONDS if is_log_line else 0
-			frames.append(Frame(start=max(start, frames[-1].start + least) if frames else start, lines=lines))
+			add_frame(frames, start, lines, is_log_line=is_log_line)
 	return frames
+
+def add_frame(frames: list[Frame], start: float, lines: tuple[str, ...], *, is_log_line: bool) -> None:
+	""" Append a frame, or replace the last one when this output comes too soon after it to be read apart. """
+	if frames and not is_log_line and start < frames[-1].start + MIN_FRAME_SECONDS:
+		frames[-1] = replace(frames[-1], lines=lines)
+		return
+	least: float = MIN_LOG_LINE_SECONDS if is_log_line else 0
+	frames.append(Frame(start=max(start, frames[-1].start + least) if frames else start, lines=lines))
 
 def screen_lines(screen: pyte.Screen) -> tuple[str, ...]:
 	rows: list[str] = [render_row(screen.buffer[y]) for y in range(screen.cursor.y + 1)]
@@ -169,6 +230,12 @@ def screen_lines(screen: pyte.Screen) -> tuple[str, ...]:
 def render_row(row: dict[int, pyte.screens.Char]) -> str:
 	""" SVG text elements of one screen row, one per run of characters sharing a style. """
 	cells: list[pyte.screens.Char] = [row[x] for x in range(COLUMNS)]
+	if all(cell.data == RULE_CELL for cell in cells):
+		return f'<rect y="{RULE_Y:.1f}" width="{COLUMNS * CHAR_WIDTH:.1f}" height="1" fill="{RULE_COLOR}"/>'
+	return text_row(cells)
+
+def text_row(cells: list[pyte.screens.Char]) -> str:
+	""" SVG text elements of one screen row, one per run of characters sharing a style. """
 	while cells and cells[-1].data == " ":
 		cells.pop()
 	elements: list[str] = []
