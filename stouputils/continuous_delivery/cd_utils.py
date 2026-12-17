@@ -217,7 +217,9 @@ def handle_response(response: "requests.Response", error_message: str) -> None:
 		try:
 			raise ValueError(f"{error_message}, response code {response.status_code} with response {response.json()}")
 		except requests.exceptions.JSONDecodeError as e:
-			raise ValueError(f"{error_message}, response code {response.status_code} with response {response.text}") from e
+			raise ValueError(
+				f"{error_message}, response code {response.status_code} with response {response.text!r}, headers {response.headers}"
+			) from e
 
 # Clean a version string
 def clean_version(version: str, keep: str = "") -> str:
