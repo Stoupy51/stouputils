@@ -18,7 +18,8 @@
 
 	# Create a project with 300 text files
 	for index in range(300):
-		stp.super_open(f"project/notes/note_{index}.txt", "w").write(f"Note {index}. " * 2000)
+		path: str = f"project/notes/note_{index}.txt"
+		stp.super_open(path, "w").write(f"Note {index}. " * 2000)
 
 	# First backup: every file is saved
 	stp.create_delta_backup("project", "backups")

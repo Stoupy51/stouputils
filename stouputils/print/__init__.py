@@ -21,10 +21,11 @@ All functions have their colored counterparts with a 'c' suffix (e.g., :py:func:
 	stp.suggestion("Pass num_workers=8 to load faster")
 	stp.progress("Epoch 3/10 done")
 	stp.warning("Learning rate looks high")
-	stp.error("Checkpoint not found", exit=False)  # exit=True would also stop the program
+	# exit=True would also stop the program
+	stp.error("Checkpoint not found", exit=False)
 
 	# Describe any value: its type, its size and its content
-	stp.whatisit({"lr": 0.1, "epochs": 10})
+	stp.whatisit({"lr": 0.1})
 
 	# The "c" versions highlight exception names, line numbers and file paths
 	stp.infoc("ValueError raised in load_data() at line 42 of ./train.py")

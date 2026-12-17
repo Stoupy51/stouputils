@@ -76,13 +76,13 @@ def double(value: int) -> int:
 	return value * 2
 
 stp.info("Starting", 3, "jobs")
-stp.info("Starting", 3, "jobs")	# A repeated line collapses instead of scrolling away
+stp.info("Starting", 3, "jobs")	# Repeated lines collapse instead of scrolling
 
 # Run double() on several threads at once, with a progress bar
 results: list[int] = stp.multithreading(double, [1, 2, 3], desc="Doubling")
 
 # Describe any value: its type, its size and its content
-stp.whatisit(results)
+stp.whatisit(f"{len(results)} results")
 stp.warning("Two files were skipped")
 ```
 
@@ -122,6 +122,94 @@ stouputils check src
 ```
 
 > 📖 See the [Extensive CLI Documentation](#-extensive-cli-documentation) section below for detailed usage and all available options.
+
+## 🎬 Features in action
+
+Each picture is a real run of the code, not a mockup. Find the problem you have, and a click opens the reference page of its module.
+
+<!-- gallery:start -->
+### Quick start
+
+Most scripts print to a terminal and hope for the best. The picture below is one script with the output this library gives it: colors, timings and a progress bar, with nothing to configure first.
+
+[![Quick start](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/quick_start.svg)](https://stoupy51.github.io/stouputils/latest/)
+
+**`Quick start`**
+
+Your script explains itself as it runs: each step timed, each warning in yellow, each long loop with a bar that moves.
+
+### Logs
+
+When a run goes wrong, the logs are the only witness. Make them readable at a glance: colors, timestamps, repeated lines folded into a counter, and a copy in a file when the run has to be kept.
+
+[![stouputils.print](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/print_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.print.html)
+
+**`stouputils.print`**
+
+A run that fails at 3 a.m. should say where and why. Each call prints its level and time, and whatisit shows what a value holds.
+
+### Files
+
+Scripts that move files tend to fail halfway, and nobody notices until later. The helpers reportprogress as they go, keep backups small and bounded, and move folders without breaking the programs that expect them in the old place.
+
+[![stp.copytree_with_progress()](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/copytree_with_progress.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.io.html#module-stouputils.io.redirect)
+
+**`stp.copytree_with_progress()`**
+
+Copying in silence leaves you guessing whether it froze. A progress bar follows each file, so you always know how far along it is.
+
+### Speed
+
+Your machine has more cores than your script uses, and one hanging call can take the whole run with it. These calls spread the work across the cores, isolate risky code in its own process, and report what the machine really gives you.
+
+[![stouputils.parallel](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/parallel_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.parallel.html)
+
+**`stouputils.parallel`**
+
+Your loop runs one item at a time while the other cores sit idle. Map it over threads or processes, with a progress bar that says how long to wait.
+
+### Reliability
+
+Long runs fail on the one call nobody tested. Retries and warnings keep the run alive through a bad minute, and locks stop two processes from overwriting each other's work.
+
+[![stouputils.decorators](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/decorators_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.decorators.html)
+
+**`stouputils.decorators`**
+
+Add one line to a flaky call and it retries itself. Add another and a crash becomes a warning, so the run survives.
+
+### Data
+
+Most data work is the same few chores, repeated in every project. These helpers cover the ones that keep coming back: removing duplicates, thinning metric curves, cropping images, and tracking what a training run costs.
+
+[![stouputils.image](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/image_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.image.html)
+
+**`stouputils.image`**
+
+Crop the empty border off an image, or turn a stack of frames into a GIF in one call.
+
+### Quality
+
+Code quality slips quietly, one merge at a time. Each check makes a slip loud: style rules ruff cannot express, every doctest, types checked at runtime, and the exact versions a bug report needs.
+
+[![stouputils.check](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/check_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.check.html)
+
+**`stouputils.check`**
+
+A style rule nobody remembers gets broken in the next merge. Enforce the rules ruff cannot express, and see the line of each violation.
+
+### Ship
+
+A release is a dozen small steps, and nobody runs them in the same order twice. These tools run them in order, and the last step puts the program on a user's machine.
+
+[![stouputils.continuous_delivery](https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/continuous_delivery_module.svg)](https://stoupy51.github.io/stouputils/latest/modules/stouputils.continuous_delivery.html)
+
+**`stouputils.continuous_delivery`**
+
+The changelog you never wrote, built from the commits you did. Then the release goes to GitHub, GitLab or PyPI.
+
+All 25 demos are in the [documentation](https://stoupy51.github.io/stouputils/latest/).
+<!-- gallery:end -->
 
 ## 🧰 Modules
 

@@ -25,7 +25,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, unescape
 
 import pyte
-from demos import DEMOS, gallery_html
+from demos import DEMOS, GALLERY_PATTERN, gallery_readme
 from pygments import highlight
 from pygments.formatters import TerminalTrueColorFormatter
 from pygments.lexer import Lexer
@@ -36,7 +36,7 @@ from stouputils.applications.automatic_docs.sphinx.highlighting import VSCodeDar
 
 # Constants
 ROOT: Path = Path(__file__).resolve().parent.parent
-COLUMNS: int = 120
+COLUMNS: int = 88
 ROWS: int = 200
 """ Tall enough that a demo never scrolls, the SVG is cropped to the rows actually used. """
 FONT_URL: str = "https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2"
@@ -79,8 +79,6 @@ PALETTE: dict[str, str] = {
 }
 """ VS Code's default dark terminal theme, keyed by pyte color names. """
 README: Path = ROOT / "README.md"
-GALLERY_PATTERN: re.Pattern[str] = re.compile(r"<!-- gallery:start -->.*?<!-- gallery:end -->", re.S)
-""" Gallery block of the README, between two HTML comments that GitHub and Sphinx both hide. """
 
 # Classes
 @dataclass(frozen=True)
@@ -106,7 +104,7 @@ def main() -> None:
 
 def update_readme() -> None:
 	""" Rewrite the gallery block of the README from DEMOS, the rest of the file stays as it is. """
-	block: str = f"<!-- gallery:start -->\n{gallery_html()}\n<!-- gallery:end -->"
+	block: str = f"<!-- gallery:start -->\n{gallery_readme()}\n<!-- gallery:end -->"
 	README.write_text(GALLERY_PATTERN.sub(block, README.read_text(encoding="utf-8")), encoding="utf-8")
 
 def demo_chunks(code: str, language: str) -> list[tuple[float, bytes]]:
@@ -273,7 +271,7 @@ def render(frames: list[Frame], title: str, font: Path) -> str:
 	)
 	shown: str = title + "".join(unescape(re.sub(r"<[^>]+>", "", line)) for line in symbols)
 	return "".join([
-		f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.1f} {height:.1f}"',
+		f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.1f} {height:.1f}" width="{width:.1f}" height="{height:.1f}"',
 		f' font-family="Fira Code, monospace" font-size="{FONT_SIZE}"><style>',
 		f"@font-face{{font-family:'Fira Code';src:url(data:font/woff2;base64,{subset_font(font, shown)}) format('woff2')}}",
 		f".film{{animation:play {duration:.2f}s step-end forwards}}@keyframes play{{{keyframes}}}",

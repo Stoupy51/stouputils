@@ -29,7 +29,9 @@ Priority (nice) mapping for :py:func:`~multi.multiprocessing`:
 	# Needed because each new process imports this file again
 	if __name__ == "__main__":
 		# 4 processes at once, with a progress bar (best for heavy computations)
-		squares = stp.multiprocessing(slow_square, range(12), desc="Squaring", max_workers=4)
+		squares = stp.multiprocessing(
+			slow_square, range(12), desc="Squaring", max_workers=4
+		)
 		stp.info("Squares:", squares)
 
 		# 5 threads at once (best for waiting on files or the network)

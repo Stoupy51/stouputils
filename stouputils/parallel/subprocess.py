@@ -72,7 +72,8 @@ def run_in_subprocess[R](
 		import stouputils as stp
 
 		def train(epochs: int, learning_rate: float = 0.1) -> str:
-			stp.info(f"Training for {epochs} epochs at lr={learning_rate}")  # Printed by the child, shown here
+			# Printed by the child, shown here
+			stp.info(f"Training for {epochs} epochs at lr={learning_rate}")
 			return "model.pt"
 
 		def crash() -> None:

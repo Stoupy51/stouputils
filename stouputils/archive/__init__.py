@@ -13,7 +13,8 @@
 
 	# Create a folder with 50 small text files
 	for index in range(50):
-		stp.super_open(f"project/notes/note_{index}.txt", "w").write(f"Note {index}. " * 500)
+		path: str = f"project/notes/note_{index}.txt"
+		stp.super_open(path, "w").write(f"Note {index}. " * 500)
 
 	# Zip the folder
 	stp.make_archive("project", "project.zip")

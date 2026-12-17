@@ -120,7 +120,9 @@ def increment_version_from_pyproject(path: str) -> None:
 
 		import stouputils as stp
 
-		stp.write_pyproject("pyproject.toml", {"project": {"name": "my_package", "version": "1.0.27"}})
+		stp.write_pyproject(
+			"pyproject.toml", {"project": {"name": "my_package", "version": "1.0.27"}}
+		)
 
 		# Each call bumps the last number of the version
 		for _ in range(3):

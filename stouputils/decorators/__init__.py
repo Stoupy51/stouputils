@@ -25,30 +25,30 @@
 	slow_square(12)
 	slow_square(12)
 
-	# On a ConnectionError, call again up to 5 times, waiting 0.3 seconds in between
+	# On an OSError, call again up to 5 times, waiting 0.3 seconds in between
 	attempts = 0
 
-	@stp.retry(exceptions=ConnectionError, max_attempts=5, delay=0.3)
-	def fetch() -> str:
+	@stp.retry(exceptions=OSError, max_attempts=5, delay=0.3)
+	def get() -> str:
 		global attempts
 		attempts += 1
 		if attempts < 3:
-			raise ConnectionError("Busy")
+			raise OSError("Busy")
 		return "<html>"
 
-	stp.info("Fetched", fetch())
+	stp.info("Fetched", get())
 
 	# Turn an error into a warning instead of stopping the program
 	@stp.handle_error(error_log=stp.LogLevels.WARNING)
-	def read_port(text: str) -> int:
-		return int(text)
+	def read_port(ports: list[int], index: int) -> int:
+		return ports[index]
 
-	read_port("abc")
+	read_port([80, 443], 5)
 
 	# Warn whoever still calls an old function
-	@stp.deprecated(message="Use fetch() instead")
+	@stp.deprecated(message="Use get() instead")
 	def download() -> str:
-		return fetch()
+		return get()
 
 	download()
 

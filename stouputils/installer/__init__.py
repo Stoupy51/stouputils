@@ -92,10 +92,14 @@ Manual installation example:
 		archive.writestr("tool/bin/tool", "echo tool 1.0 is ready")
 
 	# Extract it into programs/tool (add_path=True would also add it to the PATH)
-	install_program("tool.zip", install_path="programs/tool", program_name="tool", add_path=False)
+	install_program(
+		"tool.zip", install_path="programs/tool", program_name="tool", add_path=False
+	)
 
 	# Run the installed program
-	result = subprocess.run(["sh", "programs/tool/bin/tool"], capture_output=True, text=True)
+	result = subprocess.run(
+		["sh", "programs/tool/bin/tool"], capture_output=True, text=True
+	)
 	stp.info(result.stdout)
 
 .. image:: https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/installer_module.svg

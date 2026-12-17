@@ -19,7 +19,11 @@
 
 	import stouputils as stp
 
-	config = {"model": "resnet50", "layers": [64, 128, 256], "optimizer": {"name": "adam", "lr": 0.001}}
+	config = {
+		"model": "resnet50",
+		"layers": [64, 128, 256],
+		"optimizer": {"name": "adam", "lr": 0.001},
+	}
 
 	# Write the dictionary to a JSON file, creating the configs folder on the way
 	stp.json_dump(config, "configs/run.json")

@@ -4,23 +4,28 @@
 
 .. code-block:: python
 
+	import logging
 	import time
 	import mlflow
 	import stouputils as stp
 	from stouputils.mlflow import ProcessMetricsMonitor
 
-	# Store the runs in a local database file
+	# Store the runs in a local database file, without MLflow's one-time setup message
+	logging.getLogger("mlflow.store.db.utils").setLevel(logging.WARNING)
 	mlflow.set_tracking_uri("sqlite:///mlflow.db")
 
-	# Record the CPU and memory used by this process every 0.5 seconds while the block runs
-	with mlflow.start_run() as run, ProcessMetricsMonitor(sampling_interval=0.5, verbose=True):
+	# Sample this process every 0.5 seconds while the block runs
+	monitor = ProcessMetricsMonitor(sampling_interval=0.5, verbose=True)
+	with mlflow.start_run() as run, monitor:
 		blocks = []
 		for _ in range(5):
 			blocks.append(bytearray(100_000_000))  # Use 100 MB more memory
 			time.sleep(0.6)
 
 	# Read the memory curve back from MLflow
-	history = mlflow.MlflowClient().get_metric_history(run.info.run_id, "system/process/memory_rss_megabytes")
+	client = mlflow.MlflowClient()
+	key = "system/process/memory_rss_megabytes"
+	history = client.get_metric_history(run.info.run_id, key)
 	stp.info("Memory in MB, as logged:", [round(metric.value) for metric in history])
 
 .. image:: https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/mlflow_module.svg

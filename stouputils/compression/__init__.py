@@ -12,7 +12,7 @@
 	compressor = stp.CurveCompressor()
 	points_written = {"loss": 0, "lr": 0}
 
-	# The filter hands back only the points needed to redraw each curve, here we count them
+	# Count only the points the filter keeps to redraw each curve
 	def count(kept_points: dict[int, dict[str, float]]) -> None:
 		for metrics in kept_points.values():
 			for name in metrics:
@@ -21,7 +21,8 @@
 	# 1000 training steps: a loss that slowly decays and a learning rate that drops once
 	for step in range(1000):
 		learning_rate = 0.1 if step < 500 else 0.01
-		count(compressor.feed({"loss": math.exp(-step / 200), "lr": learning_rate}, step))
+		loss: float = math.exp(-step / 200)
+		count(compressor.feed({"loss": loss, "lr": learning_rate}, step))
 
 	# At the end of the run, release the points the filter still holds back
 	count(compressor.flush())

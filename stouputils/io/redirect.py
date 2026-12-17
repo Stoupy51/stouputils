@@ -172,7 +172,7 @@ def redirect_folder(
 		for index in range(500):
 			stp.super_open(f"games/MyGame/level_{index}.bin", "w").write("level data")
 
-		# Move it to another disk and leave a link at the old place, so nothing else has to change
+		# Move it to another disk and leave a link in its place
 		stp.redirect_folder("games/MyGame", "other_disk/games/", link_type="symlink")
 		stp.info("games/MyGame now points to", os.readlink("games/MyGame"))
 

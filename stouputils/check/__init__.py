@@ -1,4 +1,4 @@
-""" 🧹 Style rules that ruff cannot express, checked on text files and Python sources.
+''' 🧹 Style rules that ruff cannot express, checked on text files and Python sources.
 
 Each rule of :data:`~rules.RULES` can be left out with ``ignore``, and the limits tuned, in ``pyproject.toml``:
 
@@ -18,10 +18,11 @@ and ``# stouputils: ignore[rule]`` the whole file.
 
 	# Write a Python file with a few style problems
 	cat > area.py <<'EOF'
-	PI = 3.14159  # Rounded to 5 decimals
+	# Rounded to 5 decimals
+	PI = 3.14159
 
 	def area(radius: float) -> float:
-		''' Area of a disk, radius in metres. '''
+		""" Area of a disk, radius in metres. """
 		# Area of a disk,
 		# in square metres,
 		# rounded to 2 places
@@ -33,7 +34,7 @@ and ``# stouputils: ignore[rule]`` the whole file.
 
 .. image:: https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/check_module.svg
   :alt: Terminal output of the example, each violation with its line
-"""
+'''
 
 # Lazy imports (PEP 810), ignored before Python 3.15
 from ..lazy import ALWAYS_LAZY

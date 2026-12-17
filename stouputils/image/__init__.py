@@ -26,7 +26,7 @@
 	resized = stp.image_resize(cropped, 128)
 	stp.info("Resized to", resized.shape)
 
-	# Pick black or white text so it stays readable on a background color (red, green, blue from 0 to 1)
+	# Black or white text, whichever reads better on this background (RGB, 0 to 1)
 	for background in [(0.1, 0.2, 0.5), (0.95, 0.9, 0.4)]:
 		stp.info(f"On {background}, write in", stp.readable_text_color(background))
 

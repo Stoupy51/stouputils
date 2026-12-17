@@ -1,4 +1,4 @@
-"""
+'''
 ✅ This module is used to run all the doctests for all the modules in a given directory.
 
 - :py:func:`~launch.launch_tests` - Main function to launch tests for all modules in the given directory.
@@ -10,13 +10,13 @@
 	mkdir my_package
 	cat > my_package/geometry.py <<'EOF'
 	def area(width: float, height: float) -> float:
-		''' Area of a rectangle.
+		""" Area of a rectangle.
 
 		>>> area(2, 3)
 		6
 		>>> area(2.5, 2)
 		5
-		'''
+		"""
 		return width * height
 	EOF
 
@@ -25,7 +25,7 @@
 
 .. image:: https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/all_doctests_module.svg
   :alt: Terminal output of the example, one doctest failing
-"""
+'''
 
 # Lazy imports (PEP 810), ignored before Python 3.15
 from ..lazy import ALWAYS_LAZY
