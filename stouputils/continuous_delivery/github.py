@@ -18,7 +18,7 @@ import sys
 import time
 from typing import Any
 
-from ..decorators import handle_error, measure_time
+from ..decorators import measure_time
 from ..print.message import error, info, progress, warning
 from .cd_utils import clean_version, handle_response
 from .git import get_commits_since_tag, get_latest_tag, parse_commit_log, run_git_command
@@ -262,7 +262,6 @@ def upload_github_assets(config: PlatformConfig, release_id: int) -> None:
 
 
 @measure_time(message="Uploading to GitHub took")
-@handle_error
 def upload_to_github(
 	credentials: dict[str, Any],
 	github_config: dict[str, Any],
