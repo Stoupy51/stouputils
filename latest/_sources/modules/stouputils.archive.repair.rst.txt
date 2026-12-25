@@ -13,4 +13,4 @@ scanner
 --------------
 
 .. automodule:: stouputils.archive.repair.scanner
-   :members: CentralEntry, LocalHeader, ZipScanner
+   :members: CentralEntry, LocalHeader, RecoveredContent, ZipScanner

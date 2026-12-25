@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -252,13 +252,13 @@
 mkdir<span class="w"> </span>my_package
 cat<span class="w"> </span>&gt;<span class="w"> </span>my_package/geometry.py<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">def area(width: float, height: float) -&gt; float:</span>
-<span class="s">    ''' Area of a rectangle.</span>
+<span class="s">    """ Area of a rectangle.</span>
 
 <span class="s">    &gt;&gt;&gt; area(2, 3)</span>
 <span class="s">    6</span>
 <span class="s">    &gt;&gt;&gt; area(2.5, 2)</span>
 <span class="s">    5</span>
-<span class="s">    '''</span>
+<span class="s">    """</span>
 <span class="s">    return width * height</span>
 <span class="s">EOF</span>
 
@@ -269,6 +269,13 @@ stouputils<span class="w"> </span>all_doctests<span class="w"> </span>my_package
 <img alt="Terminal output of the example, one doctest failing" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/all_doctests_module.svg" />
 <section id="module-stouputils.all_doctests.launch">
 <span id="launch"></span><h2>launch<a class="headerlink" href="#module-stouputils.all_doctests.launch" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.all_doctests.launch.all_doctests_cli">
+<span class="sig-name descname"><span class="pre">all_doctests_cli</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/all_doctests/launch.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.all_doctests.launch.all_doctests_cli" title="Link to this definition">#</a></dt>
+<dd><p>CLI entry point for the all_doctests command, which exits with 1 when a test fails.
+Usage: stouputils all_doctests [dir] [pattern]</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.all_doctests.launch.launch_tests">
 <span class="sig-name descname"><span class="pre">launch_tests</span></span><span class="sig-paren">(</span>
@@ -366,6 +373,9 @@ stouputils<span class="w"> </span>all_doctests<span class="w"> </span>my_package
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The imported modules, and for each one the spaces that align its timing line with the longest name.</p>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>SyntaxError</strong> – If a module cannot be parsed, which no missing dependency explains</p>
+</dd>
 </dl>
 </dd></dl>
 
@@ -453,6 +463,22 @@ Submodules that cannot be imported are skipped, since optional dependencies may 
 <li><p><a class="reference internal" href="#stouputils.all_doctests.utils.test_module_with_progress" title="stouputils.all_doctests.utils.test_module_with_progress"><code class="xref py py-func docutils literal notranslate"><span class="pre">test_module_with_progress()</span></code></a> - Test a module with testmod and measure the time taken with progress printing.</p></li>
 </ul>
 <img alt="stouputils all_doctests examples" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/all_doctests_module.svg" />
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.all_doctests.utils.SHELL_BLOCK">
+<span class="sig-name descname"><span class="pre">SHELL_BLOCK</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('^([</span> <span class="pre">\\t]*)\\.\\.</span> <span class="pre">code-block::</span> <span class="pre">(?:bash|console|sh|shell)\\n(?:\\1[</span> <span class="pre">\\t]+.*\\n|[</span> <span class="pre">\\t]*\\n)*',</span> <span class="pre">re.MULTILINE)</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/all_doctests/utils.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.all_doctests.utils.SHELL_BLOCK" title="Link to this definition">#</a></dt>
+<dd><p>Shell commands shown in a docstring, up to the first line that is not indented under their directive.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.all_doctests.utils.without_shell_blocks">
+<span class="sig-name descname"><span class="pre">without_shell_blocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">docstring</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/all_doctests/utils.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.all_doctests.utils.without_shell_blocks" title="Link to this definition">#</a></dt>
+<dd><p>The docstring with blank lines for its shell commands, since a <code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span></code> in them belongs to a file they write.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">without_shell_blocks</span><span class="p">(</span><span class="s2">".. code-block:: bash</span><span class="se">\n\n\t</span><span class="s2">&gt;&gt;&gt; f(</span><span class="se">\n\n</span><span class="s2">&gt;&gt;&gt; 1 + 1</span><span class="se">\n</span><span class="s2">2</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">'\n\n\n\n&gt;&gt;&gt; 1 + 1\n2\n'</span>
+</pre></div>
+</div>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.all_doctests.utils.test_module_with_progress">
 <span class="sig-name descname"><span class="pre">test_module_with_progress</span></span><span class="sig-paren">(</span>
@@ -496,6 +522,7 @@ Submodules that cannot be imported are skipped, since optional dependencies may 
     <nav class="bz-sidebar-toc" aria-label="Table of contents">
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#module-stouputils.all_doctests.launch">launch</a><ul>
+<li><a class="reference internal" href="#stouputils.all_doctests.launch.all_doctests_cli"><code class="docutils literal notranslate"><span class="pre">all_​doctests_​cli()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.all_doctests.launch.launch_tests"><code class="docutils literal notranslate"><span class="pre">launch_​tests()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.all_doctests.launch.find_modules"><code class="docutils literal notranslate"><span class="pre">find_​modules()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.all_doctests.launch.filter_modules"><code class="docutils literal notranslate"><span class="pre">filter_​modules()</span></code></a></li>
@@ -509,6 +536,8 @@ Submodules that cannot be imported are skipped, since optional dependencies may 
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.all_doctests.utils">utils</a><ul>
+<li><a class="reference internal" href="#stouputils.all_doctests.utils.SHELL_BLOCK"><code class="docutils literal notranslate"><span class="pre">SHELL_​BLOCK</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.all_doctests.utils.without_shell_blocks"><code class="docutils literal notranslate"><span class="pre">without_​shell_​blocks()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.all_doctests.utils.test_module_with_progress"><code class="docutils literal notranslate"><span class="pre">test_​module_​with_​progress()</span></code></a></li>
 </ul>
 </li>
@@ -566,5 +595,5 @@ Submodules that cannot be imported are skipped, since optional dependencies may 
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

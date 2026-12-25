@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -328,10 +328,14 @@ and installing programs from local zip files or URLs.</p>
     <span class="n">archive</span><span class="o">.</span><span class="nf">writestr</span><span class="p">(</span><span class="s2">"tool/bin/tool"</span><span class="p">,</span> <span class="s2">"echo tool 1.0 is ready"</span><span class="p">)</span>
 
 <span class="c1"># Extract it into programs/tool (add_path=True would also add it to the PATH)</span>
-<span class="nf">install_program</span><span class="p">(</span><span class="s2">"tool.zip"</span><span class="p">,</span> <span class="n">install_path</span><span class="o">=</span><span class="s2">"programs/tool"</span><span class="p">,</span> <span class="n">program_name</span><span class="o">=</span><span class="s2">"tool"</span><span class="p">,</span> <span class="n">add_path</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nf">install_program</span><span class="p">(</span>
+    <span class="s2">"tool.zip"</span><span class="p">,</span> <span class="n">install_path</span><span class="o">=</span><span class="s2">"programs/tool"</span><span class="p">,</span> <span class="n">program_name</span><span class="o">=</span><span class="s2">"tool"</span><span class="p">,</span> <span class="n">add_path</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
 
 <span class="c1"># Run the installed program</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="nf">run</span><span class="p">([</span><span class="s2">"sh"</span><span class="p">,</span> <span class="s2">"programs/tool/bin/tool"</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="nf">run</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"sh"</span><span class="p">,</span> <span class="s2">"programs/tool/bin/tool"</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -478,6 +482,19 @@ and Linux/macOS specific modules.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="stouputils.installer.main.unzip_programs">
+<span class="sig-name descname"><span class="pre">unzip_programs</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">archive</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/installer/main.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.installer.main.unzip_programs" title="Link to this definition">#</a></dt>
+<dd><p>Extract a zip, leaving its programs the right to be run, which the zipfile module drops.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="stouputils.installer.main.get_install_path">
 <span class="sig-name descname"><span class="pre">get_install_path</span></span><span class="sig-paren">(</span>
 
@@ -576,7 +593,7 @@ we use this to determine the installation path if not provided.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_path</strong> – Path to a zip file or a download URL.</p></li>
+<li><p><strong>input_path</strong> – Path to a zip file, a tar file or a directory, or a download URL.</p></li>
 <li><p><strong>install_path</strong> – The directory to extract the program into, we ask user for a path if not provided.</p></li>
 <li><p><strong>platform_str</strong> – The platform you are running on (ex: “Windows”, “Linux”, “Darwin”, …),
 we use this to determine the installation path if not provided.</p></li>
@@ -704,6 +721,7 @@ and modifying the user’s PATH environment variable.</p>
 </li>
 <li><a class="reference internal" href="#module-stouputils.installer.main"> main</a><ul>
 <li><a class="reference internal" href="#stouputils.installer.main.extract_archive"><code class="docutils literal notranslate"><span class="pre">extract_​archive()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.installer.main.unzip_programs"><code class="docutils literal notranslate"><span class="pre">unzip_​programs()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.installer.main.get_install_path"><code class="docutils literal notranslate"><span class="pre">get_​install_​path()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.installer.main.add_to_path"><code class="docutils literal notranslate"><span class="pre">add_​to_​path()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.installer.main.install_program"><code class="docutils literal notranslate"><span class="pre">install_​program()</span></code></a></li>
@@ -769,5 +787,5 @@ and modifying the user’s PATH environment variable.</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

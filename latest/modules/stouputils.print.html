@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -260,10 +260,11 @@ All functions have their colored counterparts with a ‘c’ suffix (e.g., <code
 <span class="n">stp</span><span class="o">.</span><span class="nf">suggestion</span><span class="p">(</span><span class="s2">"Pass num_workers=8 to load faster"</span><span class="p">)</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">progress</span><span class="p">(</span><span class="s2">"Epoch 3/10 done"</span><span class="p">)</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">warning</span><span class="p">(</span><span class="s2">"Learning rate looks high"</span><span class="p">)</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">error</span><span class="p">(</span><span class="s2">"Checkpoint not found"</span><span class="p">,</span> <span class="n">exit</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># exit=True would also stop the program</span>
+<span class="c1"># exit=True would also stop the program</span>
+<span class="n">stp</span><span class="o">.</span><span class="nf">error</span><span class="p">(</span><span class="s2">"Checkpoint not found"</span><span class="p">,</span> <span class="n">exit</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># Describe any value: its type, its size and its content</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">whatisit</span><span class="p">({</span><span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"epochs"</span><span class="p">:</span> <span class="mi">10</span><span class="p">})</span>
+<span class="n">stp</span><span class="o">.</span><span class="nf">whatisit</span><span class="p">({</span><span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">})</span>
 
 <span class="c1"># The "c" versions highlight exception names, line numbers and file paths</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">infoc</span><span class="p">(</span><span class="s2">"ValueError raised in load_data() at line 42 of ./train.py"</span><span class="p">)</span>
@@ -470,9 +471,9 @@ the text once and join the results back.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="stouputils.print.colorizer.WordColorizer.AFFIX_PATTERN">
-<span class="sig-name descname"><span class="pre">AFFIX_PATTERN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('^(\\W*)(.*?)(\\W*)$',</span> <span class="pre">re.ASCII)</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/colorizer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.colorizer.WordColorizer.AFFIX_PATTERN" title="Link to this definition">#</a></dt>
-<dd><p>Splits a token into leading punctuation, core text and trailing punctuation.</p>
+<dt class="sig sig-object py" id="stouputils.print.colorizer.WordColorizer.OPENING_PATTERN">
+<span class="sig-name descname"><span class="pre">OPENING_PATTERN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('^\\W+',</span> <span class="pre">re.ASCII)</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/colorizer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.colorizer.WordColorizer.OPENING_PATTERN" title="Link to this definition">#</a></dt>
+<dd><p>Matches the punctuation that opens a token.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -489,8 +490,8 @@ the text once and join the results back.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.print.colorizer.WordColorizer.WORD_SPLIT_PATTERN">
-<span class="sig-name descname"><span class="pre">WORD_SPLIT_PATTERN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('(\\s+)')</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/colorizer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.colorizer.WordColorizer.WORD_SPLIT_PATTERN" title="Link to this definition">#</a></dt>
-<dd><p>Splits a text into tokens, keeping the whitespace as tokens of its own.</p>
+<span class="sig-name descname"><span class="pre">WORD_SPLIT_PATTERN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('(\\s+|\\x1b\\[[0-?]*[</span> <span class="pre">-/]*[&#64;-~])')</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/colorizer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.colorizer.WordColorizer.WORD_SPLIT_PATTERN" title="Link to this definition">#</a></dt>
+<dd><p>Splits a text into tokens, keeping the whitespace and the escape sequences as tokens of their own.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -634,6 +635,12 @@ the text once and join the results back.</p>
 </section>
 <section id="module-stouputils.print.common">
 <span id="common"></span><h2>common<a class="headerlink" href="#module-stouputils.print.common" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.print.common.enable_terminal_colors">
+<span class="sig-name descname"><span class="pre">enable_terminal_colors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.enable_terminal_colors" title="Link to this definition">#</a></dt>
+<dd><p>Make the Windows console read color codes, which every other terminal does by itself.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="stouputils.print.common.PrintMemory">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PrintMemory</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.PrintMemory" title="Link to this definition">#</a></dt>
@@ -641,8 +648,8 @@ the text once and join the results back.</p>
 <p>Class to store shared variables for print functions.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.print.common.PrintMemory.previous_args_kwards">
-<span class="sig-name descname"><span class="pre">previous_args_kwards</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">((&quot;Sorted</span> <span class="pre">minor</span> <span class="pre">versions:</span> <span class="pre">['26.14',</span> <span class="pre">'26.13',</span> <span class="pre">'26.12',</span> <span class="pre">'26.11',</span> <span class="pre">'26.10',</span> <span class="pre">'26.9',</span> <span class="pre">'26.8',</span> <span class="pre">'26.7',</span> <span class="pre">'26.6',</span> <span class="pre">'26.5',</span> <span class="pre">'26.4',</span> <span class="pre">'26.3',</span> <span class="pre">'26.2',</span> <span class="pre">'26.1',</span> <span class="pre">'26.0',</span> <span class="pre">'1.31',</span> <span class="pre">'1.30',</span> <span class="pre">'1.29',</span> <span class="pre">'1.28',</span> <span class="pre">'1.27',</span> <span class="pre">'1.26',</span> <span class="pre">'1.25',</span> <span class="pre">'1.24',</span> <span class="pre">'1.23',</span> <span class="pre">'1.22',</span> <span class="pre">'1.21',</span> <span class="pre">'1.20',</span> <span class="pre">'1.19',</span> <span class="pre">'1.18',</span> <span class="pre">'1.17',</span> <span class="pre">'1.16',</span> <span class="pre">'1.15',</span> <span class="pre">'1.14']&quot;,),</span> <span class="pre">{'color':</span> <span class="pre">'\x1b[92m',</span> <span class="pre">'prefix':</span> <span class="pre">'',</span> <span class="pre">'text':</span> <span class="pre">'INFO</span> <span class="pre">'})</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.PrintMemory.previous_args_kwards" title="Link to this definition">#</a></dt>
-<dd><p>Store the previous print call’s args and kwargs for comparison in is_same_print()</p>
+<span class="sig-name descname"><span class="pre">previous_args_kwards</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&quot;Sorted</span> <span class="pre">minor</span> <span class="pre">versions:</span> <span class="pre">['26.15',</span> <span class="pre">'26.14',</span> <span class="pre">'26.13',</span> <span class="pre">'26.12',</span> <span class="pre">'26.11',</span> <span class="pre">'26.10',</span> <span class="pre">'26.9',</span> <span class="pre">'26.8',</span> <span class="pre">'26.7',</span> <span class="pre">'26.6',</span> <span class="pre">'26.5',</span> <span class="pre">'26.4',</span> <span class="pre">'26.3',</span> <span class="pre">'26.2',</span> <span class="pre">'26.1',</span> <span class="pre">'26.0',</span> <span class="pre">'1.31',</span> <span class="pre">'1.30',</span> <span class="pre">'1.29',</span> <span class="pre">'1.28',</span> <span class="pre">'1.27',</span> <span class="pre">'1.26',</span> <span class="pre">'1.25',</span> <span class="pre">'1.24',</span> <span class="pre">'1.23',</span> <span class="pre">'1.22',</span> <span class="pre">'1.21',</span> <span class="pre">'1.20',</span> <span class="pre">'1.19',</span> <span class="pre">'1.18',</span> <span class="pre">'1.17',</span> <span class="pre">'1.16',</span> <span class="pre">'1.15',</span> <span class="pre">'1.14']&quot;,</span> <span class="pre">&quot;{'color':</span> <span class="pre">'\\x1b[92m',</span> <span class="pre">'text':</span> <span class="pre">'INFO</span> <span class="pre">',</span> <span class="pre">'prefix':</span> <span class="pre">''}&quot;)</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.PrintMemory.previous_args_kwards" title="Link to this definition">#</a></dt>
+<dd><p>Store the text of the previous print call’s args and kwargs for comparison in is_same_print()</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -653,7 +660,7 @@ the text once and join the results back.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.print.common.PrintMemory.import_time">
-<span class="sig-name descname"><span class="pre">import_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1797006828.1355863</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.PrintMemory.import_time" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">import_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1798199288.0440059</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/common.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.common.PrintMemory.import_time" title="Link to this definition">#</a></dt>
 <dd><p>Store the import time to determine how to format timestamps in current_time()</p>
 </dd></dl>
 
@@ -1110,7 +1117,7 @@ and the last of such a series is written when the series ends.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.print.output_stream.TeeTarget.ascii_text">
 <span class="sig-name descname"><span class="pre">ascii_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/output_stream.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.output_stream.TeeTarget.ascii_text" title="Link to this definition">#</a></dt>
-<dd><p>The text with its non-ASCII characters replaced when ascii_only is set.</p>
+<dd><p>The text with the characters that the output cannot hold replaced, every non-ASCII one when ascii_only is set.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1135,7 +1142,7 @@ and the last of such a series is written when the series ends.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>*files</strong> – One or more file-like objects that have write and flush methods</p></li>
 <li><p><strong>strip_colors</strong> – Strip ANSI color codes from output sent to these files</p></li>
-<li><p><strong>ascii_only</strong> – Replace non-ASCII characters with their ASCII equivalents for non-stdout/stderr files</p></li>
+<li><p><strong>ascii_only</strong> – Replace non-ASCII characters with their ASCII equivalents in every file but the first, which stands for stdout</p></li>
 <li><p><strong>ignore_lineup</strong> – Write to non-terminal outputs what a terminal ends up showing, see <a class="reference internal" href="#stouputils.print.output_stream.LineState" title="stouputils.print.output_stream.LineState"><code class="xref py py-class docutils literal notranslate"><span class="pre">LineState</span></code></a></p></li>
 </ul>
 </dd>
@@ -1172,6 +1179,12 @@ and the last of such a series is written when the series ends.</p>
 <dd><p>Get the encoding of the first file, or “utf-8” as fallback.
 :returns: “utf-8”, “ascii”, “latin1”, etc.
 :rtype: The encoding, ex</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="stouputils.print.output_stream.TeeMultiOutput.buffer">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">buffer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">IO</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/output_stream.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.output_stream.TeeMultiOutput.buffer" title="Link to this definition">#</a></dt>
+<dd><p>Binary stream of the first file, which the other files receive nothing from.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1239,6 +1252,32 @@ and the last of such a series is written when the series ends.</p>
 </section>
 <section id="module-stouputils.print.progress_tqdm">
 <span id="progress-tqdm"></span><h2>progress_tqdm<a class="headerlink" href="#module-stouputils.print.progress_tqdm" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.print.progress_tqdm.bytes_progress">
+<span class="sig-name descname"><span class="pre">bytes_progress</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">total</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">desc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Generator</span><span class="p"><span class="pre">[</span></span><span class="pre">tqdm</span><span class="p"><span class="pre">[</span></span><span class="pre">NoReturn</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/progress_tqdm.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.progress_tqdm.bytes_progress" title="Link to this definition">#</a></dt>
+<dd><p>Progress bar of a work counted in bytes, which tells at what time it ends and is moved by its <code class="docutils literal notranslate"><span class="pre">update</span></code> method.</p>
+<p>It goes away at the end, and where the output is not a terminal, such as a log, it prints its state once a minute.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.print.progress_tqdm.bars_aside">
+<span class="sig-name descname"><span class="pre">bars_aside</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">TextIO</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Generator</span><span class="p"><span class="pre">[</span></span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/progress_tqdm.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.progress_tqdm.bars_aside" title="Link to this definition">#</a></dt>
+<dd><p>Take the bars of every thread off the terminal while something is written to it, then draw them again below.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.print.progress_tqdm.progress_bar">
 <span class="sig-name descname"><span class="pre">progress_bar</span></span><span class="sig-paren">(</span>
@@ -1343,7 +1382,12 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/print/utils.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.print.utils.is_same_print" title="Link to this definition">#</a></dt>
-<dd><p>Checks if the current print call is the same as the previous one.</p>
+<dd><p>Checks if the current print call shows the same text as the previous one.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">is_same_print</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nf">is_same_print</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">values</span><span class="o">.</span><span class="nf">append</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="nf">is_same_print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="go">(False, True, None, False)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -1381,7 +1425,7 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.EXCEPTION_NAMES"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.EXCEPTION_​NAMES</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.BUILTIN_FUNCTIONS"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.BUILTIN_​FUNCTIONS</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.KEYWORDS"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.KEYWORDS</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.AFFIX_PATTERN"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.AFFIX_​PATTERN</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.OPENING_PATTERN"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.OPENING_​PATTERN</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.QUOTED_PATTERN"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.QUOTED_​PATTERN</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.NUMBER_PATTERN"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.NUMBER_​PATTERN</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.colorizer.WordColorizer.WORD_SPLIT_PATTERN"><code class="docutils literal notranslate"><span class="pre">WordColorizer​.WORD_​SPLIT_​PATTERN</span></code></a></li>
@@ -1399,6 +1443,7 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.print.common">common</a><ul>
+<li><a class="reference internal" href="#stouputils.print.common.enable_terminal_colors"><code class="docutils literal notranslate"><span class="pre">enable_​terminal_​colors()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.common.PrintMemory"><code class="docutils literal notranslate"><span class="pre">PrintMemory</span></code></a><ul>
 <li><a class="reference internal" href="#stouputils.print.common.PrintMemory.previous_args_kwards"><code class="docutils literal notranslate"><span class="pre">PrintMemory​.previous_​args_​kwards</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.common.PrintMemory.nb_values"><code class="docutils literal notranslate"><span class="pre">PrintMemory​.nb_​values</span></code></a></li>
@@ -1466,6 +1511,7 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.removable"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.removable</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.files"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.files</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.encoding"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.encoding</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.buffer"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.buffer</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.write"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.write()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.add_file"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.add_​file()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.output_stream.TeeMultiOutput.remove_file"><code class="docutils literal notranslate"><span class="pre">TeeMultiOutput​.remove_​file()</span></code></a></li>
@@ -1476,6 +1522,8 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.print.progress_tqdm">progress_​tqdm</a><ul>
+<li><a class="reference internal" href="#stouputils.print.progress_tqdm.bytes_progress"><code class="docutils literal notranslate"><span class="pre">bytes_​progress()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.print.progress_tqdm.bars_aside"><code class="docutils literal notranslate"><span class="pre">bars_​aside()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.print.progress_tqdm.progress_bar"><code class="docutils literal notranslate"><span class="pre">progress_​bar()</span></code></a></li>
 </ul>
 </li>
@@ -1540,5 +1588,5 @@ See <a class="reference internal" href="#stouputils.print.utils.remove_colors" t
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

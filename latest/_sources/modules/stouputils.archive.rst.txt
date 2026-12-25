@@ -18,4 +18,4 @@ creation
 ----------------
 
 .. automodule:: stouputils.archive.creation
-   :members: make_archive, matches_any, zip_folder
+   :members: list_entries, make_archive, matches_any, zip_folder

@@ -25,4 +25,4 @@ text
 --------
 
 .. automodule:: stouputils.check.text
-   :members: CODE_FENCE, NARRATIVE_WORDS, markdown_prose, narrative_errors, text_errors
+   :members: CODE_FENCE, NARRATIVE_WORDS, file_lines, markdown_prose, narrative_errors, text_errors

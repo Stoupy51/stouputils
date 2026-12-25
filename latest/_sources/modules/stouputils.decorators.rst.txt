@@ -13,7 +13,7 @@ caching
 --------------
 
 .. automodule:: stouputils.decorators.caching
-   :members: CACHE_CLEARERS, clear_simple_caches, simple_cache
+   :members: CACHE_CLEARERS, cached_by_key, cached_by_pickle, cached_by_str, clear_simple_caches, simple_cache
 
 common
 ------------

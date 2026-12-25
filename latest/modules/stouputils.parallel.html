@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -270,7 +270,9 @@
 <span class="c1"># Needed because each new process imports this file again</span>
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="c1"># 4 processes at once, with a progress bar (best for heavy computations)</span>
-    <span class="n">squares</span> <span class="o">=</span> <span class="n">stp</span><span class="o">.</span><span class="nf">multiprocessing</span><span class="p">(</span><span class="n">slow_square</span><span class="p">,</span> <span class="nc">range</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Squaring"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">squares</span> <span class="o">=</span> <span class="n">stp</span><span class="o">.</span><span class="nf">multiprocessing</span><span class="p">(</span>
+        <span class="n">slow_square</span><span class="p">,</span> <span class="nc">range</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Squaring"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span>
+    <span class="p">)</span>
     <span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Squares:"</span><span class="p">,</span> <span class="n">squares</span><span class="p">)</span>
 
     <span class="c1"># 5 threads at once (best for waiting on files or the network)</span>
@@ -283,6 +285,12 @@
 <img alt="Terminal output of the example, with the progress bars filling up" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/parallel_module.svg" />
 <section id="module-stouputils.parallel.capturer">
 <span id="capturer"></span><h2>capturer<a class="headerlink" href="#module-stouputils.parallel.capturer" title="Link to this heading">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.parallel.capturer.END_OF_OUTPUT">
+<span class="sig-name descname"><span class="pre">END_OF_OUTPUT</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bytes</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">b'\x00end</span> <span class="pre">of</span> <span class="pre">output\x00'</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/capturer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.capturer.END_OF_OUTPUT" title="Link to this definition">#</a></dt>
+<dd><p>Message that stops the listener, after everything sent before it.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="stouputils.parallel.capturer.PipeWriter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PipeWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/capturer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.capturer.PipeWriter" title="Link to this definition">#</a></dt>
@@ -359,7 +367,8 @@ to the main process’s sys.stdout/sys.stderr, and to close/join the listener.</
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/capturer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.capturer.CaptureOutput.join_listener" title="Link to this definition">#</a></dt>
-<dd><p>Wait for the listener thread to finish (until EOF).</p>
+<dd><p>Wait for the listener thread to write what it received so far, once the processes writing to it are done.</p>
+<p>It is told where to stop, since a process killed as it started may leave the pipe open for good on Windows.</p>
 </dd></dl>
 
 </dd></dl>
@@ -531,7 +540,7 @@ This can be useful to avoid functions being called in the same second.</p></li>
 <dd><p>Normalize execution parameters shared between multiprocessing and multithreading.</p>
 <p>Handles max_workers normalization, verbose flag, handle_parameters call,
 bar_format color substitution, and smooth_tqdm miniters/mininterval setup.
-Mutates tqdm_kwargs in place for smooth_tqdm settings.
+Mutates tqdm_kwargs in place for the total and the smooth_tqdm settings, unless the caller gave them.
 :returns: (args_list, max_workers_int, verbose, desc, func, bar_format)</p>
 </dd></dl>
 
@@ -660,7 +669,8 @@ If it starts with ‘+++’, this prefix is replaced by the current process titl
 <dd><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">nice</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">process_title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">capturer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.parallel.capturer.CaptureOutput" title="stouputils.parallel.capturer.CaptureOutput"><span class="pre">CaptureOutput</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">captured</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/multi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.multi.wrap_for_workers" title="Link to this definition">#</a></dt>
@@ -681,6 +691,7 @@ If it starts with ‘+++’, this prefix is replaced by the current process titl
 <dd><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">chunksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">capturer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.parallel.capturer.CaptureOutput" title="stouputils.parallel.capturer.CaptureOutput"><span class="pre">CaptureOutput</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">desc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
@@ -691,6 +702,26 @@ If it starts with ‘+++’, this prefix is replaced by the current process titl
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="stouputils.typing.html#stouputils.typing.aliases.JsonList" title="stouputils.typing.aliases.JsonList"><span class="pre">JsonList</span></a></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/multi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.multi.run_pool" title="Link to this definition">#</a></dt>
 <dd><p>Map func over args in a process pool, behind a tqdm progress bar when verbose.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="stouputils.parallel.multi.WorkerState">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">WorkerState</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/multi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.multi.WorkerState" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>What a worker process receives once, as it starts, because sending it with each task takes longer than most tasks.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.parallel.multi.start_worker">
+<span class="sig-name descname"><span class="pre">start_worker</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">capturer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.parallel.capturer.CaptureOutput" title="stouputils.parallel.capturer.CaptureOutput"><span class="pre">CaptureOutput</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">bar_lock</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/multi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.multi.start_worker" title="Link to this definition">#</a></dt>
+<dd><p>Keep the capturer for the tasks to come, and share the lock of the progress bars when there is one.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -777,24 +808,18 @@ For instance with value to 1, the first thread will be delayed by 0 seconds, the
 <span class="sig-name descname"><span class="pre">capture_subprocess_output</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#stouputils.parallel.capturer.CaptureOutput" title="stouputils.parallel.capturer.CaptureOutput"><span class="pre">CaptureOutput</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">R</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">R</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">R</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/parallel/multi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.parallel.multi.capture_subprocess_output" title="Link to this definition">#</a></dt>
-<dd><p>Wrapper function to execute the target function in a subprocess with optional output capture.</p>
+<dd><p>Wrapper function to execute the target function in a worker, its stdout/stderr going to the capturer the worker started with.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tuple</strong><strong>[</strong><strong>CaptureOutput</strong> – Tuple containing:
-CaptureOutput: Capturer object to redirect stdout/stderr
-Callable: Target function to execute
-T: Argument to pass to the target function</p></li>
-<li><p><strong>Callable</strong> – Tuple containing:
-CaptureOutput: Capturer object to redirect stdout/stderr
+<li><p><strong>tuple</strong><strong>[</strong><strong>Callable</strong> – Tuple containing:
 Callable: Target function to execute
 T: Argument to pass to the target function</p></li>
 <li><p><strong>T</strong><strong>]</strong> – Tuple containing:
-CaptureOutput: Capturer object to redirect stdout/stderr
 Callable: Target function to execute
 T: Argument to pass to the target function</p></li>
 </ul>
@@ -913,7 +938,8 @@ If it starts with ‘+++’, this prefix is replaced by the current process titl
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stouputils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stp</span>
 
 <span class="kd">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">epochs</span><span class="p">:</span> <span class="nc">int</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">:</span> <span class="nc">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nc">str</span><span class="p">:</span>
-    <span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training for </span><span class="si">{</span><span class="n">epochs</span><span class="si">}</span><span class="s2"> epochs at lr=</span><span class="si">{</span><span class="n">learning_rate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># Printed by the child, shown here</span>
+    <span class="c1"># Printed by the child, shown here</span>
+    <span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training for </span><span class="si">{</span><span class="n">epochs</span><span class="si">}</span><span class="s2"> epochs at lr=</span><span class="si">{</span><span class="n">learning_rate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="s2">"model.pt"</span>
 
 <span class="kd">def</span><span class="w"> </span><span class="nf">crash</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1020,6 +1046,7 @@ or the pid of any process, such as <code class="xref py py-attr docutils literal
     <nav class="bz-sidebar-toc" aria-label="Table of contents">
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#module-stouputils.parallel.capturer">capturer</a><ul>
+<li><a class="reference internal" href="#stouputils.parallel.capturer.END_OF_OUTPUT"><code class="docutils literal notranslate"><span class="pre">END_​OF_​OUTPUT</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.capturer.PipeWriter"><code class="docutils literal notranslate"><span class="pre">PipeWriter</span></code></a><ul>
 <li><a class="reference internal" href="#stouputils.parallel.capturer.PipeWriter.pending"><code class="docutils literal notranslate"><span class="pre">PipeWriter​.pending</span></code></a></li>
 </ul>
@@ -1049,6 +1076,8 @@ or the pid of any process, such as <code class="xref py py-attr docutils literal
 <li><a class="reference internal" href="#stouputils.parallel.multi.multiprocessing"><code class="docutils literal notranslate"><span class="pre">multiprocessing()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.multi.wrap_for_workers"><code class="docutils literal notranslate"><span class="pre">wrap_​for_​workers()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.multi.run_pool"><code class="docutils literal notranslate"><span class="pre">run_​pool()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.parallel.multi.WorkerState"><code class="docutils literal notranslate"><span class="pre">WorkerState</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.parallel.multi.start_worker"><code class="docutils literal notranslate"><span class="pre">start_​worker()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.multi.multithreading"><code class="docutils literal notranslate"><span class="pre">multithreading()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.multi.capture_subprocess_output"><code class="docutils literal notranslate"><span class="pre">capture_​subprocess_​output()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.parallel.multi.process_title_wrapper"><code class="docutils literal notranslate"><span class="pre">process_​title_​wrapper()</span></code></a></li>
@@ -1116,5 +1145,5 @@ or the pid of any process, such as <code class="xref py py-attr docutils literal
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

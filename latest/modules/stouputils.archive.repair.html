@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -254,16 +254,7 @@
 <span id="id1"></span><h2>repair<a class="headerlink" href="#module-stouputils.archive.repair.repair" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RecoveredArchive</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">scanner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner" title="stouputils.archive.repair.scanner.ZipScanner"><span class="pre">ZipScanner</span></a></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">zip_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">seen_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">entry_index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RecoveredArchive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">scanner:</span> <span class="pre">~stouputils.archive.repair.scanner.ZipScanner,</span> <span class="pre">zip_file:</span> <span class="pre">~zipfile.ZipFile,</span> <span class="pre">on_read:</span> <span class="pre">~collections.abc.Callable[[int],</span> <span class="pre">object]</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">seen_names:</span> <span class="pre">set[str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">entry_index:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">recovered_ends:</span> <span class="pre">dict[int,</span> <span class="pre">int]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">damaged:</span> <span class="pre">list[str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">lost:</span> <span class="pre">list[str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Archive being rebuilt, which decides what each recovered entry is named.</p>
 <dl class="py attribute">
@@ -302,6 +293,24 @@
 <dd><p>Counter naming the entries whose own name did not survive.</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.recovered_ends">
+<span class="sig-name descname"><span class="pre">recovered_ends</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.recovered_ends" title="Link to this definition">#</a></dt>
+<dd><p>Offset right after each recovered content, by the offset of its first byte.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.damaged">
+<span class="sig-name descname"><span class="pre">damaged</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.damaged" title="Link to this definition">#</a></dt>
+<dd><p>Entries written although their content is cut short or altered.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.lost">
+<span class="sig-name descname"><span class="pre">lost</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.lost" title="Link to this definition">#</a></dt>
+<dd><p>Entries nothing could be read from.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.unique_name">
 <span class="sig-name descname"><span class="pre">unique_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.unique_name" title="Link to this definition">#</a></dt>
@@ -316,25 +325,25 @@
 </dl>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nc">ZipFile</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="nc">BytesIO</span><span class="p">(),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">zip_file</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="n">archive</span> <span class="o">=</span> <span class="nc">RecoveredArchive</span><span class="p">(</span><span class="n">scanner</span><span class="o">=</span><span class="nc">ZipScanner</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">),</span> <span class="n">zip_file</span><span class="o">=</span><span class="n">zip_file</span><span class="p">,</span> <span class="n">seen_names</span><span class="o">=</span><span class="p">{</span><span class="s2">"a.png"</span><span class="p">})</span>
-<span class="gp">... </span>    <span class="n">archive</span><span class="o">.</span><span class="nf">unique_name</span><span class="p">(</span><span class="s2">"a.png"</span><span class="p">)</span>
-<span class="go">'a_recovered.png'</span>
+<span class="gp">... </span>    <span class="n">archive</span> <span class="o">=</span> <span class="nc">RecoveredArchive</span><span class="p">(</span><span class="n">scanner</span><span class="o">=</span><span class="nc">ZipScanner</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">),</span> <span class="n">zip_file</span><span class="o">=</span><span class="n">zip_file</span><span class="p">,</span> <span class="n">seen_names</span><span class="o">=</span><span class="p">{</span><span class="s2">"v1.2/a"</span><span class="p">,</span> <span class="s2">"v1.2/a_recovered"</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="n">archive</span><span class="o">.</span><span class="nf">unique_name</span><span class="p">(</span><span class="s2">"v1.2/a"</span><span class="p">)</span>
+<span class="go">'v1.2/a_recovered_2'</span>
 </pre></div>
 </div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.write">
-<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.write" title="Link to this definition">#</a></dt>
-<dd><p>Write one recovered entry.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>name</strong> – Name to write the entry under</p></li>
-<li><p><strong>content</strong> – Decompressed content</p></li>
-</ul>
-</dd>
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.archive.repair.scanner.LocalHeader" title="stouputils.archive.repair.scanner.LocalHeader"><span class="pre">LocalHeader</span></a></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent" title="stouputils.archive.repair.scanner.RecoveredContent"><span class="pre">RecoveredContent</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 </dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.write" title="Link to this definition">#</a></dt>
+<dd><p>Write one entry, or note that it is lost when it has no content.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -346,7 +355,7 @@
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.write_central_entry" title="Link to this definition">#</a></dt>
-<dd><p>Recover one entry from its central directory metadata, doing nothing when it cannot be read.</p>
+<dd><p>Recover one entry from its central directory metadata.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>entry</strong> – Entry announced by the central directory</p>
@@ -355,9 +364,20 @@
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.recover_metadata">
-<span class="sig-name descname"><span class="pre">recover_metadata</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.recover_metadata" title="Link to this definition">#</a></dt>
-<dd><p>Scan the local headers for the metadata entry, used when the central directory is too damaged.</p>
+<dt class="sig sig-object py" id="stouputils.archive.repair.repair.RecoveredArchive.write_local_entries">
+<span class="sig-name descname"><span class="pre">write_local_entries</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">wanted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.RecoveredArchive.write_local_entries" title="Link to this definition">#</a></dt>
+<dd><p>Recover the entries the central directory did not lead to, from the header in front of each content.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>wanted</strong> – The only name to recover, None for all of them.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -366,9 +386,10 @@
 <dt class="sig sig-object py" id="stouputils.archive.repair.repair.repair_zip_file">
 <span class="sig-name descname"><span class="pre">repair_zip_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/repair.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.repair.repair_zip_file" title="Link to this definition">#</a></dt>
 <dd><p>Try to repair a corrupted zip file by ignoring some of the errors</p>
-<p>This function manually parses the ZIP file structure to extract files
-even when the ZIP file is corrupted. It reads the central directory
-entries and attempts to decompress each file individually.</p>
+<p>This function manually parses the ZIP file structure to extract files even when the ZIP file is corrupted.
+It reads the central directory entries and attempts to decompress each file individually,
+then turns to the header in front of each file when the end of the archive is missing.
+A warning names the files written with a damaged content, and the ones that are lost.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -378,6 +399,9 @@ entries and attempts to decompress each file individually.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Always returns True unless any strong error</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>BadZipFile</strong> – If nothing can be recovered</p>
 </dd>
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="nf">repair_zip_file</span><span class="p">(</span><span class="s2">"/path/to/source.zip"</span><span class="p">,</span> <span class="s2">"/path/to/destination.zip"</span><span class="p">)</span>
@@ -401,6 +425,7 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dd><em class="sig-param"><span class="n"><span class="pre">flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">data_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">crc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.LocalHeader" title="Link to this definition">#</a></dt>
@@ -436,6 +461,51 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dd><p>Offset of the first compressed byte, right after the name and extra fields.</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.LocalHeader.crc">
+<span class="sig-name descname"><span class="pre">crc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.LocalHeader.crc" title="Link to this definition">#</a></dt>
+<dd><p>Checksum of the content, None when the header leaves it to a record after the content.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.RecoveredContent">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RecoveredContent</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">intact</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.RecoveredContent" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Content of an entry, once decompressed.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.RecoveredContent.content">
+<span class="sig-name descname"><span class="pre">content</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bytes</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.RecoveredContent.content" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.RecoveredContent.end">
+<span class="sig-name descname"><span class="pre">end</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.RecoveredContent.end" title="Link to this definition">#</a></dt>
+<dd><p>Offset right after the compressed content.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.RecoveredContent.complete">
+<span class="sig-name descname"><span class="pre">complete</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.RecoveredContent.complete" title="Link to this definition">#</a></dt>
+<dd><p>Whether the compressed content told where it ends, which only a deflated one does.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.RecoveredContent.intact">
+<span class="sig-name descname"><span class="pre">intact</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.RecoveredContent.intact" title="Link to this definition">#</a></dt>
+<dd><p>Whether it is the content that was archived, neither cut short nor altered.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -447,6 +517,7 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dd><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">csize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">local_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">crc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.CentralEntry" title="Link to this definition">#</a></dt>
@@ -474,6 +545,12 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dt class="sig sig-object py" id="stouputils.archive.repair.scanner.CentralEntry.local_offset">
 <span class="sig-name descname"><span class="pre">local_offset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.CentralEntry.local_offset" title="Link to this definition">#</a></dt>
 <dd><p>Announced offset of the matching local header, used as a hint only.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.CentralEntry.crc">
+<span class="sig-name descname"><span class="pre">crc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.CentralEntry.crc" title="Link to this definition">#</a></dt>
+<dd><p>Checksum of the content.</p>
 </dd></dl>
 
 </dd></dl>
@@ -526,6 +603,12 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dt class="sig sig-object py" id="stouputils.archive.repair.scanner.ZipScanner.UTF8_NAME_FLAG">
 <span class="sig-name descname"><span class="pre">UTF8_NAME_FLAG</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2048</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.UTF8_NAME_FLAG" title="Link to this definition">#</a></dt>
 <dd><p>General purpose bit telling that the entry name is utf-8 encoded instead of cp437.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.archive.repair.scanner.ZipScanner.LATE_CHECKSUM_FLAG">
+<span class="sig-name descname"><span class="pre">LATE_CHECKSUM_FLAG</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.LATE_CHECKSUM_FLAG" title="Link to this definition">#</a></dt>
+<dd><p>General purpose bit telling that the checksum and the sizes come after the content, their fields being zero.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -679,9 +762,10 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dd><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">data_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">crc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.decode_range" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent" title="stouputils.archive.repair.scanner.RecoveredContent"><span class="pre">RecoveredContent</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.decode_range" title="Link to this definition">#</a></dt>
 <dd><p>Decompress a candidate byte range.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -689,10 +773,11 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <li><p><strong>method</strong> – Compression method, 0 for stored and 8 for deflated</p></li>
 <li><p><strong>data_start</strong> – Offset of the first compressed byte</p></li>
 <li><p><strong>end</strong> – Offset where the compressed stream is assumed to end</p></li>
+<li><p><strong>crc</strong> – Checksum the content should have, None when it is unknown</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Content and offset right after it, or None when it does not decode</p>
+<dd class="field-even"><p>Content of the range, or None when it does not decode</p>
 </dd>
 </dl>
 </dd></dl>
@@ -704,21 +789,23 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">data_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_hint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">size_hints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">crc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.extract_content" title="Link to this definition">#</a></dt>
-<dd><p>Decompress an entry, trying the announced size first and then guessed ends.</p>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent" title="stouputils.archive.repair.scanner.RecoveredContent"><span class="pre">RecoveredContent</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/repair/scanner.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.repair.scanner.ZipScanner.extract_content" title="Link to this definition">#</a></dt>
+<dd><p>Decompress an entry, trying the announced sizes first and then guessed ends, until one gives the whole content.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>method</strong> – Compression method, 0 for stored and 8 for deflated</p></li>
 <li><p><strong>data_start</strong> – Offset of the first compressed byte</p></li>
-<li><p><strong>size_hint</strong> – Compressed size announced by a header, when there is one</p></li>
+<li><p><strong>size_hints</strong> – Compressed sizes announced by the headers</p></li>
+<li><p><strong>crc</strong> – Checksum the content should have, None when it is unknown</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Content and offset right after it, or None when nothing decodes</p>
+<dd class="field-even"><p>The whole content, else the first that decodes, None when nothing does</p>
 </dd>
 </dl>
 </dd></dl>
@@ -758,10 +845,13 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.zip_file"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.zip_​file</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.seen_names"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.seen_​names</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.entry_index"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.entry_​index</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.recovered_ends"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.recovered_​ends</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.damaged"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.damaged</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.lost"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.lost</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.unique_name"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.unique_​name()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.write"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.write()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.write_central_entry"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.write_​central_​entry()</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.recover_metadata"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.recover_​metadata()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.repair.RecoveredArchive.write_local_entries"><code class="docutils literal notranslate"><span class="pre">RecoveredArchive​.write_​local_​entries()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stouputils.archive.repair.repair.repair_zip_file"><code class="docutils literal notranslate"><span class="pre">repair_​zip_​file()</span></code></a></li>
@@ -774,6 +864,14 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.LocalHeader.flags"><code class="docutils literal notranslate"><span class="pre">LocalHeader​.flags</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.LocalHeader.name"><code class="docutils literal notranslate"><span class="pre">LocalHeader​.name</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.LocalHeader.data_start"><code class="docutils literal notranslate"><span class="pre">LocalHeader​.data_​start</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.LocalHeader.crc"><code class="docutils literal notranslate"><span class="pre">LocalHeader​.crc</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent"><code class="docutils literal notranslate"><span class="pre">RecoveredContent</span></code></a><ul>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent.content"><code class="docutils literal notranslate"><span class="pre">RecoveredContent​.content</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent.end"><code class="docutils literal notranslate"><span class="pre">RecoveredContent​.end</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent.complete"><code class="docutils literal notranslate"><span class="pre">RecoveredContent​.complete</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.RecoveredContent.intact"><code class="docutils literal notranslate"><span class="pre">RecoveredContent​.intact</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.CentralEntry"><code class="docutils literal notranslate"><span class="pre">CentralEntry</span></code></a><ul>
@@ -781,6 +879,7 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.CentralEntry.method"><code class="docutils literal notranslate"><span class="pre">CentralEntry​.method</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.CentralEntry.csize"><code class="docutils literal notranslate"><span class="pre">CentralEntry​.csize</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.CentralEntry.local_offset"><code class="docutils literal notranslate"><span class="pre">CentralEntry​.local_​offset</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.CentralEntry.crc"><code class="docutils literal notranslate"><span class="pre">CentralEntry​.crc</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner"><code class="docutils literal notranslate"><span class="pre">ZipScanner</span></code></a><ul>
@@ -790,6 +889,7 @@ signatures are searched for, headers are bounds checked, and anything unreadable
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.LOCAL_HEADER_SIZE"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.LOCAL_​HEADER_​SIZE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.CENTRAL_HEADER_SIZE"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.CENTRAL_​HEADER_​SIZE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.UTF8_NAME_FLAG"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.UTF8_​NAME_​FLAG</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.LATE_CHECKSUM_FLAG"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.LATE_​CHECKSUM_​FLAG</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.SEARCH_BACKWARD"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.SEARCH_​BACKWARD</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.SEARCH_FORWARD"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.SEARCH_​FORWARD</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.repair.scanner.ZipScanner.data"><code class="docutils literal notranslate"><span class="pre">ZipScanner​.data</span></code></a></li>
@@ -862,5 +962,5 @@ signatures are searched for, headers are bounds checked, and anything unreadable
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

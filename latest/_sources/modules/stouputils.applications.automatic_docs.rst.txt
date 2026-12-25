@@ -12,7 +12,7 @@ common
 ------------
 
 .. automodule:: stouputils.applications.automatic_docs.common
-   :members: check_base_dependencies, download_asset, generate_redirect_html, generate_version_selector, get_versions_from_github, keep_recent_patches
+   :members: check_base_dependencies, download_asset, generate_redirect_html, generate_version_selector, get_versions_from_github, keep_recent_patches, remove_folder
 
 docstring
 ------------------

@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -254,7 +254,7 @@
 <span class="n">compressor</span> <span class="o">=</span> <span class="n">stp</span><span class="o">.</span><span class="nc">CurveCompressor</span><span class="p">()</span>
 <span class="n">points_written</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
 
-<span class="c1"># The filter hands back only the points needed to redraw each curve, here we count them</span>
+<span class="c1"># Count only the points the filter keeps to redraw each curve</span>
 <span class="kd">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">kept_points</span><span class="p">:</span> <span class="nc">dict</span><span class="p">[</span><span class="nc">int</span><span class="p">,</span> <span class="nc">dict</span><span class="p">[</span><span class="nc">str</span><span class="p">,</span> <span class="nc">float</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">metrics</span> <span class="ow">in</span> <span class="n">kept_points</span><span class="o">.</span><span class="nf">values</span><span class="p">():</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">metrics</span><span class="p">:</span>
@@ -263,7 +263,8 @@
 <span class="c1"># 1000 training steps: a loss that slowly decays and a learning rate that drops once</span>
 <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
     <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="k">if</span> <span class="n">step</span> <span class="o">&lt;</span> <span class="mi">500</span> <span class="k">else</span> <span class="mf">0.01</span>
-    <span class="nf">count</span><span class="p">(</span><span class="n">compressor</span><span class="o">.</span><span class="nf">feed</span><span class="p">({</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">math</span><span class="o">.</span><span class="nf">exp</span><span class="p">(</span><span class="o">-</span><span class="n">step</span> <span class="o">/</span> <span class="mi">200</span><span class="p">),</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="n">learning_rate</span><span class="p">},</span> <span class="n">step</span><span class="p">))</span>
+    <span class="n">loss</span><span class="p">:</span> <span class="nc">float</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="nf">exp</span><span class="p">(</span><span class="o">-</span><span class="n">step</span> <span class="o">/</span> <span class="mi">200</span><span class="p">)</span>
+    <span class="nf">count</span><span class="p">(</span><span class="n">compressor</span><span class="o">.</span><span class="nf">feed</span><span class="p">({</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">loss</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="n">learning_rate</span><span class="p">},</span> <span class="n">step</span><span class="p">))</span>
 
 <span class="c1"># At the end of the run, release the points the filter still holds back</span>
 <span class="nf">count</span><span class="p">(</span><span class="n">compressor</span><span class="o">.</span><span class="nf">flush</span><span class="p">())</span>
@@ -399,8 +400,9 @@ A span opened early is judged against a narrower band than its last points would
 <p>Thin a stream of metrics down to the corners of the line a viewer will draw through them.</p>
 <p><a class="reference internal" href="#stouputils.compression.curve.CurveCompressor.feed" title="stouputils.compression.curve.CurveCompressor.feed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feed()</span></code></a> takes the points a step produced and hands back only those worth writing, keyed by the step
 each one belongs to. A point is usually held until a later one proves the line cannot reach it,
-so the step handed back is rarely the step just fed. <a class="reference internal" href="#stouputils.compression.curve.CurveCompressor.flush" title="stouputils.compression.curve.CurveCompressor.flush"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code></a> releases what is still held, and every curve then
-ends where the run did. <a class="reference internal" href="#stouputils.compression.curve.CurveCompressor.compress" title="stouputils.compression.curve.CurveCompressor.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compress()</span></code></a> does both for a single curve already complete.</p>
+so the step handed back is rarely the step just fed. A NaN or an infinite value, which no line reaches, is written at once.
+<a class="reference internal" href="#stouputils.compression.curve.CurveCompressor.flush" title="stouputils.compression.curve.CurveCompressor.flush"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code></a> releases what is still held, and every curve then ends where the run did.
+<a class="reference internal" href="#stouputils.compression.curve.CurveCompressor.compress" title="stouputils.compression.curve.CurveCompressor.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compress()</span></code></a> does both for a single curve already complete.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">compressor</span> <span class="o">=</span> <span class="nc">CurveCompressor</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">compressor</span><span class="o">.</span><span class="nf">feed</span><span class="p">({</span><span class="s2">"loss"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="mi">0</span><span class="p">)</span>
 <span class="go">{0: {'loss': 1.0}}</span>
@@ -449,6 +451,8 @@ ends where the run did. <a class="reference internal" href="#stouputils.compress
 <span class="go">{0: 1.0, 2: 0.0, 3: 1.0}</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nc">CurveCompressor</span><span class="o">.</span><span class="nf">compress</span><span class="p">(</span><span class="nc">dict</span><span class="p">(</span><span class="nc">enumerate</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])))</span>
 <span class="go">{0: 0.0, 4: 4.0}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nc">CurveCompressor</span><span class="o">.</span><span class="nf">compress</span><span class="p">(</span><span class="nc">dict</span><span class="p">(</span><span class="nc">enumerate</span><span class="p">([</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">])))</span>
+<span class="go">{0: inf, 1: 1.0, 3: 3.0, 4: nan, 5: 4.0, 7: 6.0}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -589,5 +593,5 @@ ends where the run did. <a class="reference internal" href="#stouputils.compress
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

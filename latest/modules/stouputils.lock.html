@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -324,7 +324,8 @@ it is created in the system temporary directory.</p></li>
 <li><p><strong>blocking</strong> – Whether to block until acquired (subject to <code class="docutils literal notranslate"><span class="pre">timeout</span></code>).</p></li>
 <li><p><strong>check_interval</strong> – Interval between lock attempts, in seconds.</p></li>
 <li><p><strong>fifo</strong> – Whether to enforce Fifo ordering (default: True).</p></li>
-<li><p><strong>fifo_stale_timeout</strong> – Seconds after which a ticket is considered stale; if <code class="docutils literal notranslate"><span class="pre">None</span></code> the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> value will be used.</p></li>
+<li><p><strong>fifo_stale_timeout</strong> – Seconds without a sign of life, one at least, after which a ticket is considered stale.
+If <code class="docutils literal notranslate"><span class="pre">None</span></code> the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> value will be used. The ticket of a process that ended is always removed.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -345,7 +346,7 @@ it is created in the system temporary directory.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lock</span><span class="o">.</span><span class="nf">release</span><span class="p">()</span>
 </pre></div>
 </div>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Doctest: simple multi-process Fifo check (fast and deterministic)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Doctest: simple multi-process Fifo check, each worker starting once the one before is in the queue</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">tmpdir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="nf">mkdtemp</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lockpath</span> <span class="o">=</span> <span class="n">tmpdir</span> <span class="o">+</span> <span class="s2">"/t.lock"</span>
@@ -353,10 +354,12 @@ it is created in the system temporary directory.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Worker function is module-level: `_worker`</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># (Defined at module scope so it can be pickled on Windows)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">procs</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">p</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="nc">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_worker</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">lockpath</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">*</span> <span class="mf">0.05</span><span class="p">))</span>
-<span class="gp">... </span>    <span class="n">p</span><span class="o">.</span><span class="nf">start</span><span class="p">();</span> <span class="n">procs</span><span class="o">.</span><span class="nf">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">procs</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="nf">join</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nc">LockFifo</span><span class="p">(</span><span class="n">lockpath</span><span class="p">)</span> <span class="k">as</span> <span class="n">lock</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">p</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="nc">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_worker</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">lockpath</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span>
+<span class="gp">... </span>        <span class="n">p</span><span class="o">.</span><span class="nf">start</span><span class="p">();</span> <span class="n">procs</span><span class="o">.</span><span class="nf">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="nf">listdir</span><span class="p">(</span><span class="n">lock</span><span class="o">.</span><span class="n">queue_dir</span><span class="p">))</span> <span class="o">&lt;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="nf">is_alive</span><span class="p">():</span> <span class="n">time</span><span class="o">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">procs</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="nf">join</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span> <span class="nb">print</span><span class="p">([</span><span class="nc">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="nf">read</span><span class="p">()</span><span class="o">.</span><span class="nf">splitlines</span><span class="p">()])</span>
 <span class="go">[0, 1, 2]</span>
 </pre></div>
@@ -382,25 +385,12 @@ it is created in the system temporary directory.</p></li>
 <span class="go">False</span>
 </pre></div>
 </div>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Attempting a non-blocking acquire while another process holds the lock raises LockTimeoutError</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Hold function is module-level: `_hold`</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># (Defined at module scope so it can be pickled on Windows)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="nc">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_hold</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">p2</span><span class="p">,))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="nf">start</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="nf">time</span><span class="p">()</span> <span class="o">+</span> <span class="mf">1.0</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="nf">exists</span><span class="p">(</span><span class="n">p2</span> <span class="o">+</span> <span class="s2">".held"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="nf">time</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="n">time</span><span class="o">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">stouputils.lock</span><span class="w"> </span><span class="kn">import</span> <span class="nc">LockTimeoutError</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">l3</span> <span class="o">=</span> <span class="nc">LockFifo</span><span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="n">l3</span><span class="o">.</span><span class="nf">acquire</span><span class="p">(</span><span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">... </span><span class="k">except</span> <span class="nc">LockTimeoutError</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"timeout"</span><span class="p">)</span>
-<span class="gp">... </span><span class="k">finally</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="n">p</span><span class="o">.</span><span class="nf">terminate</span><span class="p">();</span> <span class="n">p</span><span class="o">.</span><span class="nf">join</span><span class="p">()</span>
-<span class="go">timeout</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Attempting a non-blocking acquire while another one holds the lock raises LockTimeoutError</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nc">LockFifo</span><span class="p">(</span><span class="n">p2</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nc">LockFifo</span><span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">acquire</span><span class="p">(</span><span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">    </span><span class="o">...</span>
+<span class="gr">stouputils.lock.shared.LockTimeoutError</span>: <span class="n">Lock is already held and blocking is False</span>
 </pre></div>
 </div>
 <dl class="py attribute">
@@ -428,30 +418,6 @@ it is created in the system temporary directory.</p></li>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.file">
-<span class="sig-name descname"><span class="pre">file</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">IO</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.file" title="Link to this definition">#</a></dt>
-<dd><p>The underlying file object.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.fd">
-<span class="sig-name descname"><span class="pre">fd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.fd" title="Link to this definition">#</a></dt>
-<dd><p>The underlying file descriptor.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.is_locked">
-<span class="sig-name descname"><span class="pre">is_locked</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.is_locked" title="Link to this definition">#</a></dt>
-<dd><p>Whether the lock is currently held.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.member">
-<span class="sig-name descname"><span class="pre">member</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.member" title="Link to this definition">#</a></dt>
-<dd><p>The name of our ticket file in the queue directory when using Fifo.</p>
-</dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.fifo">
 <span class="sig-name descname"><span class="pre">fifo</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.fifo" title="Link to this definition">#</a></dt>
 <dd><p>Whether Fifo ordering is enabled (default True).</p>
@@ -469,6 +435,12 @@ no stale cleanup will be performed.</p>
 <dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.queue_dir">
 <span class="sig-name descname"><span class="pre">queue_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.queue_dir" title="Link to this definition">#</a></dt>
 <dd><p>Directory used to store queue metadata and ticket files.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stouputils.lock.base.LockFifo.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.base.LockFifo.reset" title="Link to this definition">#</a></dt>
+<dd><p>Start with nothing held, as a new lock does, and the copy of its parent’s lock that a forked process gets.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -538,6 +510,12 @@ files when nothing uses them.</p>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Base API for ticket queues.</p>
 <dl class="py method">
+<dt class="sig sig-object py" id="stouputils.lock.queue.BaseTicketQueue.is_turn">
+<span class="sig-name descname"><span class="pre">is_turn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ticket</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.BaseTicketQueue.is_turn" title="Link to this definition">#</a></dt>
+<dd><p>Whether a ticket is the head of the queue, once the dead and stale ones before it are removed.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="stouputils.lock.queue.BaseTicketQueue.register">
 <span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.BaseTicketQueue.register" title="Link to this definition">#</a></dt>
 <dd><p>Function ‘register()’ is abstract and must be implemented by a subclass</p>
@@ -556,9 +534,20 @@ files when nothing uses them.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="stouputils.lock.queue.BaseTicketQueue.refresh">
+<span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">member</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.BaseTicketQueue.refresh" title="Link to this definition">#</a></dt>
+<dd><p>Tell that a member still waits, which gives it back its place if it was taken for a dead one.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="stouputils.lock.queue.BaseTicketQueue.cleanup_stale">
-<span class="sig-name descname"><span class="pre">cleanup_stale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.BaseTicketQueue.cleanup_stale" title="Link to this definition">#</a></dt>
-<dd><p>Function ‘cleanup_stale()’ is abstract and must be implemented by a subclass</p>
+<span class="sig-name descname"><span class="pre">cleanup_stale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.BaseTicketQueue.cleanup_stale" title="Link to this definition">#</a></dt>
+<dd><p>Remove the head of the queue when it is dead, or gave no sign of life for the stale timeout.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether it was removed.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -611,6 +600,7 @@ sorted directory listing is considered the current owner.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="nf">join</span><span class="p">(</span><span class="n">qd</span><span class="p">,</span> <span class="n">m2</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="nf">utime</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">q</span><span class="o">.</span><span class="nf">cleanup_stale</span><span class="p">()</span>
+<span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">q</span><span class="o">.</span><span class="nf">is_empty</span><span class="p">()</span>
 <span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">q</span><span class="o">.</span><span class="nf">maybe_cleanup</span><span class="p">()</span>
@@ -618,12 +608,6 @@ sorted directory listing is considered the current owner.</p>
 <span class="go">False</span>
 </pre></div>
 </div>
-<dl class="py method">
-<dt class="sig sig-object py" id="stouputils.lock.queue.FileTicketQueue.cleanup_stale">
-<span class="sig-name descname"><span class="pre">cleanup_stale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.FileTicketQueue.cleanup_stale" title="Link to this definition">#</a></dt>
-<dd><p>Remove stale head ticket if its mtime exceeds the stale timeout.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.lock.queue.FileTicketQueue.is_empty">
 <span class="sig-name descname"><span class="pre">is_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/queue.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.queue.FileTicketQueue.is_empty" title="Link to this definition">#</a></dt>
@@ -742,7 +726,8 @@ it is created in the system temporary directory.</p></li>
 <li><p><strong>blocking</strong> – Whether to block until acquired (subject to <code class="docutils literal notranslate"><span class="pre">timeout</span></code>).</p></li>
 <li><p><strong>check_interval</strong> – Interval between lock attempts, in seconds.</p></li>
 <li><p><strong>fifo</strong> – Whether to enforce Fifo ordering (default: True).</p></li>
-<li><p><strong>fifo_stale_timeout</strong> – Seconds after which a ticket is considered stale; if <code class="docutils literal notranslate"><span class="pre">None</span></code> the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> value will be used.</p></li>
+<li><p><strong>fifo_stale_timeout</strong> – Seconds without a sign of life, one at least, after which a ticket is considered stale.
+If <code class="docutils literal notranslate"><span class="pre">None</span></code> the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> value will be used. The ticket of a process that ended is always removed.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -784,8 +769,20 @@ it is created in the system temporary directory.</p></li>
 </div>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.lock.re_entrant.RLockFifo.owners">
-<span class="sig-name descname"><span class="pre">owners</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/re_entrant.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.re_entrant.RLockFifo.owners" title="Link to this definition">#</a></dt>
-<dd><p>Mapping of owner keys to re-entrant acquisition counts.</p>
+<span class="sig-name descname"><span class="pre">owners</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">WeakValueDictionary</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo" title="stouputils.lock.re_entrant.RLockFifo"><span class="pre">RLockFifo</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;WeakValueDictionary&gt;</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/re_entrant.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.re_entrant.RLockFifo.owners" title="Link to this definition">#</a></dt>
+<dd><p>Instance that holds the file lock of each owner.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.lock.re_entrant.RLockFifo.entries">
+<span class="sig-name descname"><span class="pre">entries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/re_entrant.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.re_entrant.RLockFifo.entries" title="Link to this definition">#</a></dt>
+<dd><p>How many times the owner entered through the instance that holds its file lock.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="stouputils.lock.re_entrant.RLockFifo.key">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/re_entrant.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.re_entrant.RLockFifo.key" title="Link to this definition">#</a></dt>
+<dd><p>Owner asking for the lock, which is the calling thread, whichever thread made the instance.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -865,7 +862,7 @@ installed and raises <code class="docutils literal notranslate"><span class="pre
 <li><p><strong>blocking</strong> – Whether to block until acquired (subject to <code class="docutils literal notranslate"><span class="pre">timeout</span></code>).</p></li>
 <li><p><strong>check_interval</strong> – Poll interval while waiting for the lock, in seconds.</p></li>
 <li><p><strong>fifo</strong> – Whether to enforce Fifo ordering using a ZSET queue (default: True).</p></li>
-<li><p><strong>fifo_stale_timeout</strong> – Seconds after which a queue entry is considered stale, the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+<li><p><strong>fifo_stale_timeout</strong> – Seconds after which a queue entry is considered stale, one at least, the lock’s <code class="docutils literal notranslate"><span class="pre">timeout</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.
 When both are <code class="docutils literal notranslate"><span class="pre">None</span></code>, no stale cleanup is performed.</p></li>
 </ul>
 </dd>
@@ -1047,16 +1044,28 @@ Additionally removes any lingering queue entry for this client.</p>
 <dd class="field-even"><p><a class="reference internal" href="#stouputils.lock.shared.LockTimeoutError" title="stouputils.lock.shared.LockTimeoutError"><strong>LockTimeoutError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">blocking</span></code> is False or <code class="docutils literal notranslate"><span class="pre">deadline</span></code> has passed.</p>
 </dd>
 </dl>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">wait_or_raise</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"foo.lock"</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">wait_or_raise</span><span class="p">(</span><span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">deadline</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">check_interval</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"foo.lock"</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="w">    </span><span class="o">...</span>
 <span class="gr">stouputils.lock.shared.LockTimeoutError</span>: <span class="n">Lock is already held and blocking is False</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nf">wait_or_raise</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"foo.lock"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">wait_or_raise</span><span class="p">(</span><span class="n">blocking</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">deadline</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">check_interval</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"foo.lock"</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="w">    </span><span class="o">...</span>
 <span class="gr">stouputils.lock.shared.LockTimeoutError</span>: <span class="n">Timeout while waiting for lock 'foo.lock'</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.lock.shared.retry_while_removed">
+<span class="sig-name descname"><span class="pre">retry_while_removed</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">action</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="stouputils.image.html#stouputils.image.cropping.T" title="stouputils.image.cropping.T"><span class="pre">T</span></a></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/lock/shared.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.lock.shared.retry_while_removed" title="Link to this definition">#</a></dt>
+<dd><p>Call an action on files that another process may be removing, for two seconds at most as long as it finds them half gone.</p>
 </dd></dl>
 
 </section>
@@ -1084,13 +1093,10 @@ Additionally removes any lingering queue entry for this client.</p>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.timeout"><code class="docutils literal notranslate"><span class="pre">LockFifo​.timeout</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.blocking"><code class="docutils literal notranslate"><span class="pre">LockFifo​.blocking</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.check_interval"><code class="docutils literal notranslate"><span class="pre">LockFifo​.check_​interval</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.lock.base.LockFifo.file"><code class="docutils literal notranslate"><span class="pre">LockFifo​.file</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.lock.base.LockFifo.fd"><code class="docutils literal notranslate"><span class="pre">LockFifo​.fd</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.lock.base.LockFifo.is_locked"><code class="docutils literal notranslate"><span class="pre">LockFifo​.is_​locked</span></code></a></li>
-<li><a class="reference internal" href="#stouputils.lock.base.LockFifo.member"><code class="docutils literal notranslate"><span class="pre">LockFifo​.member</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.fifo"><code class="docutils literal notranslate"><span class="pre">LockFifo​.fifo</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.fifo_stale_timeout"><code class="docutils literal notranslate"><span class="pre">LockFifo​.fifo_​stale_​timeout</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.queue_dir"><code class="docutils literal notranslate"><span class="pre">LockFifo​.queue_​dir</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.lock.base.LockFifo.reset"><code class="docutils literal notranslate"><span class="pre">LockFifo​.reset()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.get_ticket"><code class="docutils literal notranslate"><span class="pre">LockFifo​.get_​ticket()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.perform_lock"><code class="docutils literal notranslate"><span class="pre">LockFifo​.perform_​lock()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.base.LockFifo.acquire"><code class="docutils literal notranslate"><span class="pre">LockFifo​.acquire()</span></code></a></li>
@@ -1102,16 +1108,17 @@ Additionally removes any lingering queue entry for this client.</p>
 </li>
 <li><a class="reference internal" href="#module-stouputils.lock.queue">queue</a><ul>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue</span></code></a><ul>
+<li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.is_turn"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.is_​turn()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.register"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.register()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.is_head"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.is_​head()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.remove"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.remove()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.refresh"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.refresh()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.cleanup_stale"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.cleanup_​stale()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.is_empty"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.is_​empty()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.BaseTicketQueue.maybe_cleanup"><code class="docutils literal notranslate"><span class="pre">BaseTicketQueue​.maybe_​cleanup()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stouputils.lock.queue.FileTicketQueue"><code class="docutils literal notranslate"><span class="pre">FileTicketQueue</span></code></a><ul>
-<li><a class="reference internal" href="#stouputils.lock.queue.FileTicketQueue.cleanup_stale"><code class="docutils literal notranslate"><span class="pre">FileTicketQueue​.cleanup_​stale()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.FileTicketQueue.is_empty"><code class="docutils literal notranslate"><span class="pre">FileTicketQueue​.is_​empty()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.queue.FileTicketQueue.maybe_cleanup"><code class="docutils literal notranslate"><span class="pre">FileTicketQueue​.maybe_​cleanup()</span></code></a></li>
 </ul>
@@ -1125,6 +1132,8 @@ Additionally removes any lingering queue entry for this client.</p>
 <li><a class="reference internal" href="#module-stouputils.lock.re_entrant">re_​entrant</a><ul>
 <li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo"><code class="docutils literal notranslate"><span class="pre">RLockFifo</span></code></a><ul>
 <li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo.owners"><code class="docutils literal notranslate"><span class="pre">RLockFifo​.owners</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo.entries"><code class="docutils literal notranslate"><span class="pre">RLockFifo​.entries</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo.key"><code class="docutils literal notranslate"><span class="pre">RLockFifo​.key</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo.acquire"><code class="docutils literal notranslate"><span class="pre">RLockFifo​.acquire()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.re_entrant.RLockFifo.release"><code class="docutils literal notranslate"><span class="pre">RLockFifo​.release()</span></code></a></li>
 </ul>
@@ -1147,6 +1156,7 @@ Additionally removes any lingering queue entry for this client.</p>
 <li><a class="reference internal" href="#stouputils.lock.shared.resolve_path"><code class="docutils literal notranslate"><span class="pre">resolve_​path()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.shared.resolve_acquire_defaults"><code class="docutils literal notranslate"><span class="pre">resolve_​acquire_​defaults()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.lock.shared.wait_or_raise"><code class="docutils literal notranslate"><span class="pre">wait_​or_​raise()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.lock.shared.retry_while_removed"><code class="docutils literal notranslate"><span class="pre">retry_​while_​removed()</span></code></a></li>
 </ul>
 </li>
 </ul></nav>
@@ -1203,5 +1213,5 @@ Additionally removes any lingering queue entry for this client.</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

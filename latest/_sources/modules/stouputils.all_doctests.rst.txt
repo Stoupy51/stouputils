@@ -7,7 +7,7 @@ launch
 ------------
 
 .. automodule:: stouputils.all_doctests.launch
-   :members: filter_modules, find_modules, import_modules, launch_tests, report_results
+   :members: all_doctests_cli, filter_modules, find_modules, import_modules, launch_tests, report_results
 
 reexports
 ------------------
@@ -19,4 +19,4 @@ utils
 ----------
 
 .. automodule:: stouputils.all_doctests.utils
-   :members: test_module_with_progress
+   :members: SHELL_BLOCK, test_module_with_progress, without_shell_blocks

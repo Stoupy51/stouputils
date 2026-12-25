@@ -19,7 +19,7 @@ common
 ------------
 
 .. automodule:: stouputils.print.common
-   :members: BAR_FORMAT, BLUE, BOLD, CYAN, GREEN, LINE_UP, MAGENTA, RED, RESET, YELLOW, PrintMemory
+   :members: BAR_FORMAT, BLUE, BOLD, CYAN, GREEN, LINE_UP, MAGENTA, RED, RESET, YELLOW, PrintMemory, enable_terminal_colors
 
 debugging
 ------------------
@@ -43,7 +43,7 @@ progress_tqdm
 --------------------------
 
 .. automodule:: stouputils.print.progress_tqdm
-   :members: progress_bar
+   :members: bars_aside, bytes_progress, progress_bar
 
 utils
 ----------

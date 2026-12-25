@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -205,7 +205,7 @@
 <a class="reference external" href="https://github.com/Stoupy51/stouputils/actions/workflows/tests_3_14t.yml"><img alt="Tests 3.14t" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FStoupy51%2Fstouputils%2Fbadges%2Fbadges%2Ftests_3_14t.json&amp;logo=python" /></a>
 <a class="reference external" href="https://github.com/Stoupy51/stouputils/actions/workflows/tests_3_15t.yml"><img alt="Tests 3.15t" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FStoupy51%2Fstouputils%2Fbadges%2Fbadges%2Ftests_3_15t.json&amp;logo=python" /></a>
 <a class="reference external" href="https://github.com/Stoupy51/stouputils/actions/workflows/tests_3_16t.yml"><img alt="Tests 3.16t" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FStoupy51%2Fstouputils%2Fbadges%2Fbadges%2Ftests_3_16t.json&amp;logo=python" /></a></p>
-<p><a class="reference internal" href="#installation">Installation</a> | <a class="reference internal" href="#quick-start">Quick start</a> | <a class="reference internal" href="#modules">Modules</a> | <a class="reference internal" href="#extensive-cli-documentation">CLI</a> | <a class="reference external" href="https://stoupy51.github.io/stouputils/latest/">Documentation</a></p>
+<p><a class="reference internal" href="#installation">Installation</a> | <a class="reference internal" href="#features-in-action">Quick start</a> | <a class="reference internal" href="#modules">Modules</a> | <a class="reference internal" href="#extensive-cli-documentation">CLI</a> | <a class="reference external" href="https://stoupy51.github.io/stouputils/latest/">Documentation</a></p>
 <p><a class="reference external" href="https://colab.research.google.com/drive/1mJ-KL-zXzIk1oKDxO6FC1SFfm-BVKG-P?usp=sharing"><img alt="Run every example in Google Colab" src="https://img.shields.io/badge/Run%20every%20example-in%20Google%20Colab-F9AB00?style=for-the-badge&amp;logo=googlecolab&amp;logoColor=white&amp;labelColor=4F4F4F" /></a></p>
 </div>
 <section id="what-is-it">
@@ -238,32 +238,214 @@ stouputils<span class="w"> </span>all_&lt;TAB&gt;<span class="w">    </span><spa
 <p><strong>Note:</strong> Tab completion works best in bash, zsh, Git Bash, or WSL on Windows.</p>
 </details>
 </section>
-<section id="quick-start">
-<span id="-quick-start"></span><h2><span class="bz-emoji">🚀</span> Quick start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stouputils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stp</span>
-
-<span class="c1"># Print how long each call takes, and log errors instead of crashing</span>
-<span class="nd">@stp</span><span class="o">.</span><span class="nf">measure_time</span><span class="p">()</span>
-<span class="nd">@stp</span><span class="o">.</span><span class="nf">handle_error</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="s2">"Doubling failed"</span><span class="p">)</span>
-<span class="kd">def</span><span class="w"> </span><span class="nf">double</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nc">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nc">int</span><span class="p">:</span>
-	<span class="k">return</span> <span class="n">value</span> <span class="o">*</span> <span class="mi">2</span>
-
-<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Starting"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"jobs"</span><span class="p">)</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Starting"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"jobs"</span><span class="p">)</span>	<span class="c1"># A repeated line collapses instead of scrolling away</span>
-
-<span class="c1"># Run double() on several threads at once, with a progress bar</span>
-<span class="n">results</span><span class="p">:</span> <span class="nc">list</span><span class="p">[</span><span class="nc">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">stp</span><span class="o">.</span><span class="nf">multithreading</span><span class="p">(</span><span class="n">double</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Doubling"</span><span class="p">)</span>
-
-<span class="c1"># Describe any value: its type, its size and its content</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">whatisit</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">warning</span><span class="p">(</span><span class="s2">"Two files were skipped"</span><span class="p">)</span>
-</pre></div>
+<section id="features-in-action">
+<span id="-features-in-action"></span><h2><span class="bz-emoji">🎬</span> Features in action<a class="headerlink" href="#features-in-action" title="Link to this heading">#</a></h2>
+<p>Each picture is a real run of the code, not a mockup. Find the problem you have, and a click opens the reference page of its module.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Quick start</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<p>Most scripts print to a terminal and hope for the best. The picture below is one script with the output this library gives it: colors, timings and a progress bar, with nothing to configure first.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">Quick</span> <span class="pre">start</span></code></strong></p>
+<p>Your script explains itself as it runs: each step timed, each warning in yellow, each long loop with a bar that moves.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/quick_start.svg" alt="Quick start" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Logs</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<p>When a run goes wrong, the logs are the only witness. Make them readable at a glance: colors, timestamps, repeated lines folded into a counter, and a copy in a file when the run has to be kept.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-8" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-8-content" class="sd-tab-label" for="sd-tab-item-8">
+Print</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.print</span></code></strong></p>
+<p>A run that fails at 3 a.m. should say where and why. Each call prints its level and time, and whatisit shows what a value holds.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.print.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/print_module.svg" alt="stouputils.print" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-9" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-9-content" class="sd-tab-label" for="sd-tab-item-9">
+Colored</label><div class="sd-tab-content docutils" id="sd-tab-item-9-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stp.colored()</span></code></strong></p>
+<p>Your eye should land on the line that matters. Numbers and file paths light up, and the rest stays quiet.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.print.html#module-stouputils.print.color_formatting"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/colored.svg" alt="stp.colored()" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-10" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-10-content" class="sd-tab-label" for="sd-tab-item-10">
+Context</label><div class="sd-tab-content docutils" id="sd-tab-item-10-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.ctx</span></code></strong></p>
+<p>Keep the noise where it belongs: one block’s logs go to a file, a chatty library goes silent, and a suspect block gets timed.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.ctx.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/ctx_module.svg" alt="stouputils.ctx" style="max-width: none"></a></div></div>
 </div>
-<p><img alt="Terminal output of the quick start: green info line collapsed to (x2), magenta timings and progress bar, cyan whatisit, yellow warning" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/quick_start.svg" /></p>
-<p>Colors, timestamps and the progress bar come from the defaults, they are configurable.
-Send the same logs to a file with <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">stp.LogToFile(&quot;run.log&quot;):</span></code>, silence a noisy library with <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">stp.Muffle():</span></code>, and swap <code class="docutils literal notranslate"><span class="pre">multithreading</span></code> for <code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code> when the work is CPU bound.</p>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+Files</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<p>Scripts that move files tend to fail halfway, and nobody notices until later. The helpers reportprogress as they go, keep backups small and bounded, and move folders without breaking the programs that expect them in the old place.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-11" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-11-content" class="sd-tab-label" for="sd-tab-item-11">
+Copy</label><div class="sd-tab-content docutils" id="sd-tab-item-11-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stp.copytree_with_progress()</span></code></strong></p>
+<p>Copying in silence leaves you guessing whether it froze. A progress bar follows each file, so you always know how far along it is.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.io.html#module-stouputils.io.redirect"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/copytree_with_progress.svg" alt="stp.copytree_with_progress()" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-12" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-12-content" class="sd-tab-label" for="sd-tab-item-12">
+Redirect</label><div class="sd-tab-content docutils" id="sd-tab-item-12-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stp.redirect_folder()</span></code></strong></p>
+<p>Out of space on your system drive? Move the folder to another disk, and the programs that expect it in the old place keep working.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.io.html#module-stouputils.io.redirect"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/redirect_folder.svg" alt="stp.redirect_folder()" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-13" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-13-content" class="sd-tab-label" for="sd-tab-item-13">
+Backup</label><div class="sd-tab-content docutils" id="sd-tab-item-13-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.backup</span></code></strong></p>
+<p>Back up every night without filling the disk. Each backup keeps only what changed, and the oldest ones are merged or removed past your limit.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.backup.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/backup_module.svg" alt="stouputils.backup" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-14" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-14-content" class="sd-tab-label" for="sd-tab-item-14">
+Archive</label><div class="sd-tab-content docutils" id="sd-tab-item-14-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.archive</span></code></strong></p>
+<p>A zip that refuses to open is a lost afternoon. Zip a folder, or recover what can still be read from a damaged archive.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.archive.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/archive_module.svg" alt="stouputils.archive" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-15" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-15-content" class="sd-tab-label" for="sd-tab-item-15">
+JSON, CSV</label><div class="sd-tab-content docutils" id="sd-tab-item-15-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.io</span></code></strong></p>
+<p>Load a config or a dataset in one line, and write it back just as easily.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.io.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/io_module.svg" alt="stouputils.io" style="max-width: none"></a></div></div>
+</div>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+Speed</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<p>Your machine has more cores than your script uses, and one hanging call can take the whole run with it. These calls spread the work across the cores, isolate risky code in its own process, and report what the machine really gives you.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-16" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-16-content" class="sd-tab-label" for="sd-tab-item-16">
+Parallel</label><div class="sd-tab-content docutils" id="sd-tab-item-16-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.parallel</span></code></strong></p>
+<p>Your loop runs one item at a time while the other cores sit idle. Map it over threads or processes, with a progress bar that says how long to wait.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.parallel.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/parallel_module.svg" alt="stouputils.parallel" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-17" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-17-content" class="sd-tab-label" for="sd-tab-item-17">
+Subprocess</label><div class="sd-tab-content docutils" id="sd-tab-item-17-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stp.run_in_subprocess()</span></code></strong></p>
+<p>Some code crashes, leaks memory or hangs. Run it in a child process, and your program gets the result or the error back and carries on.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.parallel.html#module-stouputils.parallel.subprocess"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/run_in_subprocess.svg" alt="stp.run_in_subprocess()" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-18" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-18-content" class="sd-tab-label" for="sd-tab-item-18">
+System</label><div class="sd-tab-content docutils" id="sd-tab-item-18-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.system</span></code></strong></p>
+<p>A container can hand you 2 CPUs on a machine with 32. Ask for the limit that applies to this process, not the one the hardware advertises.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.html#module-stouputils.system"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/system_module.svg" alt="stouputils.system" style="max-width: none"></a></div></div>
+</div>
+</div>
+<input id="sd-tab-item-4" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+Reliability</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
+<p>Long runs fail on the one call nobody tested. Retries and warnings keep the run alive through a bad minute, and locks stop two processes from overwriting each other’s work.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-19" name="sd-tab-set-4" type="radio">
+<label aria-controls="sd-tab-item-19-content" class="sd-tab-label" for="sd-tab-item-19">
+Decorators</label><div class="sd-tab-content docutils" id="sd-tab-item-19-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.decorators</span></code></strong></p>
+<p>Add one line to a flaky call and it retries itself. Add another and a crash becomes a warning, so the run survives.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.decorators.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/decorators_module.svg" alt="stouputils.decorators" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-20" name="sd-tab-set-4" type="radio">
+<label aria-controls="sd-tab-item-20-content" class="sd-tab-label" for="sd-tab-item-20">
+Lock</label><div class="sd-tab-content docutils" id="sd-tab-item-20-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.lock</span></code></strong></p>
+<p>Two jobs writing the same file is how data gets lost. A lock makes them wait their turn, first come, first served.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.lock.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/lock_module.svg" alt="stouputils.lock" style="max-width: none"></a></div></div>
+</div>
+</div>
+<input id="sd-tab-item-5" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+Data</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
+<p>Most data work is the same few chores, repeated in every project. These helpers cover the ones that keep coming back: removing duplicates, thinning metric curves, cropping images, and tracking what a training run costs.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-21" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-21-content" class="sd-tab-label" for="sd-tab-item-21">
+Images</label><div class="sd-tab-content docutils" id="sd-tab-item-21-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.image</span></code></strong></p>
+<p>Crop the empty border off an image, or turn a stack of frames into a GIF in one call.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.image.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/image_module.svg" alt="stouputils.image" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-22" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-22-content" class="sd-tab-label" for="sd-tab-item-22">
+Collections</label><div class="sd-tab-content docutils" id="sd-tab-item-22-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.collections</span></code></strong></p>
+<p>The chores you rewrite in every project: removing duplicates, building a registry, upserting rows into a dataframe.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.collections.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/collections_module.svg" alt="stouputils.collections" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-23" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-23-content" class="sd-tab-label" for="sd-tab-item-23">
+Curves</label><div class="sd-tab-content docutils" id="sd-tab-item-23-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.compression</span></code></strong></p>
+<p>A metric logged at every step can reach millions of points. Thinning keeps the shape of the curve and drops the points that add nothing.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.compression.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/compression_module.svg" alt="stouputils.compression" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-24" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-24-content" class="sd-tab-label" for="sd-tab-item-24">
+MLflow</label><div class="sd-tab-content docutils" id="sd-tab-item-24-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.mlflow</span></code></strong></p>
+<p>A training run slows down with no clear cause. Log the CPU, memory and I/O of the process and its children next to your metrics, so the slowdown has numbers beside it.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.mlflow.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/mlflow_module.svg" alt="stouputils.mlflow" style="max-width: none"></a></div></div>
+</div>
+</div>
+<input id="sd-tab-item-6" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" for="sd-tab-item-6">
+Quality</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
+<p>Code quality slips quietly, one merge at a time. Each check makes a slip loud: style rules ruff cannot express, every doctest, types checked at runtime, and the exact versions a bug report needs.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-25" name="sd-tab-set-6" type="radio">
+<label aria-controls="sd-tab-item-25-content" class="sd-tab-label" for="sd-tab-item-25">
+Check</label><div class="sd-tab-content docutils" id="sd-tab-item-25-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.check</span></code></strong></p>
+<p>A style rule nobody remembers gets broken in the next merge. Enforce the rules ruff cannot express, and see the line of each violation.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.check.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/check_module.svg" alt="stouputils.check" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-26" name="sd-tab-set-6" type="radio">
+<label aria-controls="sd-tab-item-26-content" class="sd-tab-label" for="sd-tab-item-26">
+Typing</label><div class="sd-tab-content docutils" id="sd-tab-item-26-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.typing</span></code></strong></p>
+<p>Type hints do not check themselves at runtime. Check generic types when it matters, and turn your objects into JSON without writing the converter.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.typing.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/typing_module.svg" alt="stouputils.typing" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-27" name="sd-tab-set-6" type="radio">
+<label aria-controls="sd-tab-item-27-content" class="sd-tab-label" for="sd-tab-item-27">
+Doctests</label><div class="sd-tab-content docutils" id="sd-tab-item-27-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.all_doctests</span></code></strong></p>
+<p>Examples in docstrings go stale without a warning. Run every doctest of the project in one go, module after module.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.all_doctests.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/all_doctests_module.svg" alt="stouputils.all_doctests" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-28" name="sd-tab-set-6" type="radio">
+<label aria-controls="sd-tab-item-28-content" class="sd-tab-label" for="sd-tab-item-28">
+Versions</label><div class="sd-tab-content docutils" id="sd-tab-item-28-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.version_pkg</span></code></strong></p>
+<p>A bug report without versions is half a report. Print your package and its dependencies as a tree, ready to paste.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.html#module-stouputils.version_pkg"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/version_pkg_module.svg" alt="stouputils.version_pkg" style="max-width: none"></a></div></div>
+</div>
+</div>
+<input id="sd-tab-item-7" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-7-content" class="sd-tab-label" for="sd-tab-item-7">
+Ship</label><div class="sd-tab-content docutils" id="sd-tab-item-7-content">
+<p>A release is a dozen small steps, and nobody runs them in the same order twice. These tools run them in order, and the last step puts the program on a user’s machine.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-29" name="sd-tab-set-7" type="radio">
+<label aria-controls="sd-tab-item-29-content" class="sd-tab-label" for="sd-tab-item-29">
+Release</label><div class="sd-tab-content docutils" id="sd-tab-item-29-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.continuous_delivery</span></code></strong></p>
+<p>The changelog you never wrote, built from the commits you did. Then the release goes to GitHub, GitLab or PyPI.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.continuous_delivery.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/continuous_delivery_module.svg" alt="stouputils.continuous_delivery" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-30" name="sd-tab-set-7" type="radio">
+<label aria-controls="sd-tab-item-30-content" class="sd-tab-label" for="sd-tab-item-30">
+Version</label><div class="sd-tab-content docutils" id="sd-tab-item-30-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stp.increment_version_from_pyproject()</span></code></strong></p>
+<p>Bump the version in pyproject.toml in one call, so the release never ships the old number.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.continuous_delivery.html#module-stouputils.continuous_delivery.pyproject"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/increment_version_from_pyproject.svg" alt="stp.increment_version_from_pyproject()" style="max-width: none"></a></div></div>
+<input id="sd-tab-item-31" name="sd-tab-set-7" type="radio">
+<label aria-controls="sd-tab-item-31-content" class="sd-tab-label" for="sd-tab-item-31">
+Install</label><div class="sd-tab-content docutils" id="sd-tab-item-31-content">
+<p><strong><code class="docutils literal notranslate"><span class="pre">stouputils.installer</span></code></strong></p>
+<p>Your users should not need a README to install your tool. Point it at a URL, and the program lands on the PATH, on Windows or Linux.</p>
+<div style="overflow-x: auto"><a href="https://stoupy51.github.io/stouputils/latest/modules/stouputils.installer.html"><img src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/installer_module.svg" alt="stouputils.installer" style="max-width: none"></a></div></div>
+</div>
+</div>
+</div>
+</section>
 <section id="from-the-command-line">
-<span id="-from-the-command-line"></span><h3><span class="bz-emoji">💻</span> From the command line<a class="headerlink" href="#from-the-command-line" title="Link to this heading">#</a></h3>
+<span id="-from-the-command-line"></span><h2><span class="bz-emoji">💻</span> From the command line<a class="headerlink" href="#from-the-command-line" title="Link to this heading">#</a></h2>
 <p>The same toolbox is available as a CLI, one example per subcommand:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Show version information of polars with dependency tree of depth 3</span>
 stouputils<span class="w"> </span>--version<span class="w"> </span>polars<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
@@ -293,7 +475,6 @@ stouputils<span class="w"> </span>check<span class="w"> </span>src
 <blockquote>
 <div><p><span class="bz-emoji">📖</span> See the <a class="reference internal" href="#extensive-cli-documentation">Extensive CLI Documentation</a> section below for detailed usage and all available options.</p>
 </div></blockquote>
-</section>
 </section>
 <section id="modules">
 <span id="-modules"></span><h2><span class="bz-emoji">🧰</span> Modules<a class="headerlink" href="#modules" title="Link to this heading">#</a></h2>
@@ -469,6 +650,7 @@ stouputils<span class="w"> </span>archive<span class="w"> </span>--help
 </pre></div>
 </div>
 <h4><code>archive make</code> - Create Archive</h4>
+<p>Files keep their date and their rights, and empty folders are kept too.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Basic archive creation</span>
 stouputils<span class="w"> </span>archive<span class="w"> </span>make<span class="w"> </span>./my_folder<span class="w"> </span>./backup.zip
 
@@ -538,7 +720,9 @@ stouputils<span class="w"> </span>backup<span class="w"> </span>--help
 </pre></div>
 </div>
 <h4><code>backup delta</code> - Create Delta Backup</h4>
-<p>Create an incremental backup containing only new or modified files since the last backup.</p>
+<p>Create an incremental backup containing only new or modified files since the last backup.
+Files keep their date and their rights, which <code class="docutils literal notranslate"><span class="pre">unzip</span></code> gives back.
+Backups go in a folder named after the source, so two sources with the same name need two destinations.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Basic delta backup</span>
 stouputils<span class="w"> </span>backup<span class="w"> </span>delta<span class="w"> </span>./my_project<span class="w"> </span>./backups
 
@@ -829,6 +1013,19 @@ stouputils<span class="w"> </span>redirect<span class="w"> </span><span class="s
 <li><p>On Linux/macOS, junctions are not available so <code class="docutils literal notranslate"><span class="pre">--hardlink</span></code> uses a symlink instead</p></li>
 </ul>
 </details>
+<details>
+<summary><b><span class="bz-emoji">⬆️</span> <code>uv_bump</code> - Raise the Minimum Versions</b></summary>
+<p>Raise every <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code> of the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> in the current folder to the latest version that all the Pythons of its <code class="docutils literal notranslate"><span class="pre">requires-python</span></code> can install, as <code class="docutils literal notranslate"><span class="pre">uv</span></code> resolves them.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>stouputils<span class="w"> </span>uv_bump
+</pre></div>
+</div>
+<p><strong>Notes:</strong></p>
+<ul class="simple">
+<li><p>A package whose latest version needs a newer Python than your minimum gets the latest one that works on it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">~=</span></code> and upper limits are kept, as well as comments and the way each name is written</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> is upgraded too, the environment is not: run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> for that</p></li>
+</ul>
+</details>
 </section>
 <section id="examples-summary">
 <span id="-examples-summary"></span><h3><span class="bz-emoji">📋</span> Examples Summary<a class="headerlink" href="#examples-summary" title="Link to this heading">#</a></h3>
@@ -873,6 +1070,9 @@ stouputils<span class="w"> </span>redirect<span class="w"> </span><span class="s
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stouputils</span> <span class="pre">redirect</span> <span class="pre">&quot;C:/Games/MyGame&quot;</span> <span class="pre">&quot;D:/Games/&quot;</span> <span class="pre">--hardlink</span></code></p></td>
 <td><p>Redirect folder with junction</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stouputils</span> <span class="pre">uv_bump</span></code></p></td>
+<td><p>Raise the minimum versions</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -903,10 +1103,8 @@ stouputils<span class="w"> </span>redirect<span class="w"> </span><span class="s
 <li><a class="reference internal" href="#stouputils"> stouputils</a><ul>
 <li><a class="reference internal" href="#what-is-it"> What is it?</a></li>
 <li><a class="reference internal" href="#installation"> Installation</a></li>
-<li><a class="reference internal" href="#quick-start"> Quick start</a><ul>
+<li><a class="reference internal" href="#features-in-action"> Features in action</a></li>
 <li><a class="reference internal" href="#from-the-command-line"> From the command line</a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#modules"> Modules</a></li>
 <li><a class="reference internal" href="#extensive-cli-documentation"> Extensive CLI Documentation</a><ul>
 <li><a class="reference internal" href="#general-usage"> General Usage</a></li>
@@ -970,5 +1168,5 @@ stouputils<span class="w"> </span>redirect<span class="w"> </span><span class="s
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=09afeb58"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script><script src="_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=a4ff9b94"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script><script src="_static/treeview.js?v=265ad9b8"></script></body>
 </html>

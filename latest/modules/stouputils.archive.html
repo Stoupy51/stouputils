@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -246,7 +246,7 @@
 <p>This module provides functions for creating and managing archives.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="stouputils.archive.repair.html#stouputils.archive.repair.repair.repair_zip_file" title="stouputils.archive.repair.repair.repair_zip_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">repair_zip_file()</span></code></a> - Try to repair a corrupted zip file by ignoring some of the errors</p></li>
-<li><p><a class="reference internal" href="#stouputils.archive.creation.make_archive" title="stouputils.archive.creation.make_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_archive()</span></code></a> - Create a zip archive from a source directory with consistent file timestamps.</p></li>
+<li><p><a class="reference internal" href="#stouputils.archive.creation.make_archive" title="stouputils.archive.creation.make_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_archive()</span></code></a> - Create a zip archive from a source directory, with the dates and the rights of its files</p></li>
 <li><p><a class="reference internal" href="#stouputils.archive.cli.archive_cli" title="stouputils.archive.cli.archive_cli"><code class="xref py py-func docutils literal notranslate"><span class="pre">archive_cli()</span></code></a> - Main entry point for command line usage</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
@@ -255,7 +255,8 @@
 
 <span class="c1"># Create a folder with 50 small text files</span>
 <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
-    <span class="n">stp</span><span class="o">.</span><span class="nf">super_open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"project/notes/note_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span><span class="o">.</span><span class="nf">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Note </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">. "</span> <span class="o">*</span> <span class="mi">500</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nc">str</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"project/notes/note_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.txt"</span>
+    <span class="n">stp</span><span class="o">.</span><span class="nf">super_open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span><span class="o">.</span><span class="nf">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Note </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">. "</span> <span class="o">*</span> <span class="mi">500</span><span class="p">)</span>
 
 <span class="c1"># Zip the folder</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">make_archive</span><span class="p">(</span><span class="s2">"project"</span><span class="p">,</span> <span class="s2">"project.zip"</span><span class="p">)</span>
@@ -290,13 +291,13 @@
 <span class="sig-name descname"><span class="pre">archive_cli</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/cli.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.cli.archive_cli" title="Link to this definition">#</a></dt>
 <dd><p>Main entry point for command line usage.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Repair a corrupted zip file</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.archive<span class="w"> </span>repair<span class="w"> </span>/path/to/corrupted.zip<span class="w"> </span>/path/to/repaired.zip
+stouputils<span class="w"> </span>archive<span class="w"> </span>repair<span class="w"> </span>/path/to/corrupted.zip<span class="w"> </span>/path/to/repaired.zip
 
 <span class="c1"># Create a zip archive</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.archive<span class="w"> </span>make<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/destination.zip
+stouputils<span class="w"> </span>archive<span class="w"> </span>make<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/destination.zip
 
 <span class="c1"># Create a zip archive with ignore patterns</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.archive<span class="w"> </span>make<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/destination.zip<span class="w"> </span>--ignore<span class="w"> </span><span class="s2">"*.pyc,__pycache__"</span>
+stouputils<span class="w"> </span>archive<span class="w"> </span>make<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/destination.zip<span class="w"> </span>--ignore<span class="w"> </span><span class="s2">"*.pyc,__pycache__"</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -318,17 +319,15 @@ python<span class="w"> </span>-m<span class="w"> </span>stouputils.archive<span 
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/creation.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.creation.make_archive" title="Link to this definition">#</a></dt>
-<dd><p>Create a zip archive from a source directory with consistent file timestamps.
-(Meaning deterministic zip file each time)</p>
-<p>Creates a zip archive from the source directory and copies it to one or more destinations.
-The archive will have consistent file timestamps across runs if override_time is specified.
-Uses maximum compression level (9) with ZIP_DEFLATED algorithm.</p>
+<dd><p>Create a zip archive from a source directory and copy it to one or more destinations.</p>
+<p>Files keep their date and their rights, and empty folders are kept too.
+Uses the default compression level (6) with ZIP_DEFLATED algorithm, the maximum one being much slower for 0.5 % less.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>source</strong> – The source folder to archive</p></li>
 <li><p><strong>destinations</strong> – The destination folder(s) or file(s) to copy the archive to</p></li>
-<li><p><strong>override_time</strong> – The constant time to use for the archive
+<li><p><strong>override_time</strong> – Date given to every file instead of its own, which makes the same zip file each time from the same files
 (e.g. (2024, 1, 1, 0, 0, 0) for 2024-01-01 00:00:00)</p></li>
 <li><p><strong>create_dir</strong> – Whether to create the destination directory if it doesn’t exist</p></li>
 <li><p><strong>ignore_patterns</strong> – Glob pattern(s) of the files to ignore, one pattern or several separated by commas
@@ -361,13 +360,36 @@ Uses maximum compression level (9) with ZIP_DEFLATED algorithm.</p>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/creation.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.creation.zip_folder" title="Link to this definition">#</a></dt>
-<dd><p>Write every file under <code class="docutils literal notranslate"><span class="pre">source</span></code> into a new zip at maximum compression, at its path relative to <code class="docutils literal notranslate"><span class="pre">source</span></code>.</p>
+<dd><p>Write every file and empty folder under <code class="docutils literal notranslate"><span class="pre">source</span></code> into a new zip, at its path relative to <code class="docutils literal notranslate"><span class="pre">source</span></code>.</p>
+<p>The archive takes its name once complete.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ignore_patterns</strong> – Glob patterns of the files and folders left out, matched as in <a class="reference internal" href="#stouputils.archive.creation.matches_any" title="stouputils.archive.creation.matches_any"><code class="xref py py-func docutils literal notranslate"><span class="pre">matches_any()</span></code></a>.</p></li>
-<li><p><strong>override_time</strong> – Timestamp given to every entry, which makes the archive the same byte for byte, None to keep the file dates.</p></li>
+<li><p><strong>override_time</strong> – Date given to every entry, None to keep the ones of the files.</p></li>
 </ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>OSError</strong> – If <code class="docutils literal notranslate"><span class="pre">source</span></code> is not a folder, or one of its folders cannot be read</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.archive.creation.list_entries">
+<span class="sig-name descname"><span class="pre">list_entries</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">ignore_patterns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">folder_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Iterator</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ZipInfo</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/archive/creation.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.archive.creation.list_entries" title="Link to this definition">#</a></dt>
+<dd><p>Path and entry of each file and empty folder under a folder, in an order that depends on their names alone.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>folder_name</strong> – Name of the folder in the archive, with a slash at its end, empty for the source itself.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -407,6 +429,7 @@ Uses maximum compression level (9) with ZIP_DEFLATED algorithm.</p>
 <li><a class="reference internal" href="#module-stouputils.archive.creation">creation</a><ul>
 <li><a class="reference internal" href="#stouputils.archive.creation.make_archive"><code class="docutils literal notranslate"><span class="pre">make_​archive()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.creation.zip_folder"><code class="docutils literal notranslate"><span class="pre">zip_​folder()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.archive.creation.list_entries"><code class="docutils literal notranslate"><span class="pre">list_​entries()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.archive.creation.matches_any"><code class="docutils literal notranslate"><span class="pre">matches_​any()</span></code></a></li>
 </ul>
 </li>
@@ -464,5 +487,5 @@ Uses maximum compression level (9) with ZIP_DEFLATED algorithm.</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

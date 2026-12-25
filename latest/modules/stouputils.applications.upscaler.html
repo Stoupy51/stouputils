@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -420,7 +420,7 @@ progress of batch operations.</p>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/image.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.image.convert_frame" title="Link to this definition">#</a></dt>
-<dd><p>Convert a PNG frame to JPG format to take less space.</p>
+<dd><p>Convert a PNG frame to JPG format to take less space, unless it holds transparency, which JPG cannot.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -436,6 +436,12 @@ progress of batch operations.</p>
 <span class="o">&gt;</span> <span class="c1"># input.png will be converted to input.jpg and the original file will be kept</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.applications.upscaler.image.convert_frames">
+<span class="sig-name descname"><span class="pre">convert_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/image.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.image.convert_frames" title="Link to this definition">#</a></dt>
+<dd><p>Convert the PNG frames of a folder to JPG format, as <a class="reference internal" href="#stouputils.applications.upscaler.image.convert_frame" title="stouputils.applications.upscaler.image.convert_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">convert_frame()</span></code></a> does.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -465,6 +471,25 @@ progress of batch operations.</p>
 <span class="go">0</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.applications.upscaler.image.get_not_upscaled">
+<span class="sig-name descname"><span class="pre">get_not_upscaled</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">input_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/image.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.image.get_not_upscaled" title="Link to this definition">#</a></dt>
+<dd><p>Get the images of a folder that have no upscaled version in another.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.applications.upscaler.image.is_upscaled">
+<span class="sig-name descname"><span class="pre">is_upscaled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/image.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.image.is_upscaled" title="Link to this definition">#</a></dt>
+<dd><p>Whether a folder holds the upscaled version of an image, as a JPG or as a PNG that no interruption cut short.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -507,6 +532,7 @@ progress of batch operations.</p>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/image.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.image.upscale" title="Link to this definition">#</a></dt>
 <dd><p>Upscale an input image (or a directory of images) with the upscaler executable.</p>
+<p>Images already upscaled in an output directory are left as they are, and the new ones become JPG unless they hold transparency.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -694,6 +720,27 @@ framerates, and HDR/SDR content types, ensuring optimal quality for various outp
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="stouputils.applications.upscaler.video.extract_frames">
+<span class="sig-name descname"><span class="pre">extract_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/video.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.video.extract_frames" title="Link to this definition">#</a></dt>
+<dd><p>Write every frame of a video in a folder, emptied first, as PNG images without transparency since they become JPG.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether the video could be read whole.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.applications.upscaler.video.numbered_frames">
+<span class="sig-name descname"><span class="pre">numbered_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extension</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/applications/upscaler/video.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.applications.upscaler.video.numbered_frames" title="Link to this definition">#</a></dt>
+<dd><p>Pattern of the frames of a folder, as FFmpeg reads it.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">numbered_frames</span><span class="p">(</span><span class="s2">"progress/100</span><span class="si">% r</span><span class="s2">eal.mp4"</span><span class="p">,</span> <span class="s2">".png"</span><span class="p">)</span>
+<span class="go">'progress/100%% real.mp4/%09d.png'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="stouputils.applications.upscaler.video.resolve_upscale_ratio">
 <span class="sig-name descname"><span class="pre">resolve_upscale_ratio</span></span><span class="sig-paren">(</span>
 
@@ -783,7 +830,10 @@ framerates, and HDR/SDR content types, ensuring optimal quality for various outp
 </li>
 <li><a class="reference internal" href="#module-stouputils.applications.upscaler.image">image</a><ul>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.image.convert_frame"><code class="docutils literal notranslate"><span class="pre">convert_​frame()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.applications.upscaler.image.convert_frames"><code class="docutils literal notranslate"><span class="pre">convert_​frames()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.image.get_all_files"><code class="docutils literal notranslate"><span class="pre">get_​all_​files()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.applications.upscaler.image.get_not_upscaled"><code class="docutils literal notranslate"><span class="pre">get_​not_​upscaled()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.applications.upscaler.image.is_upscaled"><code class="docutils literal notranslate"><span class="pre">is_​upscaled()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.image.create_temp_dir_for_not_upscaled"><code class="docutils literal notranslate"><span class="pre">create_​temp_​dir_​for_​not_​upscaled()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.image.upscale"><code class="docutils literal notranslate"><span class="pre">upscale()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.image.upscale_images"><code class="docutils literal notranslate"><span class="pre">upscale_​images()</span></code></a></li>
@@ -793,6 +843,8 @@ framerates, and HDR/SDR content types, ensuring optimal quality for various outp
 <li><a class="reference internal" href="#module-stouputils.applications.upscaler.video">video</a><ul>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.video.get_recommended_bitrate"><code class="docutils literal notranslate"><span class="pre">get_​recommended_​bitrate()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.video.upscale_video"><code class="docutils literal notranslate"><span class="pre">upscale_​video()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.applications.upscaler.video.extract_frames"><code class="docutils literal notranslate"><span class="pre">extract_​frames()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.applications.upscaler.video.numbered_frames"><code class="docutils literal notranslate"><span class="pre">numbered_​frames()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.video.resolve_upscale_ratio"><code class="docutils literal notranslate"><span class="pre">resolve_​upscale_​ratio()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.video.probe_framerate"><code class="docutils literal notranslate"><span class="pre">probe_​framerate()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.applications.upscaler.video.video_upscaler_cli"><code class="docutils literal notranslate"><span class="pre">video_​upscaler_​cli()</span></code></a></li>
@@ -852,5 +904,5 @@ framerates, and HDR/SDR content types, ensuring optimal quality for various outp
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

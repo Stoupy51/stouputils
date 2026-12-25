@@ -13,7 +13,7 @@
 ------------
 
 .. automodule:: stouputils.installer.main
-   :members: add_to_path, add_to_path_linux, ask_install_type, check_admin_linux, extract_archive, get_install_path, get_install_path_linux, install_program, prompt_for_path
+   :members: add_to_path, add_to_path_linux, ask_install_type, check_admin_linux, extract_archive, get_install_path, get_install_path_linux, install_program, prompt_for_path, unzip_programs
 
 💻 windows
 ------------------

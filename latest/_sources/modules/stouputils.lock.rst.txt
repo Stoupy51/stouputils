@@ -31,4 +31,4 @@ shared
 ------------
 
 .. automodule:: stouputils.lock.shared
-   :members: LockError, LockTimeoutError, resolve_acquire_defaults, resolve_path, wait_or_raise
+   :members: LockError, LockTimeoutError, resolve_acquire_defaults, resolve_path, retry_while_removed, wait_or_raise

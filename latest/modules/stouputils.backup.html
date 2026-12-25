@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -260,7 +260,8 @@
 
 <span class="c1"># Create a project with 300 text files</span>
 <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">300</span><span class="p">):</span>
-    <span class="n">stp</span><span class="o">.</span><span class="nf">super_open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"project/notes/note_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span><span class="o">.</span><span class="nf">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Note </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">. "</span> <span class="o">*</span> <span class="mi">2000</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nc">str</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"project/notes/note_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.txt"</span>
+    <span class="n">stp</span><span class="o">.</span><span class="nf">super_open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span><span class="o">.</span><span class="nf">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Note </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">. "</span> <span class="o">*</span> <span class="mi">2000</span><span class="p">)</span>
 
 <span class="c1"># First backup: every file is saved</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">create_delta_backup</span><span class="p">(</span><span class="s2">"project"</span><span class="p">,</span> <span class="s2">"backups"</span><span class="p">)</span>
@@ -286,13 +287,13 @@
 <span class="sig-name descname"><span class="pre">backup_cli</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/cli.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.cli.backup_cli" title="Link to this definition">#</a></dt>
 <dd><p>Main entry point for command line usage.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create a delta backup, excluding libraries and cache folders</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.backup<span class="w"> </span>delta<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/backups<span class="w"> </span>-x<span class="w"> </span><span class="s2">"libraries/*"</span><span class="w"> </span><span class="s2">"cache/*"</span>
+stouputils<span class="w"> </span>backup<span class="w"> </span>delta<span class="w"> </span>/path/to/source<span class="w"> </span>/path/to/backups<span class="w"> </span>-x<span class="w"> </span><span class="s2">"libraries/*"</span><span class="w"> </span><span class="s2">"cache/*"</span>
 
 <span class="c1"># Consolidate backups into a single file</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.backup<span class="w"> </span>consolidate<span class="w"> </span>/path/to/backups/latest.zip<span class="w"> </span>/path/to/consolidated.zip
+stouputils<span class="w"> </span>backup<span class="w"> </span>consolidate<span class="w"> </span>/path/to/backups/latest.zip<span class="w"> </span>/path/to/consolidated.zip
 
 <span class="c1"># Limit the number of delta backups to 5</span>
-python<span class="w"> </span>-m<span class="w"> </span>stouputils.backup<span class="w"> </span>limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>/path/to/backups
+stouputils<span class="w"> </span>backup<span class="w"> </span>limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>/path/to/backups
 </pre></div>
 </div>
 </dd></dl>
@@ -309,15 +310,23 @@ python<span class="w"> </span>-m<span class="w"> </span>stouputils.backup<span c
 <dd><em class="sig-param"><span class="n"><span class="pre">destination_zip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.consolidate_backups" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.consolidate_backups" title="Link to this definition">#</a></dt>
 <dd><p>Consolidates the files from the given backup and all previous ones into a new ZIP file,
 ensuring that the most recent version of each file is kept and deleted files are not restored.</p>
+<p>A file whose content is damaged is left out and marked as deleted, so that the next backup of the source saves it again.
+A content that is not the one of the hash beside it loses this hash, for the same reason.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>zip_path</strong> – Path to the latest backup ZIP file (If endswith “/latest.zip” or “/”, the latest backup will be used)</p></li>
+<li><p><strong>zip_path</strong> – Path to the latest backup ZIP file (If endswith “/latest.zip” or is a folder, the latest backup will be used)</p></li>
 <li><p><strong>destination_zip</strong> – Path to the destination ZIP file where the consolidated backup will be saved</p></li>
 </ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The backups that could not be read whole, the only ones to hold what the consolidated backup lacks</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – If <code class="docutils literal notranslate"><span class="pre">zip_path</span></code> is not a backup</p>
 </dd>
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="nf">consolidate_backups</span><span class="p">(</span><span class="s2">"/path/to/backups/latest.zip"</span><span class="p">,</span> <span class="s2">"/path/to/consolidated.zip"</span><span class="p">)</span>
@@ -328,6 +337,12 @@ ensuring that the most recent version of each file is kept and deleted files are
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.consolidate.list_backups_up_to">
+<span class="sig-name descname"><span class="pre">list_backups_up_to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zip_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.list_backups_up_to" title="Link to this definition">#</a></dt>
+<dd><p>A backup and those before it, newest first, or every backup of a folder given as such or with <code class="docutils literal notranslate"><span class="pre">/latest.zip</span></code> after it.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="stouputils.backup.consolidate.build_file_registry">
 <span class="sig-name descname"><span class="pre">build_file_registry</span></span><span class="sig-paren">(</span>
 
@@ -335,7 +350,7 @@ ensuring that the most recent version of each file is kept and deleted files are
 <dd><em class="sig-param"><span class="n"><span class="pre">backup_paths</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ZipInfo</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.build_file_registry" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ZipInfo</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.build_file_registry" title="Link to this definition">#</a></dt>
 <dd><p>The newest stored version of every file across backups, and the files some backup marked as deleted.</p>
 <p>A file a backup deletes is not taken from older backups, while one stored in that same backup still counts.</p>
 <dl class="field-list simple">
@@ -343,7 +358,46 @@ ensuring that the most recent version of each file is kept and deleted files are
 <dd class="field-odd"><p><strong>backup_paths</strong> – Backup ZIP files, newest first.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Each file name mapped to the backup holding it and its entry there, in the order the backups store them.</p>
+<dd class="field-even"><p>Each file name mapped to the backup holding it and its entry there, in the order the backups store them,
+then the deleted files, and the backups that cannot be opened.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.consolidate.check_entry">
+<span class="sig-name descname"><span class="pre">check_entry</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">zipf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">inf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipInfo</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">on_read</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.check_entry" title="Link to this definition">#</a></dt>
+<dd><p>Read an entry to its end, which raises when its content is not the one that was written.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether it is also the content of the hash beside it, if any, which a file rewritten during its backup may not be.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.consolidate.copy_entry">
+<span class="sig-name descname"><span class="pre">copy_entry</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">IO</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">inf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipInfo</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">zipf_out</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/consolidate.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.consolidate.copy_entry" title="Link to this definition">#</a></dt>
+<dd><p>Copy an entry without decompressing it, where zipfile can only write a content it compresses, ten times slower.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>source</strong> – The zip file holding the entry, as opened by <code class="docutils literal notranslate"><span class="pre">open()</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -352,16 +406,43 @@ ensuring that the most recent version of each file is kept and deleted files are
 <section id="module-stouputils.backup.create">
 <span id="create"></span><h2>create<a class="headerlink" href="#module-stouputils.backup.create" title="Link to this heading">#</a></h2>
 <dl class="py function">
-<dt class="sig sig-object py" id="stouputils.backup.create.backup_entries">
-<span class="sig-name descname"><span class="pre">backup_entries</span></span><span class="sig-paren">(</span>
+<dt class="sig sig-object py" id="stouputils.backup.create.add_file_to_zip">
+<span class="sig-name descname"><span class="pre">add_file_to_zip</span></span><span class="sig-paren">(</span>
 
 <dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">zipf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">source_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">exclude_patterns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">arcname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">on_read</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Iterator</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.backup_entries" title="Link to this definition">#</a></dt>
-<dd><p>Each file a backup of <code class="docutils literal notranslate"><span class="pre">source_path</span></code> covers, as <code class="docutils literal notranslate"><span class="pre">(full_path,</span> <span class="pre">arcname)</span></code>, the arcname being relative to its parent folder.</p>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.add_file_to_zip" title="Link to this definition">#</a></dt>
+<dd><p>Write a file into a zip along with the hash of the bytes written, since a file in use is not the one hashed a moment before.</p>
+<p>A read or a write that fails leaves the file out of the zip.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>on_read</strong> – Called with the number of bytes of each chunk read.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.add_folder_to_zip">
+<span class="sig-name descname"><span class="pre">add_folder_to_zip</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">zipf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">source_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">arcname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.add_folder_to_zip" title="Link to this definition">#</a></dt>
+<dd><p>Write a folder into a zip, without what it holds, along with the hash of nothing so that it compares like a file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>arcname</strong> – Name in the zip, with a slash at its end.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -376,12 +457,19 @@ ensuring that the most recent version of each file is kept and deleted files are
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.create_delta_backup" title="Link to this definition">#</a></dt>
 <dd><p>Creates a ZIP delta backup, saving only modified or new files while tracking deleted files.</p>
+<p>Files and folders keep their date and their rights. A file is saved again when its content or its rights change, not its date.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>source_path</strong> – Path to the source file or directory to back up</p></li>
 <li><p><strong>destination_folder</strong> – Path to the folder where the backup will be saved</p></li>
-<li><p><strong>exclude_patterns</strong> – List of glob patterns to exclude from backup</p></li>
+<li><p><strong>exclude_patterns</strong> – List of glob patterns to exclude from backup, relative to the source or to its parent folder</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>FileNotFoundError</strong> – If the source is missing, or empty while previous backups hold files, instead of marking them all deleted</p></li>
+<li><p><strong>ValueError</strong> – If the backups would go in the source itself, or among those of another source with the same name</p></li>
 </ul>
 </dd>
 </dl>
@@ -392,16 +480,99 @@ ensuring that the most recent version of each file is kept and deleted files are
 </div>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.refuse_backups_of_another_source">
+<span class="sig-name descname"><span class="pre">refuse_backups_of_another_source</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">source_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">backup_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.refuse_backups_of_another_source" title="Link to this definition">#</a></dt>
+<dd><p>Raise a ValueError when a folder holds the backups of another source that still exists, whose files would be marked deleted.</p>
+<p>A source that is gone was moved, and its backups go on with the new path.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.remove_interrupted_backups">
+<span class="sig-name descname"><span class="pre">remove_interrupted_backups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backup_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.remove_interrupted_backups" title="Link to this definition">#</a></dt>
+<dd><p>Delete the temporary files left by a backup killed over a day ago, a running one writing to its own all along.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.list_changed_files">
+<span class="sig-name descname"><span class="pre">list_changed_files</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.backup.source.SourceScanner" title="stouputils.backup.source.SourceScanner"><span class="pre">SourceScanner</span></a></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">previous_backups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.list_changed_files" title="Link to this definition">#</a></dt>
+<dd><p>The files that are new or whose content is not the one last saved, without the ones that cannot be read to be compared.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.list_deleted_files">
+<span class="sig-name descname"><span class="pre">list_deleted_files</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.backup.source.SourceScanner" title="stouputils.backup.source.SourceScanner"><span class="pre">SourceScanner</span></a></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">previous_files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.list_deleted_files" title="Link to this definition">#</a></dt>
+<dd><p>Names the previous backups hold and the source does not, leaving out what it holds without letting it be read.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.next_backup_path">
+<span class="sig-name descname"><span class="pre">next_backup_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backup_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.next_backup_path" title="Link to this definition">#</a></dt>
+<dd><p>Path of a new backup, dated from now, or a second after the newest one when the clock is not past it.</p>
+<p>Two backups in the same second, or in the hour lived twice in autumn, would otherwise replace each other or change order.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.create.write_backup">
+<span class="sig-name descname"><span class="pre">write_backup</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">destination_zip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">source_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">changed_files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">deleted_files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/create.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.create.write_backup" title="Link to this definition">#</a></dt>
+<dd><p>Write a backup, warning about the files that cannot be read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>source_path</strong> – Kept as the comment of the zip, for <a class="reference internal" href="#stouputils.backup.create.refuse_backups_of_another_source" title="stouputils.backup.create.refuse_backups_of_another_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">refuse_backups_of_another_source()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether anything was saved, the backup being removed otherwise.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-stouputils.backup.hash">
 <span id="hash"></span><h2>hash<a class="headerlink" href="#module-stouputils.backup.hash" title="Link to this heading">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.backup.hash.get_file_hash">
-<span class="sig-name descname"><span class="pre">get_file_hash</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/hash.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.hash.get_file_hash" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">get_file_hash</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">on_read</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/hash.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.hash.get_file_hash" title="Link to this definition">#</a></dt>
 <dd><p>Computes the SHA-256 hash of a file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>file_path</strong> – Path to the file</p>
+<dd class="field-odd"><p><strong>on_read</strong> – Called with the number of bytes of each chunk read, such as the <code class="docutils literal notranslate"><span class="pre">update</span></code> of a progress bar</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>SHA-256 hash as a hexadecimal string or None if an error occurs</p>
@@ -446,7 +617,8 @@ ensuring that the most recent version of each file is kept and deleted files are
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/limiter.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.limiter.limit_backups" title="Link to this definition">#</a></dt>
 <dd><p>Limits the number of delta backups by consolidating the oldest ones.</p>
 <p>If the number of backups exceeds max_backups, the oldest backups are consolidated
-into a single backup file, then deleted, until the count is within the limit.</p>
+into a single backup file, then deleted, until the count is within the limit.
+A backup that cannot be read whole is never deleted, and counts in addition to the limit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -467,18 +639,46 @@ into a single backup file, then deleted, until the count is within the limit.</p
 </section>
 <section id="module-stouputils.backup.retrieve">
 <span id="retrieve"></span><h2>retrieve<a class="headerlink" href="#module-stouputils.backup.retrieve" title="Link to this heading">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.BACKUP_NAME">
+<span class="sig-name descname"><span class="pre">BACKUP_NAME</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'%Y_%m_%d-%H_%M_%S.zip'</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.BACKUP_NAME" title="Link to this definition">#</a></dt>
+<dd><p>Name of a backup, after the date it was made at.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.MERGED_PREFIX">
+<span class="sig-name descname"><span class="pre">MERGED_PREFIX</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'consolidated_'</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.MERGED_PREFIX" title="Link to this definition">#</a></dt>
+<dd><p>What comes before that name when the zip holds several backups merged into one.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.DELETED_FILES">
+<span class="sig-name descname"><span class="pre">DELETED_FILES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'__deleted_files__.txt'</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.DELETED_FILES" title="Link to this definition">#</a></dt>
+<dd><p>Entry of a backup listing the files deleted since the one before it, one per line.</p>
+</dd></dl>
+
 <dl class="py function">
-<dt class="sig sig-object py" id="stouputils.backup.retrieve.get_backup_sort_key">
-<span class="sig-name descname"><span class="pre">get_backup_sort_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.get_backup_sort_key" title="Link to this definition">#</a></dt>
-<dd><p>Returns a sortable key for backup filenames.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>filename</strong> – Backup filename or path</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Filename normalized for chronological sorting</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.backup_date">
+<span class="sig-name descname"><span class="pre">backup_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.backup_date" title="Link to this definition">#</a></dt>
+<dd><p>When a backup was made, read from its name, None for a zip that is not one.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">backup_date</span><span class="p">(</span><span class="s2">"/backups/consolidated_2026_05_18-04_00_47.zip"</span><span class="p">)</span>
+<span class="go">datetime.datetime(2026, 5, 18, 4, 0, 47)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">backup_date</span><span class="p">(</span><span class="s2">"/backups/before_migration.zip"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.list_backups">
+<span class="sig-name descname"><span class="pre">list_backups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backup_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.list_backups" title="Link to this definition">#</a></dt>
+<dd><p>Paths of the backups a folder holds, oldest first. Any other file is left out, a zip put there by hand included.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.read_deleted_files">
+<span class="sig-name descname"><span class="pre">read_deleted_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zipf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipFile</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.read_deleted_files" title="Link to this definition">#</a></dt>
+<dd><p>Names of the files a backup marks as deleted.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -487,7 +687,7 @@ into a single backup file, then deleted, until the count is within the limit.</p
 
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">backup_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">all_before</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.get_all_previous_backups" title="Link to this definition">#</a></dt>
@@ -496,8 +696,7 @@ into a single backup file, then deleted, until the count is within the limit.</p
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>backup_folder</strong> – The folder containing previous backup zip files</p></li>
-<li><p><strong>all_before</strong> – Path to the latest backup ZIP file
-(If endswith “/latest.zip” or “/”, the latest backup will be used)</p></li>
+<li><p><strong>current</strong> – The files as they are now, see <a class="reference internal" href="#stouputils.backup.retrieve.read_backup_hashes" title="stouputils.backup.retrieve.read_backup_hashes"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_backup_hashes()</span></code></a></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -516,13 +715,56 @@ into a single backup file, then deleted, until the count is within the limit.</p
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">zip_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">resolved_files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.read_backup_hashes" title="Link to this definition">#</a></dt>
-<dd><p>The hash of every file a backup stores that no newer backup already resolved.</p>
+<dd><p>The hash of every file a backup stores that no newer backup already resolved, empty for a file stored without its hash.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>resolved_files</strong> – Files a newer backup stored or deleted, completed in place with the ones this backup stores or deletes.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>resolved_files</strong> – Files a newer backup stored or deleted, completed in place with the ones this backup stores or deletes.</p></li>
+<li><p><strong>current</strong> – The files as they are now. One stored with another size or other rights also gets an empty hash.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.may_be_current">
+<span class="sig-name descname"><span class="pre">may_be_current</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">stored</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ZipInfo</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.may_be_current" title="Link to this definition">#</a></dt>
+<dd><p>Whether an entry of a backup may be a file as it is now, None for one that is gone, going by all but its content.</p>
+<p>The size also tells the entry of a file that was cut short while the hash beside it is the one of the whole file.
+An entry without a date was stored without its rights, which only makes a program worth saving again.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">script</span> <span class="o">=</span> <span class="nc">SourceFile</span><span class="p">(</span><span class="s2">"/srv/start.sh"</span><span class="p">,</span> <span class="s2">"srv/start.sh"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="mo">0o100755</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">old</span> <span class="o">=</span> <span class="n">zipfile</span><span class="o">.</span><span class="nc">ZipInfo</span><span class="p">(</span><span class="s2">"srv/start.sh"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">may_be_current</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">script</span><span class="p">),</span> <span class="nf">may_be_current</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="nf">replace</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="mo">0o100644</span><span class="p">)),</span> <span class="nf">may_be_current</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="go">(False, True, True)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.backup.retrieve.recorded_source">
+<span class="sig-name descname"><span class="pre">recorded_source</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">backups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/retrieve.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.retrieve.recorded_source" title="Link to this definition">#</a></dt>
+<dd><p>Path of the source that the newest of these backups came from, empty when none of them tells it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>backups</strong> – Backup ZIP files, newest first.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -554,6 +796,120 @@ into a single backup file, then deleted, until the count is within the limit.</p
 </dd></dl>
 
 </section>
+<section id="module-stouputils.backup.source">
+<span id="source"></span><h2>source<a class="headerlink" href="#module-stouputils.backup.source" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceFile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SourceFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arcname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceFile" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A file or a folder to back up.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceFile.path">
+<span class="sig-name descname"><span class="pre">path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceFile.path" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceFile.arcname">
+<span class="sig-name descname"><span class="pre">arcname</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceFile.arcname" title="Link to this definition">#</a></dt>
+<dd><p>Name in the backup, relative to the parent folder of the source, with a slash at its end for a folder.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceFile.size">
+<span class="sig-name descname"><span class="pre">size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceFile.size" title="Link to this definition">#</a></dt>
+<dd><p>Bytes of its content, 0 for a folder.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceFile.rights">
+<span class="sig-name descname"><span class="pre">rights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceFile.rights" title="Link to this definition">#</a></dt>
+<dd><p>What <a class="reference internal" href="stouputils.io.html#stouputils.io.utils.zip_rights" title="stouputils.io.utils.zip_rights"><code class="xref py py-func docutils literal notranslate"><span class="pre">zip_rights()</span></code></a> gives.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SourceScanner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">source_path:</span> <span class="pre">str,</span> <span class="pre">exclude_patterns:</span> <span class="pre">list[str],</span> <span class="pre">backup_folder:</span> <span class="pre">str,</span> <span class="pre">files:</span> <span class="pre">list[~stouputils.backup.source.SourceFile]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">unreadable:</span> <span class="pre">list[str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Lists the files a backup covers, and what the source holds without letting it be read, which must not pass for deleted.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.source_path">
+<span class="sig-name descname"><span class="pre">source_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.source_path" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.exclude_patterns">
+<span class="sig-name descname"><span class="pre">exclude_patterns</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.exclude_patterns" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.backup_folder">
+<span class="sig-name descname"><span class="pre">backup_folder</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.backup_folder" title="Link to this definition">#</a></dt>
+<dd><p>Left out when it is inside the source, since a backup would read itself while it is written.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.files">
+<span class="sig-name descname"><span class="pre">files</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#stouputils.backup.source.SourceFile" title="stouputils.backup.source.SourceFile"><span class="pre">SourceFile</span></a><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.files" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.unreadable">
+<span class="sig-name descname"><span class="pre">unreadable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.unreadable" title="Link to this definition">#</a></dt>
+<dd><p>Names in the backup of the files and folders that could not be read.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.scan_folder">
+<span class="sig-name descname"><span class="pre">scan_folder</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">folder_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.scan_folder" title="Link to this definition">#</a></dt>
+<dd><p>Take one folder and its files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The folders it holds, as <code class="docutils literal notranslate"><span class="pre">(path,</span> <span class="pre">name</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">backup)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.take_file">
+<span class="sig-name descname"><span class="pre">take_file</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">entry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DirEntry</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">arcname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.take_file" title="Link to this definition">#</a></dt>
+<dd><p>Add an entry to the files. A pipe would block whoever opens it, and a linked folder may lead back to this one.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stouputils.backup.source.SourceScanner.is_excluded">
+<span class="sig-name descname"><span class="pre">is_excluded</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arcname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/backup/source.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.backup.source.SourceScanner.is_excluded" title="Link to this definition">#</a></dt>
+<dd><p>Whether a glob pattern matches a name of the backup, with or without the folder of the source in front.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>arcname</strong> – Name of a file, or of a folder with a slash at its end, excluded when the pattern matches all it may hold.</p>
+</dd>
+</dl>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">scanner</span> <span class="o">=</span> <span class="nc">SourceScanner</span><span class="p">(</span><span class="s2">"/srv/server"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"cache/*"</span><span class="p">,</span> <span class="s2">"*.tmp"</span><span class="p">],</span> <span class="s2">"/backups/server"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">scanner</span><span class="o">.</span><span class="nf">is_excluded</span><span class="p">(</span><span class="sa">f</span><span class="s2">"server/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cache/a.bin"</span><span class="p">,</span> <span class="s2">"cache/"</span><span class="p">,</span> <span class="s2">"world/cache/a.bin"</span><span class="p">,</span> <span class="s2">"a.tmp"</span><span class="p">)]</span>
+<span class="go">[True, True, False, True]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
 </article><footer class="bz-article-footer">
@@ -577,12 +933,22 @@ into a single backup file, then deleted, until the count is within the limit.</p
 </li>
 <li><a class="reference internal" href="#module-stouputils.backup.consolidate">consolidate</a><ul>
 <li><a class="reference internal" href="#stouputils.backup.consolidate.consolidate_backups"><code class="docutils literal notranslate"><span class="pre">consolidate_​backups()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.consolidate.list_backups_up_to"><code class="docutils literal notranslate"><span class="pre">list_​backups_​up_​to()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.backup.consolidate.build_file_registry"><code class="docutils literal notranslate"><span class="pre">build_​file_​registry()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.consolidate.check_entry"><code class="docutils literal notranslate"><span class="pre">check_​entry()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.consolidate.copy_entry"><code class="docutils literal notranslate"><span class="pre">copy_​entry()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.backup.create">create</a><ul>
-<li><a class="reference internal" href="#stouputils.backup.create.backup_entries"><code class="docutils literal notranslate"><span class="pre">backup_​entries()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.add_file_to_zip"><code class="docutils literal notranslate"><span class="pre">add_​file_​to_​zip()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.add_folder_to_zip"><code class="docutils literal notranslate"><span class="pre">add_​folder_​to_​zip()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.backup.create.create_delta_backup"><code class="docutils literal notranslate"><span class="pre">create_​delta_​backup()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.refuse_backups_of_another_source"><code class="docutils literal notranslate"><span class="pre">refuse_​backups_​of_​another_​source()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.remove_interrupted_backups"><code class="docutils literal notranslate"><span class="pre">remove_​interrupted_​backups()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.list_changed_files"><code class="docutils literal notranslate"><span class="pre">list_​changed_​files()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.list_deleted_files"><code class="docutils literal notranslate"><span class="pre">list_​deleted_​files()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.next_backup_path"><code class="docutils literal notranslate"><span class="pre">next_​backup_​path()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.create.write_backup"><code class="docutils literal notranslate"><span class="pre">write_​backup()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.backup.hash">hash</a><ul>
@@ -595,10 +961,38 @@ into a single backup file, then deleted, until the count is within the limit.</p
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.backup.retrieve">retrieve</a><ul>
-<li><a class="reference internal" href="#stouputils.backup.retrieve.get_backup_sort_key"><code class="docutils literal notranslate"><span class="pre">get_​backup_​sort_​key()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.BACKUP_NAME"><code class="docutils literal notranslate"><span class="pre">BACKUP_​NAME</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.MERGED_PREFIX"><code class="docutils literal notranslate"><span class="pre">MERGED_​PREFIX</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.DELETED_FILES"><code class="docutils literal notranslate"><span class="pre">DELETED_​FILES</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.backup_date"><code class="docutils literal notranslate"><span class="pre">backup_​date()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.list_backups"><code class="docutils literal notranslate"><span class="pre">list_​backups()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.read_deleted_files"><code class="docutils literal notranslate"><span class="pre">read_​deleted_​files()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.backup.retrieve.get_all_previous_backups"><code class="docutils literal notranslate"><span class="pre">get_​all_​previous_​backups()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.backup.retrieve.read_backup_hashes"><code class="docutils literal notranslate"><span class="pre">read_​backup_​hashes()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.may_be_current"><code class="docutils literal notranslate"><span class="pre">may_​be_​current()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.retrieve.recorded_source"><code class="docutils literal notranslate"><span class="pre">recorded_​source()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.backup.retrieve.is_file_in_any_previous_backup"><code class="docutils literal notranslate"><span class="pre">is_​file_​in_​any_​previous_​backup()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-stouputils.backup.source">source</a><ul>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceFile"><code class="docutils literal notranslate"><span class="pre">SourceFile</span></code></a><ul>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceFile.path"><code class="docutils literal notranslate"><span class="pre">SourceFile​.path</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceFile.arcname"><code class="docutils literal notranslate"><span class="pre">SourceFile​.arcname</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceFile.size"><code class="docutils literal notranslate"><span class="pre">SourceFile​.size</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceFile.rights"><code class="docutils literal notranslate"><span class="pre">SourceFile​.rights</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner"><code class="docutils literal notranslate"><span class="pre">SourceScanner</span></code></a><ul>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.source_path"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.source_​path</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.exclude_patterns"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.exclude_​patterns</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.backup_folder"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.backup_​folder</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.files"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.files</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.unreadable"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.unreadable</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.scan_folder"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.scan_​folder()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.take_file"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.take_​file()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.backup.source.SourceScanner.is_excluded"><code class="docutils literal notranslate"><span class="pre">SourceScanner​.is_​excluded()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul></nav>
@@ -655,5 +1049,5 @@ into a single backup file, then deleted, until the count is within the limit.</p
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

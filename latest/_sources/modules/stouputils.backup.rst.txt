@@ -13,13 +13,13 @@ consolidate
 ----------------------
 
 .. automodule:: stouputils.backup.consolidate
-   :members: build_file_registry, consolidate_backups
+   :members: build_file_registry, check_entry, consolidate_backups, copy_entry, list_backups_up_to
 
 create
 ------------
 
 .. automodule:: stouputils.backup.create
-   :members: add_file_to_zip, backup_entries, create_delta_backup
+   :members: add_file_to_zip, add_folder_to_zip, create_delta_backup, list_changed_files, list_deleted_files, next_backup_path, refuse_backups_of_another_source, remove_interrupted_backups, write_backup
 
 hash
 --------
@@ -37,4 +37,10 @@ retrieve
 ----------------
 
 .. automodule:: stouputils.backup.retrieve
-   :members: get_all_previous_backups, get_backup_sort_key, is_file_in_any_previous_backup, read_backup_hashes
+   :members: BACKUP_NAME, DELETED_FILES, MERGED_PREFIX, backup_date, get_all_previous_backups, is_file_in_any_previous_backup, list_backups, may_be_current, read_backup_hashes, read_deleted_files, recorded_source
+
+source
+------------
+
+.. automodule:: stouputils.backup.source
+   :members: SourceFile, SourceScanner

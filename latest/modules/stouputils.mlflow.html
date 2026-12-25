@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -247,23 +247,28 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor" title="stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessMetricsMonitor</span></code></a> - Log CPU, memory, I/O and thread metrics of a process tree to MLflow.</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">stouputils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stouputils.mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="nc">ProcessMetricsMonitor</span>
 
-<span class="c1"># Store the runs in a local database file</span>
+<span class="c1"># Store the runs in a local database file, without MLflow's one-time setup message</span>
+<span class="n">logging</span><span class="o">.</span><span class="nf">getLogger</span><span class="p">(</span><span class="s2">"mlflow.store.db.utils"</span><span class="p">)</span><span class="o">.</span><span class="nf">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
 <span class="n">mlflow</span><span class="o">.</span><span class="nf">set_tracking_uri</span><span class="p">(</span><span class="s2">"sqlite:///mlflow.db"</span><span class="p">)</span>
 
-<span class="c1"># Record the CPU and memory used by this process every 0.5 seconds while the block runs</span>
-<span class="k">with</span> <span class="n">mlflow</span><span class="o">.</span><span class="nf">start_run</span><span class="p">()</span> <span class="k">as</span> <span class="n">run</span><span class="p">,</span> <span class="nc">ProcessMetricsMonitor</span><span class="p">(</span><span class="n">sampling_interval</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="c1"># Sample this process every 0.5 seconds while the block runs</span>
+<span class="n">monitor</span> <span class="o">=</span> <span class="nc">ProcessMetricsMonitor</span><span class="p">(</span><span class="n">sampling_interval</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">mlflow</span><span class="o">.</span><span class="nf">start_run</span><span class="p">()</span> <span class="k">as</span> <span class="n">run</span><span class="p">,</span> <span class="n">monitor</span><span class="p">:</span>
     <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
         <span class="n">blocks</span><span class="o">.</span><span class="nf">append</span><span class="p">(</span><span class="nc">bytearray</span><span class="p">(</span><span class="mi">100_000_000</span><span class="p">))</span>  <span class="c1"># Use 100 MB more memory</span>
         <span class="n">time</span><span class="o">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mf">0.6</span><span class="p">)</span>
 
 <span class="c1"># Read the memory curve back from MLflow</span>
-<span class="n">history</span> <span class="o">=</span> <span class="n">mlflow</span><span class="o">.</span><span class="nc">MlflowClient</span><span class="p">()</span><span class="o">.</span><span class="nf">get_metric_history</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"system/process/memory_rss_megabytes"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">mlflow</span><span class="o">.</span><span class="nc">MlflowClient</span><span class="p">()</span>
+<span class="n">key</span> <span class="o">=</span> <span class="s2">"system/process/memory_rss_megabytes"</span>
+<span class="n">history</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="nf">get_metric_history</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
 <span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Memory in MB, as logged:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">metric</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="n">history</span><span class="p">])</span>
 </pre></div>
 </div>
@@ -314,7 +319,7 @@ Here every metric is scoped to the process tree rooted at <em>pid</em>.</p>
 <li><p><strong>children</strong> – Whether to include child processes (recursively) in the metrics. Defaults to True.</p></li>
 <li><p><strong>sampling_interval</strong> – Seconds between each sample collection. Defaults to 10.</p></li>
 <li><p><strong>samples_before_logging</strong> – Number of samples to average before logging. Defaults to 1.</p></li>
-<li><p><strong>prefix</strong> – Metric name prefix. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;process/&quot;</span></code>.</p></li>
+<li><p><strong>prefix</strong> – Metric name prefix. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;system/process/&quot;</span></code>.</p></li>
 <li><p><strong>verbose</strong> – Whether to log verbose debug messages. Defaults to False.</p></li>
 <li><p><strong>max_memory_megabytes</strong> – Override the total memory in MB used to compute <code class="docutils literal notranslate"><span class="pre">memory_usage_percentage</span></code>.
 Defaults to <a class="reference internal" href="stouputils.html#stouputils.config.StouputilsConfig.MEMORY_MEGABYTES" title="stouputils.config.StouputilsConfig.MEMORY_MEGABYTES"><code class="xref py py-attr docutils literal notranslate"><span class="pre">MEMORY_MEGABYTES</span></code></a>, the container’s own cap
@@ -434,6 +439,12 @@ Keeping the same objects across calls is required so that cpu_percent()
 has a non-zero interval to measure against (first call always returns 0).</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.disk_bytes">
+<span class="sig-name descname"><span class="pre">disk_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">Process</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/mlflow/process_metrics_monitor.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.disk_bytes" title="Link to this definition">#</a></dt>
+<dd><p>Bytes read and written by each process when it was last seen, the ended ones included on Windows.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.start">
 <span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/mlflow/process_metrics_monitor.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.start" title="Link to this definition">#</a></dt>
@@ -468,7 +479,7 @@ has a non-zero interval to measure against (first call always returns 0).</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.add_process_metrics">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_process_metrics</span></span><span class="sig-paren">(</span>
+<span class="sig-name descname"><span class="pre">add_process_metrics</span></span><span class="sig-paren">(</span>
 
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">proc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Process</span></span></em>,</dd>
@@ -576,6 +587,7 @@ has a non-zero interval to measure against (first call always returns 0).</p>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.thread"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.thread</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.step"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.step</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.processes"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.processes</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.disk_bytes"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.disk_​bytes</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.start"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.start()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.finish"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.finish()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.mlflow.process_metrics_monitor.ProcessMetricsMonitor.collect_once"><code class="docutils literal notranslate"><span class="pre">ProcessMetricsMonitor​.collect_​once()</span></code></a></li>
@@ -643,5 +655,5 @@ has a non-zero interval to measure against (first call always returns 0).</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

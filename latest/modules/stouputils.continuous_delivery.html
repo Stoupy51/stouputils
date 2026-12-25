@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -260,6 +260,7 @@
 <li><p><a class="reference internal" href="#module-stouputils.continuous_delivery.gitlab" title="stouputils.continuous_delivery.gitlab"><code class="xref py py-mod docutils literal notranslate"><span class="pre">gitlab</span></code></a>: GitLab-specific utilities (<a class="reference internal" href="#stouputils.continuous_delivery.gitlab.upload_to_gitlab" title="stouputils.continuous_delivery.gitlab.upload_to_gitlab"><code class="xref py py-func docutils literal notranslate"><span class="pre">upload_to_gitlab()</span></code></a>)</p></li>
 <li><p><a class="reference internal" href="#module-stouputils.continuous_delivery.pypi" title="stouputils.continuous_delivery.pypi"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pypi</span></code></a>: PyPI publishing tools (<a class="reference internal" href="#stouputils.continuous_delivery.pypi.pypi_full_routine" title="stouputils.continuous_delivery.pypi.pypi_full_routine"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypi_full_routine()</span></code></a>)</p></li>
 <li><p><a class="reference internal" href="#module-stouputils.continuous_delivery.pyproject" title="stouputils.continuous_delivery.pyproject"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pyproject</span></code></a>: pyproject.toml file management</p></li>
+<li><p><a class="reference internal" href="#module-stouputils.continuous_delivery.uv_bump" title="stouputils.continuous_delivery.uv_bump"><code class="xref py py-mod docutils literal notranslate"><span class="pre">uv_bump</span></code></a>: Minimum versions of a pyproject.toml (<a class="reference internal" href="#stouputils.continuous_delivery.uv_bump.uv_bump_cli" title="stouputils.continuous_delivery.uv_bump.uv_bump_cli"><code class="xref py py-func docutils literal notranslate"><span class="pre">uv_bump_cli()</span></code></a>)</p></li>
 </ul>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create a git repository with a release tag and three commits after it</span>
 git<span class="w"> </span>init<span class="w"> </span>-q<span class="w"> </span>project<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>project
@@ -278,6 +279,12 @@ stouputils<span class="w"> </span>changelog<span class="w"> </span>tag<span clas
 <span id="cd-utils"></span><h2><span class="bz-emoji">🔧</span> cd_utils<a class="headerlink" href="#module-stouputils.continuous_delivery.cd_utils" title="Link to this heading">#</a></h2>
 <p>This module contains utilities for continuous delivery, such as loading credentials from a file.
 It is mainly used by the <a class="reference internal" href="#module-stouputils.continuous_delivery.github" title="stouputils.continuous_delivery.github"><code class="xref py py-mod docutils literal notranslate"><span class="pre">github</span></code></a> module.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.cd_utils.COMMIT_TITLE">
+<span class="sig-name descname"><span class="pre">COMMIT_TITLE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('[^\\w:]*([\\w/-]+)\\s*!?\\s*(?:\\(([^)]*)\\))?\\s*!?\\s*:(?!//)(.*)')</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/cd_utils.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.cd_utils.COMMIT_TITLE" title="Link to this definition">#</a></dt>
+<dd><p>A conventional commit title: a type in one word, an optional scope in parentheses, then a description after the colon.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.continuous_delivery.cd_utils.parse_commit_message">
 <span class="sig-name descname"><span class="pre">parse_commit_message</span></span><span class="sig-paren">(</span>
@@ -322,6 +329,10 @@ and whether it is a breaking change, marked by <code class="docutils literal not
 <span class="go">('Work in Progress', 'Work in progress', None, False)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_commit_message</span><span class="p">(</span><span class="s2">"unknown_type: Some description"</span><span class="p">)</span>
 <span class="go">('Unknowntype', 'Some description', None, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_commit_message</span><span class="p">(</span><span class="s2">"Merge branch 'main' of https://github.com/user/repo"</span><span class="p">)</span>
+<span class="go">('Other', "Merge branch 'main' of https://github.com/user/repo", None, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_commit_message</span><span class="p">(</span><span class="s2">"Update the README: Fix two typos"</span><span class="p">)</span>
+<span class="go">('Other', 'Update the README: Fix two typos', None, False)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -547,6 +558,18 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sorted_versions</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">versions</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">version_to_float</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sorted_versions</span> <span class="o">==</span> <span class="n">versions</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">version_to_float</span><span class="p">(</span><span class="s2">"v1.0.1"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nf">version_to_float</span><span class="p">(</span><span class="s2">"v1.0.1rc1"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nf">version_to_float</span><span class="p">(</span><span class="s2">"v1.0.1dev20260105"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nf">version_to_float</span><span class="p">(</span><span class="s2">"v1.0.0"</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.cd_utils.tag_sort_key">
+<span class="sig-name descname"><span class="pre">tag_sort_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/cd_utils.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.cd_utils.tag_sort_key" title="Link to this definition">#</a></dt>
+<dd><p>Key sorting tags by version, before which come the ones that do not start like a version.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">([</span><span class="s2">"v1.10.0"</span><span class="p">,</span> <span class="s2">"backup-2025"</span><span class="p">,</span> <span class="s2">"v1.9.0"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="n">tag_sort_key</span><span class="p">)</span>
+<span class="go">['backup-2025', 'v1.9.0', 'v1.10.0']</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -572,6 +595,12 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 <li><p>stouputils changelog –remote origin          # Use origin remote for commit URLs</p></li>
 <li><p>stouputils changelog -o CHANGELOG.md          # Output to file</p></li>
 </ul>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.git.REMOTE_ADDRESSES">
+<span class="sig-name descname"><span class="pre">REMOTE_ADDRESSES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(re.compile('git&#64;([^:/]+):(.+?)(?:\\.git)?/?$'),</span> <span class="pre">re.compile('ssh://(?:[^/&#64;]*&#64;)?([^:/]+)(?::\\d+)?/(.+?)(?:\\.git)?/?$'),</span> <span class="pre">re.compile('https?://(?:[^/]*&#64;)?([^/]+)/(.+?)(?:\\.git)?/?$'))</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/git.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.git.REMOTE_ADDRESSES" title="Link to this definition">#</a></dt>
+<dd><p>The shapes a remote’s address has, each one capturing the host then the path of the repository’s web page.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.continuous_delivery.git.run_git_command">
 <span class="sig-name descname"><span class="pre">run_git_command</span></span><span class="sig-paren">(</span>
@@ -673,6 +702,9 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of (sha, message) tuples</p>
 </dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the repository has no such tag</p>
+</dd>
 </dl>
 </dd></dl>
 
@@ -690,7 +722,7 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>date_str</strong> – Date string (supports multiple formats via dateutil)</p></li>
+<li><p><strong>date_str</strong> – Date string, the day before the month in 05/01/2026 (supports more formats when dateutil is installed)</p></li>
 <li><p><strong>cwd</strong> – Working directory for the git command</p></li>
 </ul>
 </dd>
@@ -720,6 +752,9 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of (sha, message) tuples</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the repository has no such commit</p>
 </dd>
 </dl>
 </dd></dl>
@@ -791,9 +826,9 @@ Ordering: 1.0.0 &gt; 1.0.0rc2 &gt; 1.0.0rc1 &gt; 1.0.0b2 &gt; 1.0.0b1 &gt; 1.0.0
 <dd><p>Parse a git remote URL to extract hosting info.</p>
 <p>Supports:
 - SSH format: <a class="reference external" href="mailto:git&#37;&#52;&#48;github&#46;com">git<span>&#64;</span>github<span>&#46;</span>com</a>:user/repo.git
-- SSH format: <a class="reference external" href="mailto:git&#37;&#52;&#48;gitlab&#46;example&#46;com">git<span>&#64;</span>gitlab<span>&#46;</span>example<span>&#46;</span>com</a>:group/repo.git
+- SSH format: <a class="reference external" href="ssh://git&#64;gitlab.example.com:2222/group/repo.git">ssh://git&#64;gitlab.example.com:2222/group/repo.git</a>
 - HTTPS format: <a class="reference external" href="https://github.com/user/repo.git">https://github.com/user/repo.git</a>
-- HTTPS format: <a class="reference external" href="https://gitlab.example.com/group/repo.git">https://gitlab.example.com/group/repo.git</a></p>
+- HTTPS format: <a class="reference external" href="https://user:token&#64;gitlab.example.com/group/repo.git">https://user:token&#64;gitlab.example.com/group/repo.git</a>, whose user and token are left out</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>remote_url</strong> – Git remote URL</p>
@@ -818,6 +853,10 @@ repo_path:  Repository path (e.g., “user/repo”)</p>
 <span class="go">('gitlab', 'https://gitlab.company.com/team/repo', 'team/repo')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_remote_url</span><span class="p">(</span><span class="s2">"git@custom-server.com:user/repo.git"</span><span class="p">)</span>
 <span class="go">('gitlab', 'https://custom-server.com/user/repo', 'user/repo')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_remote_url</span><span class="p">(</span><span class="s2">"https://user:token@github.com/Stoupy51/stouputils.git"</span><span class="p">)</span>
+<span class="go">('github', 'https://github.com/Stoupy51/stouputils', 'Stoupy51/stouputils')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_remote_url</span><span class="p">(</span><span class="s2">"ssh://git@gitlab.example.com:2222/group/project.git"</span><span class="p">)</span>
+<span class="go">('gitlab', 'https://gitlab.example.com/group/project', 'group/project')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">parse_remote_url</span><span class="p">(</span><span class="s2">"invalid-url"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
 <span class="go">True</span>
 </pre></div>
@@ -922,6 +961,7 @@ If None and mode is “tag”, uses the latest tag.</p></li>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/git.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.git.local_commits" title="Link to this definition">#</a></dt>
 <dd><p>The commits a local changelog covers, and the git ref its comparison link starts from.</p>
+<p>Messages go to the standard error, as the changelog itself is often redirected to a file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -933,7 +973,10 @@ If None and mode is “tag”, uses the latest tag.</p></li>
 <dd class="field-even"><p>The <code class="docutils literal notranslate"><span class="pre">(sha,</span> <span class="pre">message)</span></code> commits, and the starting tag or commit, None in “date” mode or when the repository has no tag.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – If the mode is unknown, or its value missing in “date” and “commit” modes.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – If the mode is unknown, or its value missing in “date” and “commit” modes.</p></li>
+<li><p><strong>RuntimeError</strong> – If git does not know the tag or the commit, or the folder is no repository.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -1487,6 +1530,18 @@ It exits instead of raising, since upload_to_github swallows exceptions and the 
 <li><p>pypi_full_routine_using_uv: Full build and publish routine using ‘uv’ command line tool</p></li>
 </ul>
 <img alt="stouputils pypi examples" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/continuous_delivery/pypi_module.gif" />
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.pypi.BUILD_ARGUMENTS">
+<span class="sig-name descname"><span class="pre">BUILD_ARGUMENTS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">frozenset</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'--help',</span> <span class="pre">'--no-bump',</span> <span class="pre">'--no_bump',</span> <span class="pre">'--publish',</span> <span class="pre">'--upload',</span> <span class="pre">'-h',</span> <span class="pre">'help',</span> <span class="pre">'major',</span> <span class="pre">'minor',</span> <span class="pre">'none',</span> <span class="pre">'patch'})</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/pypi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.pypi.BUILD_ARGUMENTS" title="Link to this definition">#</a></dt>
+<dd><p>Arguments <code class="docutils literal notranslate"><span class="pre">stouputils</span> <span class="pre">build</span></code> knows.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.pypi.run_module">
+<span class="sig-name descname"><span class="pre">run_module</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">command</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/pypi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.pypi.run_module" title="Link to this definition">#</a></dt>
+<dd><p>Run a module of the current Python, such as <code class="docutils literal notranslate"><span class="pre">run_module(&quot;pip&quot;,</span> <span class="pre">&quot;--version&quot;)</span></code>, and give back its return code.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.continuous_delivery.pypi.update_pip_and_required_packages">
 <span class="sig-name descname"><span class="pre">update_pip_and_required_packages</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/pypi.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.pypi.update_pip_and_required_packages" title="Link to this definition">#</a></dt>
@@ -1577,6 +1632,12 @@ writing, version management and TOML formatting capabilities.</p>
 <dd><p>A <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">[...]</span></code> line holding a whole list, the only shape <a class="reference internal" href="#stouputils.continuous_delivery.pyproject.format_toml_lists" title="stouputils.continuous_delivery.pyproject.format_toml_lists"><code class="xref py py-func docutils literal notranslate"><span class="pre">format_toml_lists()</span></code></a> rewrites.</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.pyproject.LIST_VALUE">
+<span class="sig-name descname"><span class="pre">LIST_VALUE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('(?:&quot;(?:\\\\.|[^&quot;\\\\])*&quot;|\'[^\']*\'|\\{[^{}]*\\}|[^,&quot;\'{}])+')</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/pyproject.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.pyproject.LIST_VALUE" title="Link to this definition">#</a></dt>
+<dd><p>A value of such a list, up to the first comma that is neither in a string nor in an inline table.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.continuous_delivery.pyproject.read_pyproject">
 <span class="sig-name descname"><span class="pre">read_pyproject</span></span><span class="sig-paren">(</span>
@@ -1625,6 +1686,8 @@ writing, version management and TOML formatting capabilities.</p>
 <span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">format_toml_lists</span><span class="p">(</span><span class="s1">'dependencies = []</span><span class="se">\n</span><span class="s1">readme = "README.md"'</span><span class="p">)</span>
 <span class="go">'dependencies = []\nreadme = "README.md"'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">format_toml_lists</span><span class="p">(</span><span class="s1">'dependencies = ["tqdm&gt;=4.0,&lt;5"]'</span><span class="p">)</span>
+<span class="go">'dependencies = ["tqdm&gt;=4.0,&lt;5"]'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1684,7 +1747,9 @@ writing, version management and TOML formatting capabilities.</p>
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stouputils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stp</span>
 
-<span class="n">stp</span><span class="o">.</span><span class="nf">write_pyproject</span><span class="p">(</span><span class="s2">"pyproject.toml"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"project"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"my_package"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"1.0.27"</span><span class="p">}})</span>
+<span class="n">stp</span><span class="o">.</span><span class="nf">write_pyproject</span><span class="p">(</span>
+    <span class="s2">"pyproject.toml"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"project"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"my_package"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"1.0.27"</span><span class="p">}}</span>
+<span class="p">)</span>
 
 <span class="c1"># Each call bumps the last number of the version</span>
 <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
@@ -2191,6 +2256,53 @@ writing, version management and TOML formatting capabilities.</p>
 </dd></dl>
 
 </section>
+<section id="module-stouputils.continuous_delivery.uv_bump">
+<span id="uv-bump"></span><h2><span class="bz-emoji">⬆️</span> uv_bump<a class="headerlink" href="#module-stouputils.continuous_delivery.uv_bump" title="Link to this heading">#</a></h2>
+<p>Raise the minimum versions of a pyproject.toml to the latest ones every Python it supports can install.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.uv_bump.MINIMUM_VERSION">
+<span class="sig-name descname"><span class="pre">MINIMUM_VERSION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Pattern</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile('(?&lt;=[&quot;\'])([\\w.-]+)([^&quot;\';]*?&gt;=\\s*)([\\w.!]+)')</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/uv_bump.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.uv_bump.MINIMUM_VERSION" title="Link to this definition">#</a></dt>
+<dd><p>A quoted requirement up to its minimum version: the package, what stands between, the version.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.uv_bump.uv_bump_cli">
+<span class="sig-name descname"><span class="pre">uv_bump_cli</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/uv_bump.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.uv_bump.uv_bump_cli" title="Link to this definition">#</a></dt>
+<dd><p>Main entry point for command line usage, on the project of the current folder.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>stouputils<span class="w"> </span>uv_bump
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.uv_bump.highlight_change">
+<span class="sig-name descname"><span class="pre">highlight_change</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">old</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/uv_bump.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.uv_bump.highlight_change" title="Link to this definition">#</a></dt>
+<dd><p>Color a version from its first number that changed: red for the major one, yellow for the minor one, green after.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nf">highlight_change</span><span class="p">(</span><span class="s2">"1.9.1"</span><span class="p">,</span> <span class="n">new</span><span class="p">)</span><span class="o">.</span><span class="nf">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\x1b</span><span class="s2">"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">new</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"2.0.0"</span><span class="p">,</span> <span class="s2">"1.10.0"</span><span class="p">,</span> <span class="s2">"1.9.2"</span><span class="p">)]</span>
+<span class="go">['[0m[91m2.0.0', '[0m1.[93m10.0', '[0m1.9.[92m2']</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.continuous_delivery.uv_bump.raise_minimums">
+<span class="sig-name descname"><span class="pre">raise_minimums</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pyproject</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/continuous_delivery/uv_bump.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.continuous_delivery.uv_bump.raise_minimums" title="Link to this definition">#</a></dt>
+<dd><p>Raise each <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code> of a pyproject.toml to the version its uv.lock holds, every other character staying as it is.</p>
+<p>A package locked at several versions, one per range of Pythons, takes the lowest that is not under its current minimum.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lock</span> <span class="o">=</span> <span class="s1">'''</span>
+<span class="gp">... </span><span class="s1">package = [</span>
+<span class="gp">... </span><span class="s1">    {name = "sphinx", version = "9.1.1"}, {name = "sphinx", version = "9.2.0"},</span>
+<span class="gp">... </span><span class="s1">    {name = "myst-parser", version = "5.2.1"}, {name = "torch", version = "2.9.0+cu128"},</span>
+<span class="gp">... </span><span class="s1">]'''</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">raise_minimums</span><span class="p">(</span><span class="s1">'["sphinx&gt;=9.0", "sphinx[lint] &gt;= 9.1.5", "myst_parser&gt;=5.1,&lt;6", "torch&gt;=2.8; os_name&gt;=</span><span class="se">\'</span><span class="s1">nt</span><span class="se">\'</span><span class="s1">"]'</span><span class="p">,</span> <span class="n">lock</span><span class="p">)</span>
+<span class="go">'["sphinx&gt;=9.1.1", "sphinx[lint] &gt;= 9.2.0", "myst_parser&gt;=5.2.1,&lt;6", "torch&gt;=2.9.0; os_name&gt;=\'nt\'"]'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">raise_minimums</span><span class="p">(</span><span class="s1">'["myst-parser==5.1", "unknown&gt;=1.0", "torch"]'</span><span class="p">,</span> <span class="n">lock</span><span class="p">)</span>
+<span class="go">'["myst-parser==5.1", "unknown&gt;=1.0", "torch"]'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
 </section>
 
 </article><footer class="bz-article-footer">
@@ -2209,6 +2321,7 @@ writing, version management and TOML formatting capabilities.</p>
     <nav class="bz-sidebar-toc" aria-label="Table of contents">
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#module-stouputils.continuous_delivery.cd_utils"> cd_​utils</a><ul>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.COMMIT_TITLE"><code class="docutils literal notranslate"><span class="pre">COMMIT_​TITLE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.parse_commit_message"><code class="docutils literal notranslate"><span class="pre">parse_​commit_​message()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.format_changelog"><code class="docutils literal notranslate"><span class="pre">format_​changelog()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.format_sub_category"><code class="docutils literal notranslate"><span class="pre">format_​sub_​category()</span></code></a></li>
@@ -2216,9 +2329,11 @@ writing, version management and TOML formatting capabilities.</p>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.handle_response"><code class="docutils literal notranslate"><span class="pre">handle_​response()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.clean_version"><code class="docutils literal notranslate"><span class="pre">clean_​version()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.version_to_float"><code class="docutils literal notranslate"><span class="pre">version_​to_​float()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.cd_utils.tag_sort_key"><code class="docutils literal notranslate"><span class="pre">tag_​sort_​key()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.continuous_delivery.git"> git</a><ul>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.git.REMOTE_ADDRESSES"><code class="docutils literal notranslate"><span class="pre">REMOTE_​ADDRESSES</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.git.run_git_command"><code class="docutils literal notranslate"><span class="pre">run_​git_​command()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.git.get_local_tags"><code class="docutils literal notranslate"><span class="pre">get_​local_​tags()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.git.get_latest_tag"><code class="docutils literal notranslate"><span class="pre">get_​latest_​tag()</span></code></a></li>
@@ -2271,6 +2386,8 @@ writing, version management and TOML formatting capabilities.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.continuous_delivery.pypi"> pypi</a><ul>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.pypi.BUILD_ARGUMENTS"><code class="docutils literal notranslate"><span class="pre">BUILD_​ARGUMENTS</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.pypi.run_module"><code class="docutils literal notranslate"><span class="pre">run_​module()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pypi.update_pip_and_required_packages"><code class="docutils literal notranslate"><span class="pre">update_​pip_​and_​required_​packages()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pypi.build_package"><code class="docutils literal notranslate"><span class="pre">build_​package()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pypi.upload_package"><code class="docutils literal notranslate"><span class="pre">upload_​package()</span></code></a></li>
@@ -2280,6 +2397,7 @@ writing, version management and TOML formatting capabilities.</p>
 </li>
 <li><a class="reference internal" href="#module-stouputils.continuous_delivery.pyproject"> pyproject</a><ul>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pyproject.ONE_LINE_LIST"><code class="docutils literal notranslate"><span class="pre">ONE_​LINE_​LIST</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.pyproject.LIST_VALUE"><code class="docutils literal notranslate"><span class="pre">LIST_​VALUE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pyproject.read_pyproject"><code class="docutils literal notranslate"><span class="pre">read_​pyproject()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pyproject.format_toml_lists"><code class="docutils literal notranslate"><span class="pre">format_​toml_​lists()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.pyproject.write_pyproject"><code class="docutils literal notranslate"><span class="pre">write_​pyproject()</span></code></a></li>
@@ -2321,6 +2439,13 @@ writing, version management and TOML formatting capabilities.</p>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.release_common.create_tag_on_branch"><code class="docutils literal notranslate"><span class="pre">create_​tag_​on_​branch()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.release_common.create_release"><code class="docutils literal notranslate"><span class="pre">create_​release()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.continuous_delivery.release_common.publish_release"><code class="docutils literal notranslate"><span class="pre">publish_​release()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-stouputils.continuous_delivery.uv_bump"> uv_​bump</a><ul>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.uv_bump.MINIMUM_VERSION"><code class="docutils literal notranslate"><span class="pre">MINIMUM_​VERSION</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.uv_bump.uv_bump_cli"><code class="docutils literal notranslate"><span class="pre">uv_​bump_​cli()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.uv_bump.highlight_change"><code class="docutils literal notranslate"><span class="pre">highlight_​change()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.continuous_delivery.uv_bump.raise_minimums"><code class="docutils literal notranslate"><span class="pre">raise_​minimums()</span></code></a></li>
 </ul>
 </li>
 </ul></nav>
@@ -2377,5 +2502,5 @@ writing, version management and TOML formatting capabilities.</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

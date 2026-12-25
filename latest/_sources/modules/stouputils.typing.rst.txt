@@ -19,4 +19,4 @@ runtime
 --------------
 
 .. automodule:: stouputils.typing.runtime
-   :members: convert_to_serializable, is_generic_instance, is_sequence, matches_generic_alias
+   :members: JSON_SCALARS, convert_to_serializable, is_generic_instance, is_sequence, matches_generic_alias, value_of_alias

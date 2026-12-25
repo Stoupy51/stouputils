@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -443,6 +443,12 @@ Nothing is enforced at runtime and the member is not wrapped.</p>
 </section>
 <section id="module-stouputils.typing.runtime">
 <span id="runtime"></span><h2>runtime<a class="headerlink" href="#module-stouputils.typing.runtime" title="Link to this heading">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="stouputils.typing.runtime.JSON_SCALARS">
+<span class="sig-name descname"><span class="pre">JSON_SCALARS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">frozenset</span><span class="p"><span class="pre">[</span></span><span class="pre">type</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({&lt;class</span> <span class="pre">'NoneType'&gt;,</span> <span class="pre">&lt;class</span> <span class="pre">'bool'&gt;,</span> <span class="pre">&lt;class</span> <span class="pre">'float'&gt;,</span> <span class="pre">&lt;class</span> <span class="pre">'int'&gt;,</span> <span class="pre">&lt;class</span> <span class="pre">'str'&gt;})</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/typing/runtime.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.typing.runtime.JSON_SCALARS" title="Link to this definition">#</a></dt>
+<dd><p>Types of the values JSON holds as they are, most of those found in any data.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.typing.runtime.is_generic_instance">
 <span class="sig-name descname"><span class="pre">is_generic_instance</span></span><span class="sig-paren">(</span>
@@ -492,6 +498,20 @@ Nothing is enforced at runtime and the member is not wrapped.</p>
 <span class="go">False</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">is_generic_instance</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="s2">"dict[str, int] | Mapping | JsonDict"</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nc">type</span> <span class="nc">Table</span><span class="p">[</span><span class="n">V</span><span class="p">,</span> <span class="n">K</span><span class="p">]</span> <span class="o">=</span> <span class="nc">dict</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">is_generic_instance</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="nc">Table</span><span class="p">[</span><span class="nc">int</span><span class="p">,</span> <span class="nc">str</span><span class="p">]),</span> <span class="nf">is_generic_instance</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="nc">Table</span><span class="p">[</span><span class="nc">str</span><span class="p">,</span> <span class="nc">str</span><span class="p">])</span>
+<span class="go">(True, False)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.typing.runtime.value_of_alias">
+<span class="sig-name descname"><span class="pre">value_of_alias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alias</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/typing/runtime.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.typing.runtime.value_of_alias" title="Link to this definition">#</a></dt>
+<dd><p>The type that an alias made by the <code class="docutils literal notranslate"><span class="pre">type</span></code> statement stands for, a parameter it was not given being Any.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nc">type</span> <span class="nc">Table</span><span class="p">[</span><span class="n">V</span><span class="p">,</span> <span class="n">K</span><span class="p">]</span> <span class="o">=</span> <span class="nc">dict</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">value_of_alias</span><span class="p">(</span><span class="nc">Table</span><span class="p">[</span><span class="nc">int</span><span class="p">,</span> <span class="nc">str</span><span class="p">]),</span> <span class="nf">value_of_alias</span><span class="p">(</span><span class="nc">Table</span><span class="p">),</span> <span class="nf">value_of_alias</span><span class="p">(</span><span class="nc">JsonDict</span><span class="p">)</span>
+<span class="go">(dict[str, int], dict[typing.Any, typing.Any], dict[str, typing.Any])</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -508,11 +528,12 @@ Nothing is enforced at runtime and the member is not wrapped.</p>
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/typing/runtime.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.typing.runtime.matches_generic_alias" title="Link to this definition">#</a></dt>
 <dd><p>The part of <a class="reference internal" href="#stouputils.typing.runtime.is_generic_instance" title="stouputils.typing.runtime.is_generic_instance"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_generic_instance()</span></code></a> that handles a parameterized type such as <code class="docutils literal notranslate"><span class="pre">list[int]</span></code>.</p>
 <p>The origin type is always checked. Its parameters are checked only for a one-parameter container, against every item,
-and for a mapping, against every key and value. Any other parameterized type is matched on its origin alone.</p>
+for a mapping, against every key and value, and for <code class="docutils literal notranslate"><span class="pre">type[...]</span></code>, against the class given.
+Any other parameterized type is matched on its origin alone, as is an iterator, which reading its items would empty.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">matches_generic_alias</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="nc">dict</span><span class="p">[</span><span class="nc">str</span><span class="p">,</span> <span class="nc">int</span><span class="p">]),</span> <span class="nf">matches_generic_alias</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">],</span> <span class="nc">list</span><span class="p">[</span><span class="nc">int</span><span class="p">])</span>
 <span class="go">(True, False)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nf">matches_generic_alias</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="nc">tuple</span><span class="p">[</span><span class="nc">int</span><span class="p">,</span> <span class="nc">str</span><span class="p">])</span>
-<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">matches_generic_alias</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="nc">tuple</span><span class="p">[</span><span class="nc">int</span><span class="p">,</span> <span class="nc">str</span><span class="p">]),</span> <span class="nf">matches_generic_alias</span><span class="p">(</span><span class="nc">bool</span><span class="p">,</span> <span class="nc">type</span><span class="p">[</span><span class="nc">int</span><span class="p">]),</span> <span class="nf">matches_generic_alias</span><span class="p">(</span><span class="nc">str</span><span class="p">,</span> <span class="nc">type</span><span class="p">[</span><span class="nc">int</span><span class="p">])</span>
+<span class="go">(True, True, False)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -545,8 +566,9 @@ Plain iterators (<code class="docutils literal notranslate"><span class="pre">it
 <dt class="sig sig-object py" id="stouputils.typing.runtime.convert_to_serializable">
 <span class="sig-name descname"><span class="pre">convert_to_serializable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/typing/runtime.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.typing.runtime.convert_to_serializable" title="Link to this definition">#</a></dt>
 <dd><p>Recursively convert objects to JSON-serializable forms.</p>
-<p>Objects with a <code class="docutils literal notranslate"><span class="pre">to_dict()</span></code> or <code class="docutils literal notranslate"><span class="pre">asdict()</span></code> method are converted to their dictionary representation.
-Dictionaries and lists are recursively processed.</p>
+<p>Dataclasses and objects with a <code class="docutils literal notranslate"><span class="pre">to_dict()</span></code> method are converted to their dictionary representation,
+arrays and their numbers to the Python ones that their <code class="docutils literal notranslate"><span class="pre">tolist()</span></code> method gives, and any other iterable to a list.
+The content of each one is recursively processed.</p>
 <p>Can also be used to convert nested structures containing custom objects,
 such as defaultdict, dataclasses, or other user-defined types.</p>
 <dl class="field-list simple">
@@ -574,9 +596,11 @@ such as defaultdict, dataclasses, or other user-defined types.</p>
 <span class="gp">... </span><span class="kd">class</span><span class="w"> </span><span class="nc">Point</span><span class="p">:</span>
 <span class="gp">... </span>    <span class="n">x</span><span class="p">:</span> <span class="nc">int</span>
 <span class="gp">... </span>    <span class="n">y</span><span class="p">:</span> <span class="nc">int</span>
-<span class="gp">... </span>    <span class="n">some_list</span><span class="p">:</span> <span class="nc">list</span><span class="p">[</span><span class="nc">int</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nf">convert_to_serializable</span><span class="p">(</span><span class="nc">Point</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
-<span class="go">{'x': 3, 'y': 4, 'some_list': [1, 2, 3]}</span>
+<span class="gp">... </span>    <span class="n">some_set</span><span class="p">:</span> <span class="nc">set</span><span class="p">[</span><span class="nc">int</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">convert_to_serializable</span><span class="p">(</span><span class="nc">Point</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}))</span>
+<span class="go">{'x': 3, 'y': 4, 'some_set': [1, 2, 3]}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">convert_to_serializable</span><span class="p">(</span><span class="n">number</span> <span class="o">*</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="nc">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="go">[0, 2, 4]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -618,7 +642,9 @@ such as defaultdict, dataclasses, or other user-defined types.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stouputils.typing.runtime">runtime</a><ul>
+<li><a class="reference internal" href="#stouputils.typing.runtime.JSON_SCALARS"><code class="docutils literal notranslate"><span class="pre">JSON_​SCALARS</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.typing.runtime.is_generic_instance"><code class="docutils literal notranslate"><span class="pre">is_​generic_​instance()</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.typing.runtime.value_of_alias"><code class="docutils literal notranslate"><span class="pre">value_​of_​alias()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.typing.runtime.matches_generic_alias"><code class="docutils literal notranslate"><span class="pre">matches_​generic_​alias()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.typing.runtime.is_sequence"><code class="docutils literal notranslate"><span class="pre">is_​sequence()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.typing.runtime.convert_to_serializable"><code class="docutils literal notranslate"><span class="pre">convert_​to_​serializable()</span></code></a></li>
@@ -678,5 +704,5 @@ such as defaultdict, dataclasses, or other user-defined types.</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

@@ -16,7 +16,7 @@
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : m;
   })();
-  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" /><link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" /><link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" /><link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" /><link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fad17cc" /><link rel="stylesheet" type="text/css" href="../_static/styles/breeze.css?v=7c62c100" /><script defer="defer" src="../_static/scripts/breeze.js?v=dac9f8c6"></script></head>
 <body>
   
   
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stouputils/switcher.json"
-    data-current="26.15.0"
+    data-current="26.16.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>26.15.0</span>
+    <span>26.16.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -292,6 +292,12 @@ STOUPUTILS_PROCESS_TITLE_PER_WORKER=true</p>
 <dd><p>How an environment variable is read, by the type name of the option it overrides. Any other type keeps the string.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="stouputils.config.default_cpu_count">
+<span class="sig-name descname"><span class="pre">default_cpu_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.config.default_cpu_count" title="Link to this definition">#</a></dt>
+<dd><p>Threads that OMP_NUM_THREADS or MKL_NUM_THREADS asks for, at the first level of a list such as “4,2”, or the CPUs allowed.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="stouputils.config.StouputilsConfig">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">StouputilsConfig</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.config.StouputilsConfig" title="Link to this definition">#</a></dt>
@@ -397,7 +403,7 @@ Can be overridden by setting the OMP_NUM_THREADS or MKL_NUM_THREADS environment 
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stouputils.config.StouputilsConfig.MEMORY_MEGABYTES">
-<span class="sig-name descname"><span class="pre">MEMORY_MEGABYTES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">15982.046875</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.config.StouputilsConfig.MEMORY_MEGABYTES" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">MEMORY_MEGABYTES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">15983.00390625</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.config.StouputilsConfig.MEMORY_MEGABYTES" title="Link to this definition">#</a></dt>
 <dd><p>Memory this process may use, in MB, which is the container’s cap wherever it states one.
 <code class="docutils literal notranslate"><span class="pre">0.0</span></code> means neither the cap nor the host total could be read.</p>
 <p>Used by: <a class="reference internal" href="stouputils.mlflow.html#module-stouputils.mlflow" title="stouputils.mlflow"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stouputils.mlflow</span></code></a> (denominator of <code class="docutils literal notranslate"><span class="pre">process/memory_usage_percentage</span></code>).</p>
@@ -411,6 +417,13 @@ Can be overridden by setting the OMP_NUM_THREADS or MKL_NUM_THREADS environment 
 - If false, process title is updated for each task (reflecting task index 0 to len(args)-1).</p>
 <p>Defaults to True for easier/accurate worker identification.</p>
 <p>Used by: <a class="reference internal" href="stouputils.parallel.html#module-stouputils.parallel.multi" title="stouputils.parallel.multi"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stouputils.parallel.multi</span></code></a> (see <a class="reference internal" href="stouputils.parallel.html#stouputils.parallel.multi.process_title_wrapper" title="stouputils.parallel.multi.process_title_wrapper"><code class="xref py py-func docutils literal notranslate"><span class="pre">process_title_wrapper()</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stouputils.config.StouputilsConfig.HTTP_TIMEOUT">
+<span class="sig-name descname"><span class="pre">HTTP_TIMEOUT</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">120.0</span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.config.StouputilsConfig.HTTP_TIMEOUT" title="Link to this definition">#</a></dt>
+<dd><p>Seconds a server may take to answer, or to take in the next part of a file, before a request is given up.</p>
+<p>Used by: <a class="reference internal" href="stouputils.continuous_delivery.html#module-stouputils.continuous_delivery" title="stouputils.continuous_delivery"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stouputils.continuous_delivery</span></code></a> and <a class="reference internal" href="stouputils.installer.html#module-stouputils.installer" title="stouputils.installer"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stouputils.installer</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -499,10 +512,12 @@ Cgroup v1 is not read, its interface having been superseded on every distributio
 <span class="kn">import</span><span class="w"> </span><span class="nn">stouputils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stp</span>
 
 <span class="c1"># What the machine has</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Host:"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="nf">cpu_count</span><span class="p">(),</span> <span class="s2">"CPUs and"</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="nf">virtual_memory</span><span class="p">()</span><span class="o">.</span><span class="n">total</span> <span class="o">//</span> <span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="p">,</span> <span class="s2">"MB"</span><span class="p">)</span>
+<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Host:"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="nf">cpu_count</span><span class="p">(),</span> <span class="s2">"CPUs and"</span><span class="p">,</span>
+    <span class="n">psutil</span><span class="o">.</span><span class="nf">virtual_memory</span><span class="p">()</span><span class="o">.</span><span class="n">total</span> <span class="o">//</span> <span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="p">,</span> <span class="s2">"MB"</span><span class="p">)</span>
 
 <span class="c1"># What this process may really use, less inside a container with limits</span>
-<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Usable here:"</span><span class="p">,</span> <span class="n">stp</span><span class="o">.</span><span class="nf">cpu_limit</span><span class="p">(),</span> <span class="s2">"CPUs and"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">stp</span><span class="o">.</span><span class="nf">memory_limit_megabytes</span><span class="p">()),</span> <span class="s2">"MB"</span><span class="p">)</span>
+<span class="n">stp</span><span class="o">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Usable here:"</span><span class="p">,</span> <span class="n">stp</span><span class="o">.</span><span class="nf">cpu_limit</span><span class="p">(),</span> <span class="s2">"CPUs and"</span><span class="p">,</span>
+    <span class="nb">round</span><span class="p">(</span><span class="n">stp</span><span class="o">.</span><span class="nf">memory_limit_megabytes</span><span class="p">()),</span> <span class="s2">"MB"</span><span class="p">)</span>
 </pre></div>
 </div>
 <img alt="Terminal output of the example, the host next to what the container allows" src="https://raw.githubusercontent.com/Stoupy51/stouputils/refs/heads/main/assets/system_module.svg" />
@@ -533,7 +548,7 @@ Cgroup v1 is not read, its interface having been superseded on every distributio
 <dl class="py function">
 <dt class="sig sig-object py" id="stouputils.system.cpu_limit">
 <span class="sig-name descname"><span class="pre">cpu_limit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stouputils/blob/main/stouputils/system.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stouputils.system.cpu_limit" title="Link to this definition">#</a></dt>
-<dd><p>Cores this process may use, falling back to the host’s count outside a capped container.</p>
+<dd><p>Cores this process may use: the host’s, unless it is bound to some of them or its container has a lower cap.</p>
 <p>Fractional on purpose: a pod may be given half a core, and rounding that up or down is wrong either way.
 This is the ceiling itself, not a worker count. <code class="xref py py-attr docutils literal notranslate"><span class="pre">StouputilsConfig.CPU_COUNT</span></code> is the latter,
 and it stays overridable by the usual thread-count environment variables.</p>
@@ -649,6 +664,8 @@ in a structured format, including the main package and its dependencies.</p>
 <span class="go">'msgspec'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nc">VersionPrinter</span><span class="o">.</span><span class="nf">dependency_name</span><span class="p">(</span><span class="s1">'numpy; python_version &gt;= "3.14"'</span><span class="p">)</span>
 <span class="go">'numpy'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nc">VersionPrinter</span><span class="o">.</span><span class="nf">dependency_name</span><span class="p">(</span><span class="s1">'uv-build~=0.13'</span><span class="p">),</span> <span class="nc">VersionPrinter</span><span class="o">.</span><span class="nf">dependency_name</span><span class="p">(</span><span class="s1">'tool @ https://example.org/tool.zip'</span><span class="p">)</span>
+<span class="go">('uv-build', 'tool')</span>
 </pre></div>
 </div>
 <dl class="py attribute">
@@ -951,6 +968,7 @@ since repeating their name, version and marker on one line each drowns the ones 
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#module-stouputils.config"> config</a><ul>
 <li><a class="reference internal" href="#stouputils.config.ENV_PARSERS"><code class="docutils literal notranslate"><span class="pre">ENV_​PARSERS</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.config.default_cpu_count"><code class="docutils literal notranslate"><span class="pre">default_​cpu_​count()</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig</span></code></a><ul>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.VERBOSE_READING_ENV"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.VERBOSE_​READING_​ENV</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.RESET"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.RESET</span></code></a></li>
@@ -971,6 +989,7 @@ since repeating their name, version and marker on one line each drowns the ones 
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.CPU_COUNT"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.CPU_​COUNT</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.MEMORY_MEGABYTES"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.MEMORY_​MEGABYTES</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.PROCESS_TITLE_PER_WORKER"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.PROCESS_​TITLE_​PER_​WORKER</span></code></a></li>
+<li><a class="reference internal" href="#stouputils.config.StouputilsConfig.HTTP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.HTTP_​TIMEOUT</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.CHUNK_SIZE"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.CHUNK_​SIZE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.LARGE_CHUNK_SIZE"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.LARGE_​CHUNK_​SIZE</span></code></a></li>
 <li><a class="reference internal" href="#stouputils.config.StouputilsConfig.COMMIT_TYPES"><code class="docutils literal notranslate"><span class="pre">StouputilsConfig​.COMMIT_​TYPES</span></code></a></li>
@@ -1078,5 +1097,5 @@ since repeating their name, version and marker on one line each drowns the ones 
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=09afeb58"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=a4ff9b94"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

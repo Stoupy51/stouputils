@@ -7,7 +7,7 @@ capturer
 ----------------
 
 .. automodule:: stouputils.parallel.capturer
-   :members: CaptureOutput, PipeWriter
+   :members: END_OF_OUTPUT, CaptureOutput, PipeWriter
 
 common
 ------------
@@ -19,7 +19,7 @@ multi
 ----------
 
 .. automodule:: stouputils.parallel.multi
-   :members: capture_subprocess_output, doctest_slow, doctest_square, multiprocessing, multithreading, process_title_wrapper, run_pool, wrap_for_workers
+   :members: WorkerState, capture_subprocess_output, doctest_slow, doctest_square, multiprocessing, multithreading, process_title_wrapper, run_pool, start_worker, wrap_for_workers
 
 subprocess
 --------------------

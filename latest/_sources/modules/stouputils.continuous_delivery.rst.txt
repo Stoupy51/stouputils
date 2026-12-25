@@ -7,13 +7,13 @@
 --------------------
 
 .. automodule:: stouputils.continuous_delivery.cd_utils
-   :members: clean_version, format_changelog, format_sub_category, handle_response, load_credentials, parse_commit_message, version_to_float
+   :members: COMMIT_TITLE, clean_version, format_changelog, format_sub_category, handle_response, load_credentials, parse_commit_message, tag_sort_key, version_to_float
 
 📜 git
 ----------
 
 .. automodule:: stouputils.continuous_delivery.git
-   :members: changelog_cli, create_url_formatter, detect_host_type, generate_local_changelog, get_commits_since_commit, get_commits_since_date, get_commits_since_tag, get_latest_tag, get_local_tags, get_remotes, local_commits, parse_commit_log, parse_date_fallback, parse_remote_url, remote_url_formatters, run_git_command
+   :members: REMOTE_ADDRESSES, changelog_cli, create_url_formatter, detect_host_type, generate_local_changelog, get_commits_since_commit, get_commits_since_date, get_commits_since_tag, get_latest_tag, get_local_tags, get_remotes, local_commits, parse_commit_log, parse_date_fallback, parse_remote_url, remote_url_formatters, run_git_command
 
 📦 github
 ----------------
@@ -31,16 +31,22 @@
 ------------
 
 .. automodule:: stouputils.continuous_delivery.pypi
-   :members: build_package, pypi_full_routine, pypi_full_routine_using_uv, update_pip_and_required_packages, upload_package
+   :members: BUILD_ARGUMENTS, build_package, pypi_full_routine, pypi_full_routine_using_uv, run_module, update_pip_and_required_packages, upload_package
 
 📝 pyproject
 ----------------------
 
 .. automodule:: stouputils.continuous_delivery.pyproject
-   :members: ONE_LINE_LIST, format_toml_lists, get_version_from_pyproject, increment_version_from_input, increment_version_from_pyproject, read_pyproject, write_pyproject
+   :members: LIST_VALUE, ONE_LINE_LIST, format_toml_lists, get_version_from_pyproject, increment_version_from_input, increment_version_from_pyproject, read_pyproject, write_pyproject
 
 release_common
 ----------------------------
 
 .. automodule:: stouputils.continuous_delivery.release_common
    :members: PlatformConfig, check_existing_tag, create_release, create_tag_on_branch, delete_resource, delete_resource_unconditional, fetch_commits_since_tag, fetch_latest_tag, generate_changelog, handle_existing_tag, log_success, paginate_api, prompt_delete_existing, publish_release, upload_files, validate_required_keys
+
+⬆️ uv_bump
+--------------------
+
+.. automodule:: stouputils.continuous_delivery.uv_bump
+   :members: MINIMUM_VERSION, highlight_change, raise_minimums, uv_bump_cli

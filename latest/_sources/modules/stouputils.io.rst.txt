@@ -31,4 +31,4 @@ utils
 ----------
 
 .. automodule:: stouputils.io.utils
-   :members: safe_close
+   :members: ZIP_DATES, read_chunks, safe_close, zip_entry, zip_rights

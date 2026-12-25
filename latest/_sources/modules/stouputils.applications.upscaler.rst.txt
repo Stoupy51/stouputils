@@ -13,10 +13,10 @@ image
 ----------
 
 .. automodule:: stouputils.applications.upscaler.image
-   :members: check_upscaler_executable, convert_frame, create_temp_dir_for_not_upscaled, get_all_files, upscale, upscale_folder, upscale_images
+   :members: check_upscaler_executable, convert_frame, convert_frames, create_temp_dir_for_not_upscaled, get_all_files, get_not_upscaled, is_upscaled, upscale, upscale_folder, upscale_images
 
 video
 ----------
 
 .. automodule:: stouputils.applications.upscaler.video
-   :members: check_ffmpeg_executable, get_recommended_bitrate, probe_framerate, resolve_upscale_ratio, upscale_video, video_upscaler_cli
+   :members: check_ffmpeg_executable, extract_frames, get_recommended_bitrate, numbered_frames, probe_framerate, resolve_upscale_ratio, upscale_video, video_upscaler_cli
