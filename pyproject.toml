@@ -5,6 +5,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+source-exclude = [".complexipy_cache", ".ruff_cache"]
 
 [project]
 name = "stouputils"
