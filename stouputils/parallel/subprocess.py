@@ -112,14 +112,14 @@ def run_in_subprocess[R](
 	)
 	process.start()
 
-	# For capture_output we must close the parent's copy of the write fd and start listener
 	if capturer is not None:
-		capturer.parent_close_write()
 		capturer.start_listener()
 
 	# Detach process if no_join (fire-and-forget)
 	if result_queue is None:
-		# If capturing, leave listener running in background (daemon)
+		# If capturing, leave listener running in background (daemon) until the child closes its end of the pipe, then the only one
+		if capturer is not None:
+			capturer.parent_close_write()
 		return process  # pyright: ignore[reportReturnType]
 
 	try:
@@ -143,18 +143,27 @@ def wait_for_payload(result_queue: "Queue[JsonDict]", process: "Process", timeou
 		TimeoutError: If no payload came within ``timeout`` seconds.
 		RuntimeError: If the child died without sending one.
 	"""
+	import pickle
 	import queue
 	start_time: float = time.time()
+	payload: JsonDict | None = None
 	try:
-		while True:
+		while payload is None:
+			ended: bool = not process.is_alive()
 			try:
-				return result_queue.get(timeout=0.1)
+				payload = result_queue.get(timeout=0.1)
 			except queue.Empty as e:
 				if timeout is not None and (time.time() - start_time) >= timeout:
+					kill_process_tree(process)
 					raise TimeoutError(f"Subprocess exceeded timeout of {timeout} seconds and was terminated") from e
-				if not process.is_alive():
+				if ended:
 					process.join()
 					raise RuntimeError(f"Subprocess terminated unexpectedly with exit code {process.exitcode}") from e
+
+		# Read while the child is there, which a tensor in shared memory needs
+		if payload["ok"]:
+			payload["result"] = pickle.loads(payload["result"])
+		return payload
 	finally:
 		# A short grace period lets the child run its atexit handlers, which unlink the semaphores kill_process_tree() would leak
 		if process.is_alive():
@@ -249,12 +258,11 @@ def _subprocess_wrapper[R](
 		if capturer is not None:
 			capturer.redirect()
 
-		# Execute the target function and put the result in the queue
+		# Execute the target function and put the result in the queue, pickled here since the queue does not tell when it cannot
 		result: R = func(*args, **kwargs)
 		if result_queue is not None:
-			# Use timeout to prevent blocking if parent stopped listening (it may have terminated)
-			with suppress(Exception):
-				result_queue.put({"ok": True, "result": result}, timeout=5.0)
+			from multiprocessing.reduction import ForkingPickler
+			result_queue.put({"ok": True, "result": bytes(ForkingPickler.dumps(result))})
 
 	# Handle KeyboardInterrupt specially - don't try to send it back, just exit
 	except KeyboardInterrupt:

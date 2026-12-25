@@ -5,11 +5,50 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
-from collections.abc import Iterable, Iterator
-from typing import Any
+import sys
+from collections.abc import Generator, Iterable, Iterator
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Any, NoReturn, TextIO
 
 from ..config import StouputilsConfig as Cfg
 
+if TYPE_CHECKING:
+	from tqdm import tqdm
+
+
+# Bar of a work that is not a loop over items
+@contextmanager
+def bytes_progress(total: int, desc: str) -> "Generator[tqdm[NoReturn]]":
+	""" Progress bar of a work counted in bytes, which tells at what time it ends and is moved by its ``update`` method.
+
+	It goes away at the end, and where the output is not a terminal, such as a log, it prints its state once a minute.
+	"""
+	from tqdm.auto import tqdm
+	terminal: bool = sys.stderr.isatty()
+	with tqdm(
+		total=total, desc=Cfg.MAGENTA + desc, bar_format=Cfg.BAR_FORMAT.replace("{remaining}", "{remaining}, ends at {eta:%H:%M}"),
+		unit="B", unit_scale=True, unit_divisor=1024, leave=False, miniters=1, mininterval=0.1 if terminal else 60.0,
+		# On a terminal, the least delay is enough to skip the first drawing, whose end time is not known yet
+		delay=1e-9 if terminal else 60.0,
+	) as bar:
+		yield bar
+
+	# A bar drawn under another one leaves the cursor at the end of its line, where the next message would start
+	if terminal:
+		with tqdm.get_lock():  # pyright: ignore[reportUnknownMemberType]
+			sys.stderr.write("\r")
+
+# Room for a message among the bars
+@contextmanager
+def bars_aside(file: TextIO) -> Generator[None]:
+	""" Take the bars of every thread off the terminal while something is written to it, then draw them again below. """
+	# Only looked up, as a program without any bar must not wait for tqdm to be imported
+	tqdm_module = sys.modules.get("tqdm.std")
+	if tqdm_module is None or not (hasattr(file, "isatty") and file.isatty()):
+		yield
+		return
+	with tqdm_module.tqdm.external_write_mode(file=file):
+		yield
 
 # Colored for loop function
 def progress_bar[T](

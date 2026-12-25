@@ -73,6 +73,7 @@ from .shared import (
 	LockTimeoutError as LockTimeoutError,
 	resolve_acquire_defaults as resolve_acquire_defaults,
 	resolve_path as resolve_path,
+	retry_while_removed as retry_while_removed,
 	wait_or_raise as wait_or_raise,
 )
 

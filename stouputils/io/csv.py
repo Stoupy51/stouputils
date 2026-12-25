@@ -9,6 +9,7 @@ import csv
 import os
 from contextlib import suppress
 from io import StringIO
+from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, Literal, cast, overload
 
 from ..typing import JsonDict, JsonList
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 # CSV dump to file
 def csv_dump(
 	data: Any,
-	file: IO[Any] | str | None = None,
+	file: IO[Any] | str | Path | None = None,
 	delimiter: str = ',',
 	*args: Any,
 	has_header: bool = True,
@@ -47,14 +48,18 @@ def csv_dump(
 
 	>>> csv_dump([{"name": "Alice", "age": 30}, {"name": "Bob", "age": 25}])
 	'name,age\\r\\nAlice,30\\r\\nBob,25\\r\\n'
+
+	>>> csv_dump([])
+	''
 	"""
 	if isinstance(data, str | bytes | dict):
 		raise ValueError("Data must be a list of lists, list of dicts, pandas DataFrame, or Polars DataFrame")
 	content: str = csv_text(data, delimiter, has_header=has_header, index=index, args=args, kwargs=kwargs)
 	if file:
-		if isinstance(file, str):
-			with super_open(file, "w") as f:
-				f.write(content)
+		if isinstance(file, str | Path):
+			# In binary, since a text file on Windows would write the end of each line twice
+			with super_open(file, "wb") as f:
+				f.write(content.encode())
 		else:
 			file.write(content)
 	return content
@@ -80,7 +85,7 @@ def csv_text(data: Any, delimiter: str, *, has_header: bool, index: bool, args: 
 			return output.getvalue()
 
 	rows: JsonList = list(data)
-	if isinstance(rows[0], dict):
+	if rows and isinstance(rows[0], dict):
 		fieldnames: list[str] = list(cast(JsonDict, rows[0]).keys())
 		dict_writer = csv.DictWriter(output, fieldnames, *args, delimiter=delimiter, **kwargs)
 		if has_header:
@@ -119,9 +124,21 @@ def csv_load(
 def csv_load(
 	file_path: str,
 	delimiter: str = ',',
-	*,
-	has_header: bool = True,
-	as_dict: Literal[True],
+	*args: Any,
+	has_header: Literal[False],
+	as_dict: Literal[False] = False,
+	as_dataframe: bool = False,
+	use_polars: bool = False,
+	**kwargs: Any
+) -> list[list[str]]: ...
+
+@overload
+def csv_load(
+	file_path: str,
+	delimiter: str = ',',
+	*args: Any,
+	has_header: Literal[True] = True,
+	as_dict: bool = False,
 	as_dataframe: bool = False,
 	use_polars: bool = False,
 	**kwargs: Any
@@ -132,12 +149,12 @@ def csv_load(
 	file_path: str,
 	delimiter: str = ',',
 	*args: Any,
-	has_header: bool = True,
-	as_dict: bool = False,
+	has_header: Literal[False],
+	as_dict: Literal[True],
 	as_dataframe: bool = False,
 	use_polars: bool = False,
 	**kwargs: Any
-) -> list[list[str]]: ...
+) -> list[dict[str, str]]: ...
 
 def csv_load(
 	file_path: str, delimiter: str = ',', *args: Any, has_header: bool = True, as_dict: bool = False, as_dataframe: bool = False,
@@ -148,8 +165,8 @@ def csv_load(
 	Args:
 		file_path:    The path to the CSV file
 		delimiter:    The delimiter used in the CSV (default: ',')
-		has_header:   Whether the CSV has a header row (default: True)
-		as_dict:      Whether to return data as list of dicts (default: False)
+		has_header:   Whether the CSV has a header row, whose names are the keys of the dict each row is given as (default: True)
+		as_dict:      Whether to return a list of dicts even if has_header is False, instead of a list of lists (default: False)
 		as_dataframe: Whether to return data as a DataFrame (default: False)
 		use_polars:   Whether to use Polars instead of pandas for DataFrame (default: False, requires polars)
 		*args:        Additional positional arguments to pass to the underlying CSV reader or DataFrame method
@@ -161,10 +178,10 @@ def csv_load(
 
 		> Assuming "test.csv" contains: a,b,c\\n1,2,3\\n4,5,6
 		> csv_load("test.csv")
-		[['1', '2', '3'], ['4', '5', '6']]
-
-		> csv_load("test.csv", as_dict=True)
 		[{'a': '1', 'b': '2', 'c': '3'}, {'a': '4', 'b': '5', 'c': '6'}]
+
+		> csv_load("test.csv", has_header=False)
+		[['a', 'b', 'c'], ['1', '2', '3'], ['4', '5', '6']]
 
 		> csv_load("test.csv", as_dataframe=True)
 		   a  b  c
@@ -203,7 +220,7 @@ def csv_load(
 	# Handle dict or list
 	if not os.path.exists(file_path):
 		return []
-	with super_open(file_path, "r") as f:
+	with open(file_path, encoding="utf-8", newline="") as f:
 		if as_dict or has_header:
 			kwargs.setdefault("delimiter", delimiter)
 			reader = csv.DictReader(f, *args, **kwargs)

@@ -19,19 +19,31 @@ from .common import AbstractBothContextManager
 
 # Logging handler used to detect error-level records while muffling
 class ErrorLevelDetector(logging.Handler):
-	""" Logging handler that only remembers whether a record at/above its level was emitted.
+	""" Logging handler that remembers whether a record at/above a level was emitted.
 
 	Used by :py:class:`Muffle` to decide whether captured output should be replayed,
 	since some libraries log their failures instead of raising.
 	"""
-	def __init__(self, level: int) -> None:
-		super().__init__(level=level)
+	def __init__(self, error_level: int) -> None:
+		super().__init__()
+		self.error_level: int = error_level
+		""" Level from which a record counts as an error """
 		self.triggered: bool = False
 		""" Whether a record at/above the configured level has been seen """
 
 	def emit(self, record: logging.LogRecord) -> None:
-		if record.levelno >= self.level:
-			self.triggered = True
+		self.triggered = self.triggered or record.levelno >= self.error_level
+
+		handlers: list[logging.Handler] = []
+		logger: logging.Logger | None = logging.getLogger(record.name)
+		while logger is not None:
+			handlers += logger.handlers
+			logger = logger.parent if logger.propagate else None
+
+		# Logging prints by itself a warning that has no handler, which the presence of this one prevents
+		printer: logging.Handler | None = logging.lastResort
+		if printer is not None and record.levelno >= printer.level and all(handler is self for handler in handlers):
+			printer.handle(record)
 
 
 # Context manager to temporarily silence output

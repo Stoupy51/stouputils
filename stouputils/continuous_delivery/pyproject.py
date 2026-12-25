@@ -20,11 +20,14 @@ __lazy_modules__ = ALWAYS_LAZY
 import re
 from typing import Any
 
-from ..io.path import super_open
+from ..io.path import read_file, super_open
 
 # Constants
 ONE_LINE_LIST: re.Pattern[str] = re.compile(r"^([^=\[\]]*)=\s*\[([^\[\]]*)\]\s*$")
 """ A ``key = [...]`` line holding a whole list, the only shape :func:`format_toml_lists` rewrites. """
+
+LIST_VALUE: re.Pattern[str] = re.compile(r"""(?:"(?:\\.|[^"\\])*"|'[^']*'|\{[^{}]*\}|[^,"'{}])+""")
+""" A value of such a list, up to the first comma that is neither in a string nor in an inline table. """
 
 
 def read_pyproject(pyproject_path: str) -> dict[str, Any]:
@@ -39,9 +42,7 @@ def read_pyproject(pyproject_path: str) -> dict[str, Any]:
 	True
 	"""
 	from msgspec import toml
-	with open(pyproject_path) as file:
-		content = file.read()
-	return toml.decode(content)
+	return toml.decode(read_file(pyproject_path))
 
 
 def format_toml_lists(content: str) -> str:
@@ -62,6 +63,8 @@ def format_toml_lists(content: str) -> str:
 	True
 	>>> format_toml_lists('dependencies = []\\nreadme = "README.md"')
 	'dependencies = []\\nreadme = "README.md"'
+	>>> format_toml_lists('dependencies = ["tqdm>=4.0,<5"]')
+	'dependencies = ["tqdm>=4.0,<5"]'
 	"""
 	formatted_lines: list[str] = []
 	for line in content.split("\n"):
@@ -70,7 +73,7 @@ def format_toml_lists(content: str) -> str:
 			formatted_lines.append(line)
 			continue
 		key: str = match.group(1)
-		values: list[str] = [value.strip() for value in match.group(2).split(",") if value.strip()]
+		values: list[str] = [value.strip() for value in LIST_VALUE.findall(match.group(2)) if value.strip()]
 		if len(values) > 1:
 			formatted_lines += [f"{key}= [", *(f"\t{value}," for value in values), "]"]
 		else:

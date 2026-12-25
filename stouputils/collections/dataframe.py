@@ -58,12 +58,10 @@ def upsert_in_dataframe(
 	import polars as pl
 
 	new_row_df: pl.DataFrame = pl.DataFrame([new_entry])
-	if df.is_empty():
-		return new_row_df
-	if not primary_keys:
-		return pl.concat([df, new_row_df], how="diagonal_relaxed")
 	if isinstance(primary_keys, list):
 		primary_keys = {key: new_entry[key] for key in primary_keys if key in new_entry}
+	if df.is_empty() or not primary_keys:
+		return pl.concat([df, new_row_df], how="diagonal_relaxed")
 
 	# A primary key column the frame lacks matches no row
 	mask: pl.Expr = pl.lit(False) if any(key not in df.columns for key in primary_keys) else pl.all_horizontal(

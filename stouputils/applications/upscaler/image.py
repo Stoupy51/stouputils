@@ -40,7 +40,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from ...installer import check_executable
-from ...io.path import clean_path
+from ...io.path import clean_path, super_open
 from ...parallel import multithreading
 from ...print.message import debug, info
 from ...print.progress_tqdm import progress_bar
@@ -49,7 +49,7 @@ from .config import WAIFU2X_NCNN_VULKAN_RELEASES, Config
 
 # Function to convert a PNG frame to JPG format
 def convert_frame(frame_path: str, *, delete_png: bool = True) -> None:
-	""" Convert a PNG frame to JPG format to take less space.
+	""" Convert a PNG frame to JPG format to take less space, unless it holds transparency, which JPG cannot.
 
 	Args:
 		frame_path: Path to the PNG frame to convert.
@@ -65,9 +65,20 @@ def convert_frame(frame_path: str, *, delete_png: bool = True) -> None:
 	"""
 	if frame_path.endswith(".png"):
 		with Image.open(frame_path) as img:
-			img.save(frame_path.replace(".png", ".jpg"), quality=Config.JPG_QUALITY)
+			if img.has_transparency_data:
+				return
+			with super_open(f"{frame_path.removesuffix('.png')}.jpg", "wb") as jpg:
+				img.save(jpg, format="JPEG", quality=Config.JPG_QUALITY)
 		if delete_png:
 			os.remove(frame_path)
+
+
+# Function to convert all the PNG frames of a folder
+def convert_frames(folder: str) -> None:
+	""" Convert the PNG frames of a folder to JPG format, as :func:`convert_frame` does. """
+	frames: list[str] = get_all_files(folder, ".png")
+	if frames:
+		multithreading(convert_frame, frames, desc="Converting frames to JPG format")
 
 
 # Function to get all frames in a folder
@@ -89,6 +100,26 @@ def get_all_files(folder: str, suffix: str | tuple[str, ...] = "") -> list[str]:
 	return [f"{folder}/{f}" for f in os.listdir(folder) if f.endswith(suffix)]
 
 
+# Function to get the images left to upscale
+def get_not_upscaled(input_path: str, output_path: str) -> list[str]:
+	""" Get the images of a folder that have no upscaled version in another. """
+	return [image for image in get_all_files(input_path) if not is_upscaled(os.path.basename(image), output_path)]
+
+
+# Function to tell whether an image is upscaled
+def is_upscaled(name: str, output_path: str) -> bool:
+	""" Whether a folder holds the upscaled version of an image, as a JPG or as a PNG that no interruption cut short. """
+	stem: str = f"{output_path}/{os.path.splitext(name)[0]}"
+	if os.path.exists(f"{stem}.jpg") or (not name.endswith(".png") and os.path.exists(f"{output_path}/{name}")):
+		return True
+	try:
+		with Image.open(f"{stem}.png") as img:
+			img.verify()
+	except (OSError, SyntaxError):
+		return False
+	return True
+
+
 # Function to create a temporary directory with not upscaled images
 def create_temp_dir_for_not_upscaled(input_path: str, output_path: str) -> TemporaryDirectory[str] | None:
 	""" Creates a temporary directory containing only images that haven't been upscaled yet.
@@ -101,12 +132,9 @@ def create_temp_dir_for_not_upscaled(input_path: str, output_path: str) -> Tempo
 		A temporary directory object if there are images to process,
 										None if all images are already upscaled.
 	"""
-	# Get all input images and the not upscaled images
-	all_inputs: list[str] = get_all_files(input_path)
-	not_upscaled_images: list[str] = [x for x in all_inputs if not os.path.exists(f"{output_path}/{os.path.basename(x)}")]
-
 	# If all images or none are already upscaled, return None
-	if len(not_upscaled_images) == 0 or (len(not_upscaled_images) == len(all_inputs)):
+	not_upscaled_images: list[str] = get_not_upscaled(input_path, output_path)
+	if len(not_upscaled_images) in (0, len(get_all_files(input_path))):
 		return None
 
 	# Create a temporary directory and copy the not upscaled images to it
@@ -127,6 +155,8 @@ def check_upscaler_executable() -> None:
 # Function to upscale an image
 def upscale(input_path: str, output_path: str, upscale_ratio: int) -> None:
 	""" Upscale an input image (or a directory of images) with the upscaler executable.
+
+	Images already upscaled in an output directory are left as they are, and the new ones become JPG unless they hold transparency.
 
 	Args:
 		input_path:    Path to the image to upscale (or a directory).
@@ -167,12 +197,14 @@ def upscale(input_path: str, output_path: str, upscale_ratio: int) -> None:
 		# Needs to be a PNG file to be converted to JPG later
 		output_file_name: str = os.path.basename(input_path).replace(".jpg", ".png")
 		output_path = clean_path(f"{output_path}/{output_file_name}")
-		is_output_dir = False
 
 	# If both input and output are folders, and there are images already upscaled in the output folder,
 	# Then create a temporary folder with not upscaled images
 	temp_dir: TemporaryDirectory[str] | None = None
 	if is_input_dir and is_output_dir:
+		if not get_not_upscaled(input_path, output_path):
+			convert_frames(output_path)
+			return
 		temp_dir = create_temp_dir_for_not_upscaled(input_path, output_path)
 		if temp_dir:
 			input_path = temp_dir.name
@@ -188,13 +220,11 @@ def upscale(input_path: str, output_path: str, upscale_ratio: int) -> None:
 	if temp_dir:
 		temp_dir.cleanup()
 
-	# Convert the output frames to JPG format
-	if not is_output_dir:
+	# Convert the images put in a directory to JPG format, one asked for by its name keeping its own
+	if is_output_dir and not is_input_dir:
 		convert_frame(output_path)
-	else:
-		frames_to_convert: list[str] = get_all_files(output_path, ".png")
-		if frames_to_convert:
-			multithreading(convert_frame, frames_to_convert, desc="Converting frames to JPG format")
+	elif is_output_dir:
+		convert_frames(output_path)
 
 
 # Function to upscale multiple images
@@ -235,7 +265,6 @@ def upscale_folder(
 	if slightly_faster_mode:
 		upscale(input_folder, output_folder, upscale_ratio)
 	else:
-		inputs: list[str] = get_all_files(input_folder)
-		not_upscaled_images: list[str] = [x for x in inputs if not os.path.exists(f"{output_folder}/{os.path.basename(x)}")]
-		upscale_images(not_upscaled_images, output_folder, upscale_ratio, desc=desc)
+		upscale_images(get_not_upscaled(input_folder, output_folder), output_folder, upscale_ratio, desc=desc)
+		convert_frames(output_folder)
 

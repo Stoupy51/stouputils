@@ -18,9 +18,10 @@ import sys
 import time
 from typing import Any
 
+from ..config import StouputilsConfig as Cfg
 from ..decorators import measure_time
 from ..print.message import error, info, progress, warning
-from .cd_utils import clean_version, handle_response
+from .cd_utils import handle_response
 from .git import get_commits_since_tag, get_latest_tag, parse_commit_log, run_git_command
 from .release_common import (
 	PlatformConfig,
@@ -139,7 +140,7 @@ def delete_github_release(config: PlatformConfig) -> None:
 	releases: list[dict[str, Any]] = paginate_api(f"{config.project_api_url}/releases", config.headers, {})
 	for release in [r for r in releases if r.get("tag_name") == f"v{config.version}"]:
 		delete_url: str = f"{config.project_api_url}/releases/{release['id']}"
-		delete_response: requests.Response = requests.delete(delete_url, headers=config.headers)
+		delete_response: requests.Response = requests.delete(delete_url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 		handle_response(delete_response, "Failed to delete existing release")
 		info(f"Deleted existing release for v{config.version}")
 
@@ -173,7 +174,8 @@ def get_pushed_head_sha(config: PlatformConfig) -> str:
 	"""
 	import requests
 	commit_sha: str = run_git_command(["rev-parse", "HEAD"])
-	response: requests.Response = requests.get(f"{config.project_api_url}/commits/{commit_sha}", headers=config.headers)
+	commit_url: str = f"{config.project_api_url}/commits/{commit_sha}"
+	response: requests.Response = requests.get(commit_url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 	if response.status_code != 200:
 		error(f"Local commit {commit_sha[:7]} is not on GitHub, push it before uploading v{config.version}")
 		sys.exit(1)
@@ -190,7 +192,7 @@ def create_github_tag(config: PlatformConfig, commit_sha: str) -> None:
 		"ref": f"refs/tags/v{config.version}",
 		"sha": commit_sha
 	}
-	response: requests.Response = requests.post(create_tag_url, headers=config.headers, json=tag_data)
+	response: requests.Response = requests.post(create_tag_url, headers=config.headers, json=tag_data, timeout=Cfg.HTTP_TIMEOUT)
 	handle_response(response, "Failed to create tag")
 
 
@@ -227,27 +229,29 @@ def upload_github_assets(config: PlatformConfig, release_id: int) -> None:
 
 	# Get upload URL template
 	release_url: str = f"{config.project_api_url}/releases/{release_id}"
-	response: requests.Response = requests.get(release_url, headers=config.headers)
+	response: requests.Response = requests.get(release_url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 	handle_response(response, "Failed to get release details")
 	upload_url_template: str = response.json()["upload_url"]
 	upload_url_base: str = upload_url_template.split("{", maxsplit=1)[0]
 
 	def asset_exists(file_name: str) -> bool:
 		""" Whether the release already holds a finished asset under that name. """
-		existing: requests.Response = requests.get(release_url, headers=config.headers)
+		existing: requests.Response = requests.get(release_url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 		handle_response(existing, "Failed to get release details")
 		return any(a["name"] == file_name and a["state"] == "uploaded" for a in existing.json()["assets"])
 
 	def upload_file(file_path: str, file_name: str) -> None:
-		with open(file_path, "rb") as f:
-			payload: bytes = f.read()
 		headers_with_content: dict[str, str] = {**config.headers, "Content-Type": "application/zip"}
 		params: dict[str, str] = {"name": file_name}
 		delay: float = UPLOAD_RETRY_DELAY
 
 		# GitHub answers 5xx on a transient upload failure, which otherwise aborts the release and leaves an empty draft
 		for attempt in range(1, UPLOAD_ATTEMPTS + 1):
-			resp: requests.Response = requests.post(upload_url_base, headers=headers_with_content, params=params, data=payload)
+			# The file is sent as it is read, since the timeout would count for the whole of a content held in memory
+			with open(file_path, "rb") as f:
+				resp: requests.Response = requests.post(
+					upload_url_base, headers=headers_with_content, params=params, data=f, timeout=Cfg.HTTP_TIMEOUT,
+				)
 			if resp.status_code < 500 or attempt == UPLOAD_ATTEMPTS:
 				handle_response(resp, f"Failed to upload {file_name}")
 				return
@@ -314,7 +318,7 @@ def upload_to_github(
 		get_commits_since_tag(latest_tag) if latest_tag
 		else parse_commit_log(run_git_command(["log", "--format=%H%x00%s%x00%b%x1E"]))
 	)
-	changelog: str = generate_changelog(commits, config, clean_version(latest_tag, keep="ab") if latest_tag else None)
+	changelog: str = generate_changelog(commits, config, latest_tag.removeprefix("v") if latest_tag else None)
 
 	# Create release
 	if can_create:

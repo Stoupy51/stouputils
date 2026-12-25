@@ -5,6 +5,8 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+from inspect import unwrap
+
 from ..config import StouputilsConfig as Cfg
 from .consolidate import consolidate_backups
 from .create import create_delta_backup
@@ -18,13 +20,13 @@ def backup_cli() -> None:
 	.. code-block:: bash
 
 		# Create a delta backup, excluding libraries and cache folders
-		python -m stouputils.backup delta /path/to/source /path/to/backups -x "libraries/*" "cache/*"
+		stouputils backup delta /path/to/source /path/to/backups -x "libraries/*" "cache/*"
 
 		# Consolidate backups into a single file
-		python -m stouputils.backup consolidate /path/to/backups/latest.zip /path/to/consolidated.zip
+		stouputils backup consolidate /path/to/backups/latest.zip /path/to/consolidated.zip
 
 		# Limit the number of delta backups to 5
-		python -m stouputils.backup limit 5 /path/to/backups
+		stouputils backup limit 5 /path/to/backups
 	"""
 	import argparse
 	import sys
@@ -60,7 +62,7 @@ def backup_cli() -> None:
 	delta_psr = subparsers.add_parser("delta", help="Create a new delta backup")
 	delta_psr.add_argument("source", type=str, help="Path to the source directory or file")
 	delta_psr.add_argument("destination", type=str, help="Path to the destination folder for backups")
-	delta_psr.add_argument("-x", "--exclude", type=str, nargs="+", help="Glob patterns to exclude from backup", default=[])
+	delta_psr.add_argument("-x", "--exclude", type=str, nargs="+", help="Glob patterns to exclude, relative to the source", default=[])
 
 	# Create consolidate command and its arguments
 	consolidate_psr = subparsers.add_parser("consolidate", help="Consolidate existing backups into one")
@@ -79,11 +81,12 @@ def backup_cli() -> None:
 	# Parse arguments and execute appropriate command
 	args: argparse.Namespace = parser.parse_args()
 
-
+	# These functions report an error and let a script go on, where a command has to fail
 	if args.command == "delta":
-		create_delta_backup(args.source, args.destination, args.exclude)
+		unwrap(create_delta_backup)(args.source, args.destination, args.exclude)
 	elif args.command == "consolidate":
-		consolidate_backups(args.backup_zip, args.destination_zip)
+		if consolidate_backups(args.backup_zip, args.destination_zip):
+			sys.exit(1)
 	elif args.command == "limit":
-		limit_backups(args.max_backups, args.backup_folder, keep_oldest=args.keep_oldest)
+		unwrap(limit_backups)(args.max_backups, args.backup_folder, keep_oldest=args.keep_oldest)
 

@@ -62,9 +62,9 @@ def test_a_repeated_message_is_logged_first_and_last(tmp_path: Path) -> None:
 
 def test_a_long_redrawn_line_leaves_checkpoints() -> None:
 	""" A run killed during a progress bar must leave in the log how far the bar went. """
-	state = stp.LineState(checkpoint_seconds=0.05)
+	state = stp.LineState(checkpoint_seconds=0.5)
 	written: str = state.feed("\r 10%")
-	time.sleep(0.06)
+	time.sleep(0.51)
 	written += state.feed("\r 50%") + state.feed("\r 60%")
 	assert written == " 50%\n"
 	assert state.feed("\r100%\n") == "100%\n"
@@ -241,6 +241,13 @@ def test_capturing_descriptors_logs_what_bypasses_python(tmp_path: Path) -> None
 		assert logged == ["python line", "python end"] and "cannot capture" in result.stdout + result.stderr
 	else:
 		assert logged == ["python line", "shell line", "child line", "python end"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot capture the descriptors")
+def test_capturing_descriptors_leaves_out_the_stream_not_asked_for(tmp_path: Path) -> None:
+	script: str = "with stp.LogToFile('captured.log', capture_fd=True, tee_stderr=False):\n\tos.system('echo out; echo err >&2')"
+	assert run_script(tmp_path, f"import os\nimport stouputils as stp\n{script}").stderr == "err\n"
+	assert read(tmp_path / "captured.log") == "out\n"
 
 
 def test_capturing_descriptors_is_skipped_outside_the_main_thread(tmp_path: Path) -> None:

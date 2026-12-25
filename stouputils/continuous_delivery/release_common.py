@@ -14,9 +14,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from ..config import StouputilsConfig as Cfg
 from ..io.path import clean_path
 from ..print.message import info, progress, warning
-from .cd_utils import clean_version, format_changelog, handle_response, version_to_float
+from .cd_utils import format_changelog, handle_response, tag_sort_key
 
 
 # Built by a platform's helper, then given its files by the release function
@@ -98,7 +99,7 @@ def check_existing_tag(config: PlatformConfig, tag_url: str) -> bool:
 		True if tag exists
 	"""
 	import requests
-	response: requests.Response = requests.get(tag_url, headers=config.headers)
+	response: requests.Response = requests.get(tag_url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 	return response.status_code == 200
 
 
@@ -157,19 +158,12 @@ def fetch_latest_tag(
 	Returns:
 		(sha, version) or (None, None)
 	"""
-	import requests
-	tags_url: str = f"{config.project_api_url}{config.tag_api_path}"
-	response: requests.Response = requests.get(tags_url, headers=config.headers, params={"per_page": "100"})
-	handle_response(response, "Failed to get tags")
-
-	tags: list[dict[str, Any]] = response.json()
-	# Remove the current version and sort by version number
+	tags: list[dict[str, Any]] = paginate_api(f"{config.project_api_url}{config.tag_api_path}", config.headers, {})
 	tags = [tag for tag in tags if tag["name"] != f"v{config.version}"]
-	tags.sort(key=lambda x: version_to_float(x.get("name", "0")), reverse=True)
-
 	if not tags:
 		return None, None
-	return sha_extractor(tags[0]), clean_version(tags[0]["name"], keep="ab")
+	latest: dict[str, Any] = max(tags, key=lambda tag: tag_sort_key(tag["name"]))
+	return sha_extractor(latest), latest["name"].removeprefix("v")
 
 
 def paginate_api(
@@ -192,9 +186,8 @@ def paginate_api(
 	results: list[dict[str, Any]] = []
 	page = 1
 	while True:
-		page_params = params.copy()
-		page_params["page"] = str(page)
-		response = requests.get(url, headers=headers, params=page_params)
+		page_params: dict[str, str] = {**params, "per_page": str(per_page), "page": str(page)}
+		response = requests.get(url, headers=headers, params=page_params, timeout=Cfg.HTTP_TIMEOUT)
 		handle_response(response, "Failed to get results")
 		page_results = response.json()
 		if not page_results:
@@ -222,21 +215,13 @@ def fetch_commits_since_tag(
 	"""
 	import requests
 	commits_url: str = f"{config.project_api_url}{config.commit_api_path}"
-	commits_params: dict[str, str] = {"per_page": "100"}
-	tag_date: str | None = None
+	if not latest_tag_sha:
+		return paginate_api(commits_url, config.headers, {})
 
-	if latest_tag_sha:
-		tag_commit_url = f"{commits_url}/{latest_tag_sha}"
-		tag_response = requests.get(tag_commit_url, headers=config.headers)
-		handle_response(tag_response, "Failed to get tag commit")
-		tag_date = date_extractor(tag_response.json())
-		commits_params["since"] = tag_date
-
-	commits = paginate_api(commits_url, config.headers, commits_params)
-
-	if tag_date:
-		commits = [c for c in commits if date_extractor(c) != tag_date]
-	return commits
+	tag_response = requests.get(f"{commits_url}/{latest_tag_sha}", headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
+	handle_response(tag_response, "Failed to get tag commit")
+	commits = paginate_api(commits_url, config.headers, {"since": date_extractor(tag_response.json())})
+	return [commit for commit in commits if latest_tag_sha not in (commit.get("id"), commit.get("sha"))]
 
 
 def generate_changelog(
@@ -319,9 +304,9 @@ def delete_resource(config: PlatformConfig, url: str, resource_name: str) -> Non
 		resource_name: Name for logging (e.g., "release", "tag")
 	"""
 	import requests
-	response: requests.Response = requests.get(url, headers=config.headers)
+	response: requests.Response = requests.get(url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 	if response.status_code == 200:
-		delete_response: requests.Response = requests.delete(url, headers=config.headers)
+		delete_response: requests.Response = requests.delete(url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 		handle_response(delete_response, f"Failed to delete existing {resource_name}")
 		info(f"Deleted existing {resource_name} for v{config.version}")
 
@@ -335,7 +320,7 @@ def delete_resource_unconditional(config: PlatformConfig, url: str, resource_nam
 		resource_name: Name for logging (e.g., "release", "tag")
 	"""
 	import requests
-	delete_response: requests.Response = requests.delete(url, headers=config.headers)
+	delete_response: requests.Response = requests.delete(url, headers=config.headers, timeout=Cfg.HTTP_TIMEOUT)
 	handle_response(delete_response, f"Failed to delete existing {resource_name}")
 	info(f"Deleted existing {resource_name}")
 
@@ -363,7 +348,7 @@ def create_tag_on_branch(
 	response: requests.Response | None = None
 	for branch in branches:
 		tag_data = create_tag_data(branch)
-		response = requests.post(tags_url, headers=config.headers, json=tag_data)
+		response = requests.post(tags_url, headers=config.headers, json=tag_data, timeout=Cfg.HTTP_TIMEOUT)
 		if response.status_code not in (400, 404):
 			break
 
@@ -387,7 +372,7 @@ def create_release(
 	progress(f"Creating release v{config.version}")
 	release_url: str = f"{config.project_api_url}{config.release_api_path}"
 
-	response: requests.Response = requests.post(release_url, headers=config.headers, json=release_data)
+	response: requests.Response = requests.post(release_url, headers=config.headers, json=release_data, timeout=Cfg.HTTP_TIMEOUT)
 	handle_response(response, "Failed to create release")
 	return response.json()
 
@@ -400,6 +385,6 @@ def publish_release(config: PlatformConfig, release_id: int) -> None:
 	"""
 	import requests
 	publish_url: str = f"{config.project_api_url}{config.release_api_path}/{release_id}"
-	response: requests.Response = requests.patch(publish_url, headers=config.headers, json={"draft": False})
+	response: requests.Response = requests.patch(publish_url, headers=config.headers, json={"draft": False}, timeout=Cfg.HTTP_TIMEOUT)
 	handle_response(response, "Failed to publish release")
 

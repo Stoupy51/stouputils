@@ -1,12 +1,16 @@
 
+# Imports
+from __future__ import annotations
+
 # Lazy imports (PEP 810), ignored before Python 3.15
 from ..lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-# Imports
 import os
+import threading
 from typing import ClassVar
+from weakref import WeakValueDictionary
 
 from .base import LockFifo
 
@@ -33,7 +37,8 @@ class RLockFifo(LockFifo):
         blocking:           Whether to block until acquired (subject to ``timeout``).
         check_interval:     Interval between lock attempts, in seconds.
         fifo:               Whether to enforce Fifo ordering (default: True).
-        fifo_stale_timeout: Seconds after which a ticket is considered stale; if ``None`` the lock's ``timeout`` value will be used.
+        fifo_stale_timeout: Seconds without a sign of life, one at least, after which a ticket is considered stale.
+            If ``None`` the lock's ``timeout`` value will be used. The ticket of a process that ended is always removed.
 
     Raises:
         :py:exc:`LockTimeoutError`: If the lock could not be acquired within the timeout (LockError & TimeoutError subclass)
@@ -65,28 +70,19 @@ class RLockFifo(LockFifo):
     >>> os.path.exists(p + ".queue")
     False
     """
-	owners: ClassVar[dict[tuple[str, int, int], int]] = {}
-	""" Mapping of owner keys to re-entrant acquisition counts. """
+	owners: ClassVar[WeakValueDictionary[tuple[str, int, int], RLockFifo]] = WeakValueDictionary()
+	""" Instance that holds the file lock of each owner. """
 
-	def __init__(
-		self,
-		name: str,
-		timeout: float | None = None,
-		*,
-		blocking: bool = True,
-		check_interval: float = 0.05,
-		fifo: bool = True,
-		fifo_stale_timeout: float | None = None
-	) -> None:
-		""" Initialize the re-entrant lock and compute owner key.
+	entries: int = 0
+	""" How many times the owner entered through the instance that holds its file lock. """
 
-		The attribute ``self.key`` is the tuple ``(path, pid, thread_id)``,
-		which tracks ownership and re-entrant acquisition counts in the :class:`owners` mapping.
-		"""
-		super().__init__(
-			name, timeout=timeout, blocking=blocking, check_interval=check_interval, fifo=fifo, fifo_stale_timeout=fifo_stale_timeout,
-		)
-		self.key: tuple[str, int, int] = (self.path, os.getpid(), __import__("threading").get_ident())
+	holder: RLockFifo | None = None
+	""" Other instance this one entered through, kept alive because deleting it would free the lock. """
+
+	@property
+	def key(self) -> tuple[str, int, int]:
+		""" Owner asking for the lock, which is the calling thread, whichever thread made the instance. """
+		return self.path, os.getpid(), threading.get_ident()
 
 	def acquire(self, timeout: float | None = None, *, blocking: bool | None = None, check_interval: float | None = None) -> None:
 		""" Acquire the lock with re-entrancy for the same owner.
@@ -95,12 +91,14 @@ class RLockFifo(LockFifo):
 		the internal counter is incremented and the underlying file lock is not re-acquired.
 		Otherwise this delegates to :meth:`LockFifo.acquire`.
 		"""
-		cnt: int = self.owners.get(self.key, 0)
-		if cnt > 0:
-			self.owners[self.key] = cnt + 1
-			return
-		super().acquire(timeout=timeout, blocking=blocking, check_interval=check_interval)
-		self.owners[self.key] = 1
+		holder: RLockFifo | None = self.owners.get(self.key)
+		if holder is None or not holder.is_locked:
+			super().acquire(timeout=timeout, blocking=blocking, check_interval=check_interval)
+			self.owners[self.key] = holder = self
+			self.entries = 0
+		elif holder is not self:
+			self.holder = holder
+		holder.entries += 1
 
 	def release(self) -> None:
 		""" Release the lock for this owner.
@@ -108,13 +106,11 @@ class RLockFifo(LockFifo):
 		Decrements the re-entrant counter for the current owner and only when
 		the counter reaches zero the underlying :class:`LockFifo` is released.
 		"""
-		cnt: int = self.owners.get(self.key, 0)
-		if cnt <= 1:
-			# last release: release underlying lock
-			try:
-				super().release()
-			finally:
-				self.owners.pop(self.key, None)
-		else:
-			self.owners[self.key] = cnt - 1
+		holder: RLockFifo | None = self.owners.get(self.key)
+		if holder is None:
+			return
+		holder.entries -= 1
+		if holder.entries == 0:
+			del self.owners[self.key]
+			LockFifo.release(holder)
 

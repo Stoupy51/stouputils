@@ -1,6 +1,9 @@
 """ The rules of ``stouputils check`` on files: long files, history words and mutable dataclasses, and how a project silences them. """
 # Imports
+import subprocess
 from pathlib import Path
+
+import pytest
 
 import stouputils as stp
 
@@ -14,6 +17,23 @@ def found(path: Path, content: str, **settings: object) -> list[tuple[int, str]]
 def test_a_file_over_the_limit_is_reported_once_at_line_1(tmp_path: Path) -> None:
 	assert found(tmp_path / "big.py", "x = 1\n" * 7 + "\n", file_max_lines=5) == [(1, "long-file")]
 	assert found(tmp_path / "ok.py", "x = 1\n" * 5 + "\n", file_max_lines=5) == []
+
+
+def test_lines_are_numbered_as_editors_do(tmp_path: Path) -> None:
+	""" A byte order mark comes before the first one, and a form feed is part of its line. """
+	source: str = 'x = 1\n\x0c\n\x0c\ny = """\n    text\n"""\nz = 1\n  # Indented\n\n'
+	assert found(tmp_path / "a.py", source) == [(8, "tab-indentation")]
+	(tmp_path / "bom.py").write_text("x = 1\n\n", encoding="utf-8-sig")
+	assert stp.check_file(tmp_path / "bom.py", stp.CheckConfig()) == []
+
+
+def test_a_folder_gives_its_files_with_and_without_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	for name in ("é.py", "ignored.py", ".gitignore"):
+		(tmp_path / name).write_text("ignored.py\n")
+	subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+	assert {path.name for path in stp.expand_paths([tmp_path])} == {"é.py", ".gitignore"}
+	monkeypatch.setenv("PATH", str(tmp_path))
+	assert {path.name for path in stp.expand_paths([tmp_path])} == {"é.py", "ignored.py"}
 
 
 def test_a_long_file_is_frozen_by_a_comment_or_per_file_ignores(tmp_path: Path) -> None:

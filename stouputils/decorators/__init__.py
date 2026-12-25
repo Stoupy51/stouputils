@@ -67,6 +67,9 @@ from .abstraction import (
 )
 from .caching import (
 	CACHE_CLEARERS as CACHE_CLEARERS,
+	cached_by_key as cached_by_key,
+	cached_by_pickle as cached_by_pickle,
+	cached_by_str as cached_by_str,
 	clear_simple_caches as clear_simple_caches,
 	simple_cache as simple_cache,
 )

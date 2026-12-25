@@ -8,6 +8,7 @@ __lazy_modules__ = ALWAYS_LAZY
 import sys
 from collections.abc import Callable
 from contextlib import suppress
+from types import MethodType
 from typing import Any, TextIO, cast
 
 from ..config import StouputilsConfig as Cfg
@@ -98,7 +99,7 @@ def first_attribute_entry(value: Any, names: tuple[str, ...]) -> str | None:
 	for name in names:
 		try:
 			attribute: Any = getattr(value, name)
-			if attribute is None:
+			if attribute is None or isinstance(attribute, MethodType):
 				continue
 			return None if name == "device" and str(attribute).lower() == "cpu" else f"{name}: {attribute}"
 		except (AttributeError, TypeError):

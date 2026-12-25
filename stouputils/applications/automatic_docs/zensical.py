@@ -34,11 +34,13 @@ from ...lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import json
 import os
 import shutil
 import subprocess
 import sys
 from collections.abc import Callable
+from functools import partial
 
 from ...decorators import LogLevels, handle_error
 from ...io.path import clean_path, super_open
@@ -49,6 +51,7 @@ from .common import (
 	generate_redirect_html,
 	generate_version_selector,
 	get_versions_from_github,
+	remove_folder,
 )
 
 
@@ -96,12 +99,13 @@ def get_zensical_config_content(
 	repo_url: str = f"https://github.com/{github_user}/{github_repo}" if github_user and github_repo else ""
 	repo_name: str = f"{github_user}/{github_repo}" if github_user and github_repo else ""
 
-	# Project section
+	# Project section, a JSON string being a TOML one too
+	quoted = partial(json.dumps, ensure_ascii=False)
 	config: str = f"""[project]
-site_name = "{project}"
-site_description = "{project} documentation - v{current_version}"
-site_author = "{author}"
-copyright = "Copyright &copy; {copyright}"
+site_name = {quoted(project)}
+site_description = {quoted(f"{project} documentation - v{current_version}")}
+site_author = {quoted(author)}
+copyright = {quoted(f"Copyright &copy; {copyright}")}
 docs_dir = "{docs_dir}"
 site_dir = "{site_dir}"
 """
@@ -376,7 +380,7 @@ def zensical_docs(
 	effective_project_dir: str = project_dir if project_dir else f"{root_path}/{project}"
 
 	# Remove "v" from version if it is a string (just in case)
-	version = version.replace("v", "") if isinstance(version, str) else version
+	version = version.removeprefix("v") if isinstance(version, str) else version
 
 	# Modify build directory if version is specified
 	latest_dir: str = f"{html_dir}/latest"
@@ -444,8 +448,7 @@ a:hover, a:hover span {
 	)
 
 	# Clean up old API documentation and regenerate
-	if os.path.exists(api_dir):
-		shutil.rmtree(api_dir)
+	remove_folder(api_dir)
 	os.makedirs(api_dir, exist_ok=True)
 
 	# Generate API pages with ::: directives for mkdocstrings
@@ -496,8 +499,7 @@ a:hover, a:hover span {
 
 	# If version is specified, copy the build directory to latest too
 	if version:
-		if os.path.exists(latest_dir):
-			shutil.rmtree(latest_dir)
+		remove_folder(latest_dir)
 		shutil.copytree(build_dir, latest_dir, dirs_exist_ok=True)
 
 	info("Documentation updated successfully!")

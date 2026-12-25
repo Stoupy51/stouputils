@@ -20,6 +20,8 @@ def unique_list[T](list_to_clean: Iterable[T], method: Literal["id", "hash", "st
 		The cleaned list
 	>>> unique_list([1, 2, 3, 2, 1], method="id")
 	[1, 2, 3]
+	>>> unique_list([-1, -2, -1], method="hash")  # Though hash(-1) == hash(-2)
+	[-1, -2]
 
 	>>> s1 = {1, 2, 3}
 	>>> s2 = {2, 3, 4}
@@ -34,7 +36,7 @@ def unique_list[T](list_to_clean: Iterable[T], method: Literal["id", "hash", "st
 	[{1, 2, 3}, {2, 3, 4}]
 	"""
 	# Initialize the seen ids set and the result list
-	seen: set[int | str] = set()
+	seen: set[object] = set()
 	result: list[T] = []
 
 	# Iterate over each item in the list
@@ -42,7 +44,7 @@ def unique_list[T](list_to_clean: Iterable[T], method: Literal["id", "hash", "st
 		if method == "id":
 			item_identifier = id(item)
 		elif method == "hash":
-			item_identifier = hash(item)
+			item_identifier = item
 		elif method == "str":
 			item_identifier = str(item)
 		else:

@@ -15,7 +15,7 @@ from dataclasses import replace
 from itertools import pairwise
 
 from .rules import CheckConfig, Suppression, Violation
-from .text import narrative_errors
+from .text import file_lines, narrative_errors
 
 # Constants
 CLAUSE_ENDINGS: tuple[str, ...] = (".", "!", "?", ":", ";", ",")
@@ -81,8 +81,8 @@ def python_errors(source: str, config: CheckConfig) -> Iterator[Violation]:
 	yield from comment_errors(tokens, config)
 	yield from docstring_layout_errors(tree, config)
 	yield from constant_errors(tree, tokens)
-	yield from paragraph_errors(tree, source.splitlines(), config)
-	yield from mutable_dataclass_errors(tree, source.splitlines())
+	yield from paragraph_errors(tree, file_lines(source), config)
+	yield from mutable_dataclass_errors(tree, file_lines(source))
 	for node in statements(tree):
 		if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
 			yield from docstring_errors(node.value.value, node.lineno, config)
@@ -110,13 +110,15 @@ def suppressions(source: str) -> list[Suppression]:
 	code_end: int = 0
 	for token in tokens:
 		kind: str = tokenize.tok_name[token.type]
+		line: int = token.start[0]
+		statement_start: int = code_start if code_end == line else line
+
 		if token.type == tokenize.COMMENT and (match := SUPPRESSION.search(token.string)):
-			line: int = token.start[0]
-			found.append(suppression_from_comment(match, line, statement_start=code_start if code_end == line else line))
+			found.append(suppression_from_comment(match, line, statement_start))
 		if kind.endswith("STRING_START"):
-			opened.append(token.start[0])
+			opened.append(line)
 		if token.type != tokenize.COMMENT and token.type not in LAYOUT_TOKENS:
-			code_start, code_end = (opened.pop() if kind.endswith("STRING_END") else token.start[0]), token.end[0]
+			code_start, code_end = (opened.pop() if kind.endswith("STRING_END") else line), token.end[0]
 	return found
 
 
@@ -150,7 +152,7 @@ def indentation_errors(source: str, string_lines: set[int], tab_aligned: set[int
 	Lines continuing a multi-line string are data, so they are left alone, and neither they nor blank lines end a run.
 	"""
 	run: Violation | None = None
-	for number, line in enumerate(source.splitlines(), start=1):
+	for number, line in enumerate(file_lines(source), start=1):
 		content: str = line.lstrip(" \t")
 		if not content or number in string_lines:
 			continue
@@ -377,7 +379,7 @@ def docstring_errors(docstring: str, first_line: int, config: CheckConfig) -> It
 	previous_indent: int = 0
 	code_indent: int | None = None
 	prose: list[tuple[int, str]] = []
-	for number, line in enumerate(docstring.splitlines(), start=first_line):
+	for number, line in enumerate(file_lines(docstring), start=first_line):
 		content: str = line.strip()
 		indent: int = len(line) - len(line.lstrip())
 		if EXAMPLES_HEADER.match(line):

@@ -91,6 +91,7 @@ from .rules import (
 from .text import (
 	CODE_FENCE as CODE_FENCE,
 	NARRATIVE_WORDS as NARRATIVE_WORDS,
+	file_lines as file_lines,
 	markdown_prose as markdown_prose,
 	narrative_errors as narrative_errors,
 	text_errors as text_errors,

@@ -103,7 +103,8 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 		if self.capture_fd:
 			reason: str | None = FdCapture.unsupported_reason()
 			if reason is None:
-				self.fd_capture = FdCapture(self.file, strip_colors=self.strip_colors, ignore_lineup=self.ignore_lineup)
+				fds: list[int] = [fd for fd, wanted in ((1, self.tee_stdout), (2, self.tee_stderr)) if wanted]
+				self.fd_capture = FdCapture(self.file, fds, strip_colors=self.strip_colors, ignore_lineup=self.ignore_lineup)
 				self.fd_capture.start()
 				return self
 			from ..print.message import warning

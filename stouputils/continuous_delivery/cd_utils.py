@@ -22,6 +22,12 @@ from ..print.message import warning
 if TYPE_CHECKING:
 	import requests
 
+# Constants
+COMMIT_TITLE: re.Pattern[str] = re.compile(r"[^\w:]*([\w/-]+)\s*!?\s*(?:\(([^)]*)\))?\s*!?\s*:(?!//)(.*)")
+""" A conventional commit title: a type in one word, an optional scope in parentheses, then a description after the colon. """
+
+
+# Functions
 def parse_commit_message(message: str) -> tuple[str, str, str | None, bool]:
 	""" Parse a commit message following the conventional commits convention.
 
@@ -55,35 +61,19 @@ def parse_commit_message(message: str) -> tuple[str, str, str | None, bool]:
 	('Work in Progress', 'Work in progress', None, False)
 	>>> parse_commit_message("unknown_type: Some description")
 	('Unknowntype', 'Some description', None, False)
+	>>> parse_commit_message("Merge branch 'main' of https://github.com/user/repo")
+	('Other', "Merge branch 'main' of https://github.com/user/repo", None, False)
+	>>> parse_commit_message("Update the README: Fix two typos")
+	('Other', 'Update the README: Fix two typos', None, False)
 	"""
-	# Default values for non-conventional commits
-	if ":" not in message:
+	title: re.Match[str] | None = COMMIT_TITLE.match(message)
+	if title is None:
 		return "Other", message.strip(), None, False
 
-	commit_type_part, desc = message.split(":", 1)
-
-	# Check for breaking change indicator (!)
-	is_breaking: bool = False
-	if "!" in commit_type_part:
-		is_breaking = True
-		commit_type_part = commit_type_part.replace("!", "")
-
-	# Extract sub-category if present (e.g., 'feat(Project)' -> 'feat', 'Project')
-	sub_category: str | None = None
-	if "(" in commit_type_part and ")" in commit_type_part:
-		# Extract the base type (before parentheses)
-		commit_type: str = commit_type_part.split("(")[0].split("/")[0]
-		# Extract the sub-category (between parentheses)
-		sub_category = commit_type_part.split("(")[1].split(")")[0]
-	else:
-		# No sub-category, just clean the type
-		commit_type = commit_type_part.split("/")[0]
-
-	# Clean the type to only keep letters
-	commit_type = "".join(c for c in commit_type.lower().strip() if c in "abcdefghijklmnopqrstuvwxyz")
-	commit_type = Cfg.COMMIT_TYPES.get(commit_type, commit_type.title())
-
-	return commit_type, desc.strip(), sub_category, is_breaking
+	# Only the letters of the first type count, as in "feat/fix"
+	commit_type: str = "".join(c for c in title[1].lower().split("/")[0] if c.isalpha())
+	is_breaking: bool = "!" in message[:title.start(3)]
+	return Cfg.COMMIT_TYPES.get(commit_type, commit_type.title()), title[3].strip(), title[2], is_breaking
 
 
 def format_changelog(
@@ -106,23 +96,21 @@ def format_changelog(
 	Returns:
 		Generated changelog in Markdown format
 	"""
-	# Group the commits by type, then by sub-category, keeping their order within each group
-	groups: dict[str, dict[str | None, list[tuple[str, str]]]] = {}
+	# Group the lines of the commits by type, then by sub-category, keeping their order within each group
+	groups: dict[str, dict[str | None, list[str]]] = {}
 	for sha, message in commits:
 		commit_type, desc, sub_category, is_breaking = parse_commit_message(message.split("\n")[0])
-		groups.setdefault(commit_type, {}).setdefault(sub_category, []).append((f"[🚨] {desc}" if is_breaking else desc, sha))
+		link: str = f"[{sha[:7]}]({url_formatter(sha)})" if url_formatter else f"({sha[:7]})"
+		groups.setdefault(commit_type, {}).setdefault(sub_category, []).append(f"{'[🚨] ' if is_breaking else ''}{desc} {link}\n")
 
 	# Types follow COMMIT_TYPES with unknown ones after them, and scopes go alphabetically with the commits without one last
-	type_order: list[str] = list(Cfg.COMMIT_TYPES.values())
+	ranks: dict[str, int] = {name: rank for rank, name in enumerate(Cfg.COMMIT_TYPES.values())}
 	changelog: str = "## Changelog\n\n"
-	for commit_type in sorted(groups, key=lambda x: (type_order.index(x) if x in type_order else len(type_order), x)):
+	for commit_type in sorted(groups, key=lambda x: (ranks.get(x, len(Cfg.COMMIT_TYPES)), x)):
 		changelog += f"### {commit_type}\n"
 		for sub_category in sorted(groups[commit_type], key=lambda x: (x is None, x or "")):
-			prefix: str = f"[{format_sub_category(sub_category)}] " if sub_category else ""
-			changelog += "".join(
-				f"- {prefix}{desc} " + (f"[{sha[:7]}]({url_formatter(sha)})" if url_formatter else f"({sha[:7]})") + "\n"
-				for desc, sha in reversed(groups[commit_type][sub_category])
-			)
+			prefix: str = f"- [{format_sub_category(sub_category)}] " if sub_category else "- "
+			changelog += "".join(prefix + line for line in reversed(groups[commit_type][sub_category]))
 		changelog += "\n"
 
 	# Add the full changelog link if there is a latest tag and comparison URL formatter
@@ -316,6 +304,8 @@ def version_to_float(version: str, *, error: bool = True) -> Any:
 	>>> sorted_versions = sorted(versions, key=version_to_float, reverse=True)
 	>>> sorted_versions == versions
 	True
+	>>> version_to_float("v1.0.1") > version_to_float("v1.0.1rc1") > version_to_float("v1.0.1dev20260105") > version_to_float("v1.0.0")
+	True
 	"""
 	try:
 		# Check for pre-release suffixes and calculate suffix modifier
@@ -363,14 +353,23 @@ def version_to_float(version: str, *, error: bool = True) -> Any:
 			total += int(part) * multiplier
 			multiplier /= 1_000
 
-		# A pre-release sits below its base version by (suffix_type * 1000 - suffix_number) * 1e-9, rc=1 closest and dev=4 furthest
-		# So 1.0.0 > 1.0.0rc2 > 1.0.0rc1 > 1.0.0b2 > 1.0.0a2 > 1.0.0dev2
+		# A pre-release sits between the version before its base and its base, rc=1 closest to the base and dev=4 furthest
+		# So 1.0.1 > 1.0.1rc2 > 1.0.1rc1 > 1.0.1b2 > 1.0.1a2 > 1.0.1dev2 > 1.0.0
 		if suffix_type > 0:
-			total -= (suffix_type * 1000 - suffix_number) * 1e-9
+			last_part_weight: float = min(1e-6, max(multiplier * 1000, 1e-9))
+			total -= (suffix_type * 1000 - min(suffix_number, 999)) / 5000 * last_part_weight
 
 		return total
 	except Exception as e:
 		if error:
 			raise ValueError(f"Invalid version string: '{version}'") from e
 		return None
+
+def tag_sort_key(tag: str) -> tuple[bool, float]:
+	""" Key sorting tags by version, before which come the ones that do not start like a version.
+
+	>>> sorted(["v1.10.0", "backup-2025", "v1.9.0"], key=tag_sort_key)
+	['backup-2025', 'v1.9.0', 'v1.10.0']
+	"""
+	return re.match(r"v?\d", tag) is not None, version_to_float(tag)
 

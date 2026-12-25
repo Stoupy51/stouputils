@@ -10,11 +10,12 @@ __lazy_modules__ = ALWAYS_LAZY
 import errno
 import os
 import sys
+import threading
 import time
 from contextlib import AbstractContextManager, suppress
 from typing import IO, Any, Self
 
-from .shared import LockError, resolve_acquire_defaults, resolve_path, wait_or_raise
+from .shared import LockError, resolve_acquire_defaults, resolve_path, retry_while_removed, wait_or_raise
 
 if sys.platform == "win32":
 	import msvcrt
@@ -48,54 +49,34 @@ def _unlock_fd(fd: int) -> None:
 		fcntl.flock(fd, fcntl.LOCK_UN)
 
 
+def _is_still_at(fd: int, path: str) -> bool:
+	""" Whether an open file is still the one its path leads to, as it always is on Windows, which never removes an open file. """
+	try:
+		return sys.platform == "win32" or os.path.samestat(os.fstat(fd), os.stat(path))
+	except OSError:
+		return False
+
+
 def _remove_file_if_unlocked(path: str) -> None:
 	""" Remove a lock file unless another process holds it, never raising. """
-	try:
-		fd: int = os.open(path, os.O_RDONLY)
-	except OSError:
-		return
-	try:
-		_lock_fd(fd, blocking=False, timeout=None)
-	except OSError:
-		os.close(fd)
-		return
-	os.close(fd)
 	with suppress(OSError):
-		os.remove(path)
+		if sys.platform == "win32":
+			return os.remove(path)
+		fd: int = os.open(path, os.O_RDONLY)
+		try:
+			_lock_fd(fd, blocking=False, timeout=None)
+			# Removed before it is unlocked, or another process could lock it in between
+			if _is_still_at(fd, path):
+				os.remove(path)
+		finally:
+			os.close(fd)
 
 
-def _worker(lp: str, op: str, idx: int, start_delay: float = 0.0) -> None: # pyright: ignore[reportUnusedFunction]
-	""" Module-level helper used by doctests as a multiprocessing target.
-
-	``start_delay`` allows deterministic arrival ordering in multiprocessing
-	doctests where OS process scheduling can otherwise reorder contenders.
-	"""
+def _worker(lp: str, op: str, idx: int) -> None: # pyright: ignore[reportUnusedFunction]
+	""" Module-level helper used by doctests as a multiprocessing target. """
 	from stouputils.lock import LockFifo
-	if start_delay > 0:
-		time.sleep(start_delay)
-	with LockFifo(lp, timeout=2):
-		with open(op, "a") as f:
-			f.write(f"{idx}\n")
-		time.sleep(0.01)
-
-
-def _hold(path: str) -> None: # pyright: ignore[reportUnusedFunction]
-	""" Module-level helper used by doctests as a multiprocessing target.
-
-	This creates a small readiness marker file while holding the lock so
-	doctests can reliably detect when the child process has acquired it
-	(useful on Windows spawn semantics).
-	"""
-	from stouputils.lock import LockFifo
-	ready = f"{path}.held"
-	try:
-		with LockFifo(path, timeout=2):
-			with open(ready, "w") as f:
-				f.write("1")
-			time.sleep(1)
-	finally:
-		with suppress(Exception):
-			os.remove(ready)
+	with LockFifo(lp), open(op, "a") as f:
+		f.write(f"{idx}\n")
 
 
 class LockFifo(AbstractContextManager["LockFifo"]):
@@ -113,7 +94,8 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		blocking:           Whether to block until acquired (subject to ``timeout``).
 		check_interval:     Interval between lock attempts, in seconds.
 		fifo:               Whether to enforce Fifo ordering (default: True).
-		fifo_stale_timeout: Seconds after which a ticket is considered stale; if ``None`` the lock's ``timeout`` value will be used.
+		fifo_stale_timeout: Seconds without a sign of life, one at least, after which a ticket is considered stale.
+			If ``None`` the lock's ``timeout`` value will be used. The ticket of a process that ended is always removed.
 
 	Raises:
 		:py:exc:`LockTimeoutError`: If the lock could not be acquired within the timeout (LockError & TimeoutError subclass)
@@ -128,7 +110,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 	>>> lock.acquire()
 	>>> lock.release()
 
-	>>> # Doctest: simple multi-process Fifo check (fast and deterministic)
+	>>> # Doctest: simple multi-process Fifo check, each worker starting once the one before is in the queue
 	>>> import tempfile, multiprocessing, time
 	>>> tmpdir = tempfile.mkdtemp()
 	>>> lockpath = tmpdir + "/t.lock"
@@ -136,10 +118,12 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 	>>> # Worker function is module-level: `_worker`
 	>>> # (Defined at module scope so it can be pickled on Windows)
 	>>> procs = []
-	>>> for i in range(3):
-	...     p = multiprocessing.Process(target=_worker, args=(lockpath, out, i, i * 0.05))
-	...     p.start(); procs.append(p)
-	>>> for p in procs: p.join(1)
+	>>> with LockFifo(lockpath) as lock:
+	...     for i in range(3):
+	...         p = multiprocessing.Process(target=_worker, args=(lockpath, out, i))
+	...         p.start(); procs.append(p)
+	...         while len(os.listdir(lock.queue_dir)) < i + 3 and p.is_alive(): time.sleep(0.01)
+	>>> for p in procs: p.join()
 	>>> with open(out) as f: print([int(x) for x in f.read().splitlines()])
 	[0, 1, 2]
 
@@ -162,25 +146,12 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 	>>> os.path.exists(p2 + ".queue")
 	False
 
-	>>> # Attempting a non-blocking acquire while another process holds the lock raises LockTimeoutError
-	>>> import multiprocessing, time
-	>>> # Hold function is module-level: `_hold`
-	>>> # (Defined at module scope so it can be pickled on Windows)
-	>>> p = multiprocessing.Process(target=_hold, args=(p2,))
-	>>> p.start()
-	>>> import time, os
-	>>> deadline = time.time() + 1.0
-	>>> while not os.path.exists(p2 + ".held") and time.time() < deadline:
-	...     time.sleep(0.01)
-	>>> from stouputils.lock import LockTimeoutError
-	>>> l3 = LockFifo(p2, timeout=1)
-	>>> try:
-	...     l3.acquire(blocking=False)
-	... except LockTimeoutError:
-	...     print("timeout")
-	... finally:
-	...     p.terminate(); p.join()
-	timeout
+	>>> # Attempting a non-blocking acquire while another one holds the lock raises LockTimeoutError
+	>>> with LockFifo(p2):
+	...     LockFifo(p2, timeout=1).acquire(blocking=False)
+	Traceback (most recent call last):
+		...
+	stouputils.lock.shared.LockTimeoutError: Lock is already held and blocking is False
 	"""
 
 	def __init__(
@@ -201,14 +172,7 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		""" Whether to block until the lock is acquired (subject to ``timeout``). """
 		self.check_interval: float = check_interval
 		""" Interval between lock acquisition attempts, in seconds. """
-		self.file: IO[bytes] | None = None
-		""" The underlying file object. """
-		self.fd: int | None = None
-		""" The underlying file descriptor. """
-		self.is_locked: bool = False
-		""" Whether the lock is currently held. """
-		self.member: str | None = None
-		""" The name of our ticket file in the queue directory when using Fifo. """
+		self.reset()
 
 		# Fifo queue configuration
 		self.fifo: bool = fifo
@@ -233,6 +197,21 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 			# Swallow errors; queue is optional
 			self.queue = None
 
+	def reset(self) -> None:
+		""" Start with nothing held, as a new lock does, and the copy of its parent's lock that a forked process gets. """
+		self.pid: int = os.getpid()
+		""" Process that holds what follows. """
+		self.thread_lock: threading.Lock = threading.Lock()
+		""" Held by the thread that is in, among the ones that share this instance. """
+		self.file: IO[bytes] | None = None
+		""" The underlying file object. """
+		self.fd: int | None = None
+		""" The underlying file descriptor. """
+		self.is_locked: bool = False
+		""" Whether the lock is currently held. """
+		self.member: str | None = None
+		""" The name of our ticket file in the queue directory when using Fifo. """
+
 	def get_ticket(self) -> int:
 		""" Obtain a monotonically increasing ticket number. Delegates to the queue backend when available. """
 		if self.queue is not None:
@@ -241,31 +220,31 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		import uuid
 		return int(time.time() * 1e6) * 1000000 + int(uuid.uuid4().hex[:6], 16)
 
-	def _cleanup_stale_tickets(self) -> None:
-		""" Remove stale ticket files from the queue directory. Delegates to the queue backend. """
-		if not self.fifo or self.queue is None:
-			return
-		self.queue.cleanup_stale()
-
 	def perform_lock(self, *, blocking: bool, timeout: float | None, check_interval: float) -> None:
 		""" Take the OS lock on the lock file, retrying until the deadline. Used by both Fifo and non-Fifo paths. """
 		deadline: float | None = None if timeout is None else (time.monotonic() + timeout)
-
-		# Open file if not already opened
-		if self.fd is None:
-			self.file = open(self.path, "a+b")  # noqa: SIM115
-			self.fd = self.file.fileno()
-
 		while True:
+			# Open file if not already opened
+			if self.file is None or self.fd is None:
+				self.file = retry_while_removed(lambda: open(self.path, "a+b"))  # noqa: SIM115
+				self.fd = self.file.fileno()
+
 			try:
 				_lock_fd(self.fd, blocking=blocking, timeout=timeout)
-				self.is_locked = True
-				return
+				self.is_locked = _is_still_at(self.fd, self.path)
+				if self.is_locked:
+					return
+				# The process that had the lock removed the file, and the next ones lock the new file
+				self.file.close()
+				self.file = self.fd = None
+				continue
 			except BlockingIOError:
 				pass
 			except OSError as exc:
 				raise LockError(str(exc)) from exc
 			wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
+			if self.queue is not None and self.member is not None:
+				self.queue.refresh(self.member)
 
 	def acquire(self, timeout: float | None = None, *, blocking: bool | None = None, check_interval: float | None = None) -> None:
 		""" Acquire the lock, optionally using Fifo ordering.
@@ -280,50 +259,42 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 			blocking_arg=blocking, timeout_arg=timeout, check_interval_arg=check_interval,
 			default_blocking=self.blocking, default_timeout=self.timeout, default_check_interval=self.check_interval,
 		)
-
-		if not self.fifo or self.queue is None:
-			# Fast path: original behaviour
-			return self.perform_lock(blocking=blocking, timeout=timeout, check_interval=check_interval)
-
-		# Fifo path using queue backend
-		ticket, member = self.queue.register()
-		self.member = member
+		if self.pid != os.getpid():
+			self.reset()
+		while not self.thread_lock.acquire(blocking=False):
+			wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
 
 		try:
-			while True:
-				self.queue.cleanup_stale()
-				if self.queue.is_head(ticket):
-					# The ticket stays in the queue until release, which is what keeps the lock exclusive
-					return self.perform_lock(blocking=blocking, timeout=timeout, check_interval=check_interval)
-				wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
+			if self.queue is not None:
+				ticket, self.member = retry_while_removed(self.queue.register)
+				while not self.queue.is_turn(ticket):
+					wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.path)
+					self.queue.refresh(self.member)
+			# The ticket stays in the queue until release, so that the next ones wait for their turn
+			remaining: float | None = None if deadline is None else max(0.0, deadline - time.monotonic())
+			self.perform_lock(blocking=blocking, timeout=remaining, check_interval=check_interval)
 		finally:
-			# Ensure our ticket is removed if we timed out or an unexpected error occurred
-			with suppress(Exception):
-				if not self.is_locked:
-					self.queue.remove(self.member)
-					self.member = None
+			if not self.is_locked:
+				self._leave()
 
 	def release(self) -> None:
 		""" Release the lock. """
-		if not self.is_locked:
+		if not self.is_locked or self.pid != os.getpid():
 			return
 		with suppress(OSError):
 			if self.fd is not None:
 				_unlock_fd(self.fd)
 
-		# Ensure internal state is updated even if unlocking failed
-		self.is_locked = False
-		# Perform some cleanup of stale tickets
-		with suppress(Exception):
-			self._cleanup_stale_tickets()
-		# Remove our ticket file now that we're fully released (if using Fifo)
-		with suppress(Exception):
-			if self.fifo and self.queue is not None and self.member is not None:
-				try:
-					self.queue.remove(self.member)
-				finally:
-					self.member = None
 		# Keep file open for potential re-acquire; do not remove file
+		self.is_locked = False
+		self._leave()
+
+	def _leave(self) -> None:
+		""" Let the next one in, among the processes that wait and the threads that share this instance. """
+		if self.queue is not None and self.member is not None:
+			self.queue.remove(self.member)
+		self.member = None
+		self.thread_lock.release()
 
 	def __enter__(self) -> Self:
 		self.acquire()
@@ -340,8 +311,10 @@ class LockFifo(AbstractContextManager["LockFifo"]):
 		This avoids leaving behind ``<lock>.queue/`` and ``<lock>``
 		files when nothing uses them.
 		"""
+		if self.pid != os.getpid():
+			return
 		with suppress(Exception):
-			self.release()
+			LockFifo.release(self)
 		if self.file is not None:
 			with suppress(Exception):
 				self.file.close()

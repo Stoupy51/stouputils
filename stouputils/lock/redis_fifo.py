@@ -7,9 +7,7 @@ from ..lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-import time
 import uuid
-from collections.abc import Awaitable
 from contextlib import AbstractContextManager, suppress
 from typing import TYPE_CHECKING, Any, Self
 
@@ -48,7 +46,7 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
         blocking:           Whether to block until acquired (subject to ``timeout``).
         check_interval:     Poll interval while waiting for the lock, in seconds.
         fifo:               Whether to enforce Fifo ordering using a ZSET queue (default: True).
-        fifo_stale_timeout: Seconds after which a queue entry is considered stale, the lock's ``timeout`` when ``None``.
+        fifo_stale_timeout: Seconds after which a queue entry is considered stale, one at least, the lock's ``timeout`` when ``None``.
             When both are ``None``, no stale cleanup is performed.
 
     Raises:
@@ -153,33 +151,9 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 			self.client = redis.Redis()
 		return self.client
 
-	def _cleanup_stalequeue(self) -> None:
-		""" Remove a stale head member from the queue if it exceeds the stale timeout. """
-		if not self.fifo:
-			return
-		# Determine effective stale timeout (seconds)
-		stale: float | None = self.fifo_stale_timeout if self.fifo_stale_timeout is not None else self.timeout
-		if stale is None:
-			return
-		client: redis.Redis = self.ensure_client()
-		with suppress(Exception):
-			head: Awaitable[Any] | Any = client.zrange(f"{self.name}:queue", 0, 0) # pyright: ignore[reportUnknownMemberType]
-			if not head:
-				return
-			head_member = str(head[0].decode()) # pyright: ignore[reportIndexIssue, reportUnknownArgumentType, reportUnknownMemberType]
-			# member format: ticket:token:ts_ms
-			parts: list[str] = head_member.split(":")
-			if len(parts) < 3:
-				return
-			ts_ms: int = int(parts[2])
-			age: float = (time.monotonic() * 1000) - ts_ms
-			if age >= (stale * 1000):
-				with suppress(Exception):
-					client.zrem(f"{self.name}:queue", head_member)
-
 	def _try_set_nx(self, token: str, timeout: float | None) -> bool:
-		""" Attempt a single Redis SET NX with optional PX expiry. Raises LockError on client errors. """
-		px: int | None = None if timeout is None else int((timeout or 0) * 1000)
+		""" Attempt a single Redis SET NX with optional PX expiry, none for a timeout of 0. Raises LockError on client errors. """
+		px: int | None = int((timeout or 0) * 1000) or None
 		try:
 			ok: Any = self.ensure_client().set(self.name, token, nx=True, px=px)
 		except Exception as exc:
@@ -214,17 +188,16 @@ class RedisLockFifo(AbstractContextManager["RedisLockFifo"]):
 				from .queue import RedisTicketQueue
 				stale_timeout = self.fifo_stale_timeout if self.fifo_stale_timeout is not None else self.timeout
 				self.queue = RedisTicketQueue(self.name, self.client, stale_timeout=stale_timeout)
-			ticket, self.queue_member = self.queue.register()
+			ticket, member = self.queue.register()
+			self.queue_member = member
 
-			while True:
-				self.queue.cleanup_stale()
-				if self.queue.is_head(ticket) and self._try_set_nx(token, timeout):
-					self.token = token
-					with suppress(Exception):
-						self.queue.remove(self.queue_member)
-						self.queue_member = None
-					return
+			while not (self.queue.is_turn(ticket) and self._try_set_nx(token, timeout)):
 				wait_or_raise(blocking=blocking, deadline=deadline, check_interval=check_interval, name=self.name)
+				self.queue.refresh(member)
+			self.token = token
+			with suppress(Exception):
+				self.queue.remove(self.queue_member)
+				self.queue_member = None
 		except Exception:
 			# On error, ensure we remove our queue entry if present
 			with suppress(Exception):

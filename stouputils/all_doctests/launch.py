@@ -5,6 +5,7 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import sys
 from typing import TYPE_CHECKING
 
 from ..config import StouputilsConfig as Cfg
@@ -19,6 +20,16 @@ if TYPE_CHECKING:
 
 
 # Main program
+def all_doctests_cli() -> None:
+	""" CLI entry point for the all_doctests command, which exits with 1 when a test fails.
+	Usage: stouputils all_doctests [dir] [pattern]
+	"""
+	root_dir: str = sys.argv[2] if len(sys.argv) >= 3 else "."
+	pattern: str = sys.argv[3] if len(sys.argv) >= 4 else "*"
+	if launch_tests(root_dir, pattern=pattern) > 0:
+		sys.exit(1)
+
+
 def launch_tests(root_dir: str, *, strict: bool = True, pattern: str = "*") -> int:
 	""" Main function to launch tests for all modules in the given directory.
 
@@ -54,7 +65,6 @@ def launch_tests(root_dir: str, *, strict: bool = True, pattern: str = "*") -> i
 	try:
 		# Get the path of the directory to check modules from
 		import os
-		import sys
 		working_dir: str = clean_path(os.getcwd())
 		root_dir = clean_path(os.path.abspath(root_dir))
 		dir_to_check: str = os.path.dirname(root_dir) if working_dir != root_dir else root_dir
@@ -80,12 +90,14 @@ def find_modules(root_dir: str, dir_to_check: str) -> list[str]:
 		ValueError: If ``root_dir`` holds no module.
 	"""
 	import os
-	paths: list[str] = [
-		f"{clean_path(root)}/{filename}".removesuffix(".py").removesuffix("/__init__")
-		for root, _, files in os.walk(root_dir)
-		for filename in files
-		if filename.endswith(".py")
-	]
+	paths: list[str] = []
+	for root, dirs, files in os.walk(root_dir):
+		# No module can be imported from a hidden folder, such as .venv
+		dirs[:] = [name for name in dirs if not name.startswith(".")]
+		paths += [
+			f"{clean_path(root)}/{filename}".removesuffix(".py").removesuffix("/__init__")
+			for filename in files if filename.endswith(".py")
+		]
 	module_paths: list[str] = list(dict.fromkeys(
 		path.removeprefix(dir_to_check + "/").replace("/", ".") for path in paths if root_dir in path
 	))
@@ -120,6 +132,8 @@ def import_modules(module_paths: list[str]) -> "tuple[list[ModuleType], list[str
 
 	Returns:
 		The imported modules, and for each one the spaces that align its timing line with the longest name.
+	Raises:
+		SyntaxError: If a module cannot be parsed, which no missing dependency explains
 	"""
 	import importlib
 	max_length: int = max(len(path) for path in module_paths)
@@ -131,6 +145,8 @@ def import_modules(module_paths: list[str]) -> "tuple[list[ModuleType], list[str
 			with MeasureTime(print_func=progress, message=f"Importing module '{module_path}' {separator}took"):
 				modules.append(importlib.import_module(module_path))
 			separators.append(separator)
+		except SyntaxError:
+			raise
 		except Exception as e:  # noqa: BLE001 # a module of the project, which may raise anything as it is imported
 			warning(f"Failed to import module '{module_path}': ({type(e).__name__}) {e}")
 	return modules, separators

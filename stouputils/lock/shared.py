@@ -8,6 +8,7 @@ __lazy_modules__ = ALWAYS_LAZY
 import os
 import tempfile
 import time
+from collections.abc import Callable
 
 from ..io.path import clean_path
 
@@ -64,11 +65,11 @@ def wait_or_raise(*, blocking: bool, deadline: float | None, check_interval: flo
 	Raises:
 		LockTimeoutError: If ``blocking`` is False or ``deadline`` has passed.
 
-	>>> wait_or_raise(False, None, 0.0, "foo.lock")
+	>>> wait_or_raise(blocking=False, deadline=None, check_interval=0.0, name="foo.lock")
 	Traceback (most recent call last):
 		...
 	stouputils.lock.shared.LockTimeoutError: Lock is already held and blocking is False
-	>>> wait_or_raise(True, 0.0, 0.0, "foo.lock")
+	>>> wait_or_raise(blocking=True, deadline=0.0, check_interval=0.0, name="foo.lock")
 	Traceback (most recent call last):
 		...
 	stouputils.lock.shared.LockTimeoutError: Timeout while waiting for lock 'foo.lock'
@@ -78,4 +79,16 @@ def wait_or_raise(*, blocking: bool, deadline: float | None, check_interval: flo
 	if deadline is not None and time.monotonic() >= deadline:
 		raise LockTimeoutError(f"Timeout while waiting for lock '{name}'")
 	time.sleep(check_interval)
+
+
+def retry_while_removed[T](action: Callable[[], T]) -> T:
+	""" Call an action on files that another process may be removing, for two seconds at most as long as it finds them half gone. """
+	deadline: float = time.monotonic() + 2.0
+	while True:
+		try:
+			return action()
+		except (FileExistsError, FileNotFoundError, PermissionError):
+			if time.monotonic() >= deadline:
+				raise
+			time.sleep(0.01)
 

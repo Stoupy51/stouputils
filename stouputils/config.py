@@ -40,6 +40,15 @@ ENV_PARSERS: dict[str, Callable[[str], Any]] = {
 """ How an environment variable is read, by the type name of the option it overrides. Any other type keeps the string. """
 
 
+def default_cpu_count() -> int:
+	""" Threads that OMP_NUM_THREADS or MKL_NUM_THREADS asks for, at the first level of a list such as "4,2", or the CPUs allowed. """
+	for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+		first_level: str = os.environ.get(name, "").split(",")[0].strip()
+		if first_level.isdecimal():
+			return max(1, int(first_level))
+	return max(1, int(cpu_limit()))
+
+
 # Classes
 class StouputilsConfig:
 	""" Global configuration class for stouputils. """
@@ -77,7 +86,7 @@ class StouputilsConfig:
 	useful for :mod:`stouputils.all_doctests` to ensure exceptions are raised during testing instead of just logged. """
 
 	# Parallel / process settings
-	CPU_COUNT: int = max(1, int(os.environ.get("OMP_NUM_THREADS", os.environ.get("MKL_NUM_THREADS", int(cpu_limit())))))
+	CPU_COUNT: int = default_cpu_count()
 	""" Number of CPUs to use by default for parallel operations (int).
 	Can be overridden by setting the OMP_NUM_THREADS or MKL_NUM_THREADS environment variables.
 
@@ -97,6 +106,12 @@ class StouputilsConfig:
 	Defaults to True for easier/accurate worker identification.
 
 	Used by: :mod:`stouputils.parallel.multi` (see :py:func:`~stouputils.parallel.multi.process_title_wrapper`). """
+
+	# Network
+	HTTP_TIMEOUT: float = 120.0
+	""" Seconds a server may take to answer, or to take in the next part of a file, before a request is given up.
+
+	Used by: :mod:`stouputils.continuous_delivery` and :mod:`stouputils.installer`. """
 
 	# I/O buffer sizes
 	CHUNK_SIZE: int = 1024 * 1024  # 1MB chunks for I/O operations

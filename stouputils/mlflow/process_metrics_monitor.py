@@ -8,6 +8,7 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 import os
+import sys
 import threading
 from collections.abc import Mapping
 from contextlib import suppress
@@ -48,7 +49,7 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 		children:               Whether to include child processes (recursively) in the metrics. Defaults to True.
 		sampling_interval:      Seconds between each sample collection. Defaults to 10.
 		samples_before_logging: Number of samples to average before logging. Defaults to 1.
-		prefix:                 Metric name prefix. Defaults to ``"process/"``.
+		prefix:                 Metric name prefix. Defaults to ``"system/process/"``.
 		verbose:                Whether to log verbose debug messages. Defaults to False.
 		max_memory_megabytes:   Override the total memory in MB used to compute ``memory_usage_percentage``.
 			Defaults to :py:attr:`~stouputils.config.StouputilsConfig.MEMORY_MEGABYTES`, the container's own cap
@@ -136,6 +137,8 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 		Keeping the same objects across calls is required so that cpu_percent()
 		has a non-zero interval to measure against (first call always returns 0).
 		"""
+		self.disk_bytes: dict[psutil.Process, tuple[int, int]] = {}
+		""" Bytes read and written by each process when it was last seen, the ended ones included on Windows. """
 
 	# Context manager interface
 	def __enter__(self) -> Self:
@@ -228,6 +231,8 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 		for proc in self.refresh_processes(root):
 			with suppress(psutil.NoSuchProcess, psutil.AccessDenied), proc.oneshot():
 				self.add_process_metrics(proc, metrics)
+		metrics["io_read_megabytes"] = sum(read for read, _ in self.disk_bytes.values()) / (1024 ** 2)
+		metrics["io_write_megabytes"] = sum(written for _, written in self.disk_bytes.values()) / (1024 ** 2)
 
 		# Compute percentages using the configured maximums, psutil summing one per-core percentage per process
 		if self.max_cpu_count > 0:
@@ -248,7 +253,10 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 
 		current_pids: set[int] = {proc.pid for proc in current_procs}
 		for pid in [pid for pid in self.processes if pid not in current_pids]:
-			del self.processes[pid]
+			ended: psutil.Process = self.processes.pop(pid)
+			# Linux adds what a child read and wrote to its parent's count when it ends, and Windows drops it
+			if sys.platform != "win32":
+				self.disk_bytes.pop(ended, None)
 
 		for proc in current_procs:
 			with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
@@ -257,8 +265,7 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 					self.processes[proc.pid] = proc
 		return list(self.processes.values())
 
-	@staticmethod
-	def add_process_metrics(proc: psutil.Process, metrics: dict[str, float]) -> None:
+	def add_process_metrics(self, proc: psutil.Process, metrics: dict[str, float]) -> None:
 		""" Add one process's usage to the running totals, leaving out what the platform or its permissions withhold. """
 		metrics["cpu_usage_percentage"] += proc.cpu_percent()
 		mem = proc.memory_info()
@@ -277,8 +284,7 @@ class ProcessMetricsMonitor(AbstractBothContextManager["ProcessMetricsMonitor"])
 				metrics["num_fds"] += proc.num_fds()
 		with suppress(psutil.AccessDenied, AttributeError):
 			io = proc.io_counters()
-			metrics["io_read_megabytes"] += io.read_bytes / (1024 ** 2)
-			metrics["io_write_megabytes"] += io.write_bytes / (1024 ** 2)
+			self.disk_bytes[proc] = io.read_bytes, io.write_bytes
 
 	def aggregate(self, samples: list[dict[str, float]]) -> dict[str, float]:
 		""" Average the collected samples.

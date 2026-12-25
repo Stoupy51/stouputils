@@ -53,21 +53,17 @@ def remove_ansi(text: str, pattern: str = r'\x1b\[[0-?]*[ -/]*[@-~]') -> str:
 	return re.sub(pattern, '', text)
 
 def is_same_print(*args: Any, **kwargs: Any) -> bool:
-	""" Checks if the current print call is the same as the previous one. """
-	try:
-		if PrintMemory.previous_args_kwards == (args, kwargs):
-			PrintMemory.nb_values += 1
-			return True
-	except Exception:  # noqa: BLE001 # comparing complex objects may raise anything, and falls back to their text
-		# Comparison failed (e.g., comparing DataFrames or other complex objects)
-		# Use str() for comparison instead
-		current_str: str = str((args, kwargs))
-		previous_str: str = str(PrintMemory.previous_args_kwards)
-		if previous_str == current_str:
-			PrintMemory.nb_values += 1
-			return True
-	# Else, update previous args and reset counter
-	PrintMemory.previous_args_kwards = (args, kwargs)
+	""" Checks if the current print call shows the same text as the previous one.
+
+	>>> values = [1]
+	>>> is_same_print(values), is_same_print(values), values.append(2), is_same_print(values)
+	(False, True, None, False)
+	"""
+	shown: tuple[str, ...] = (*map(str, args), str(kwargs))
+	if shown == PrintMemory.previous_args_kwards:
+		PrintMemory.nb_values += 1
+		return True
+	PrintMemory.previous_args_kwards = shown
 	PrintMemory.nb_values = 1
 	return False
 

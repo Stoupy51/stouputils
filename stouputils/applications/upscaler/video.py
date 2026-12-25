@@ -45,17 +45,18 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import suppress
+from fractions import Fraction
 from typing import Literal
 
 from PIL import Image
 
 from ...installer import check_executable
 from ...io.path import clean_path
-from ...parallel import multithreading
 from ...print.message import debug, error, info, warning
 from ...print.progress_tqdm import progress_bar
 from .config import FFMPEG_RELEASES, YOUTUBE_BITRATE_RECOMMENDATIONS, Config
-from .image import convert_frame, get_all_files, upscale_folder
+from .image import convert_frames, get_all_files, get_not_upscaled, upscale_folder
 
 
 # Functions
@@ -156,17 +157,11 @@ def upscale_video(video_file: str, input_folder: str, progress_folder: str, outp
 			is_partially_processed = False
 
 	# If the video is not partially processed, extract frames
-	if not is_partially_processed:
-		debug(f"Extracting frames from '{video_file}'...")
-
-		# Extract frames using ffmpeg
-		command: list[str] = [Config.FFMPEG_EXECUTABLE, "-i", input_path, f"{p_extracted_path}/%09d.png"]
-		subprocess.run(command, capture_output = True, check=False)
+	if not is_partially_processed and not extract_frames(input_path, p_extracted_path):
+		return
 
 	# Convert all frames to JPG format
-	frames_to_convert: list[str] = get_all_files(p_extracted_path, ".png")
-	if frames_to_convert:
-		multithreading(convert_frame, frames_to_convert, desc="Converting frames to JPG format")
+	convert_frames(p_extracted_path)
 
 
 	## Step 2: Upscale the frames
@@ -181,29 +176,63 @@ def upscale_video(video_file: str, input_folder: str, progress_folder: str, outp
 		upscale_ratio: int = resolve_upscale_ratio(all_frames[0], upscaled_frames[0] if upscaled_frames else None)
 		upscale_folder(p_extracted_path, p_upscaled_path, upscale_ratio, slightly_faster_mode=Config.SLIGHTLY_FASTER_MODE)
 
+	# A video made without some of its frames would be cut at the first one missing
+	missing_frames: list[str] = get_not_upscaled(p_extracted_path, p_upscaled_path)
+	if missing_frames:
+		warning(f"{len(missing_frames)} frames of '{video_file}' could not be upscaled, process it again to resume from there.")
+		return
+
 	## Step 3: Convert the upscaled frames to a video
-	# Get the video bitrate
-	if Config.VIDEO_FINAL_BITRATE == -1:
-		upscaled_frame: str = get_all_files(p_upscaled_path, ".jpg")[0]
-		with Image.open(upscaled_frame) as img:
-			upscaled_size: tuple[int, int] = img.size
-		video_bitrate: int = get_recommended_bitrate(upscaled_size)
-	else:
-		video_bitrate: int = Config.VIDEO_FINAL_BITRATE
-
 	original_framerate: str = probe_framerate(input_path, video_file)
+	video_bitrate: int = Config.VIDEO_FINAL_BITRATE
+	if video_bitrate == -1:
+		with Image.open(get_all_files(p_upscaled_path, ".jpg")[0]) as img:
+			video_bitrate = get_recommended_bitrate(img.size, max(1, round(Fraction(original_framerate))))
 
-	# Prepare the command to convert the upscaled frames to a video
-	subprocess.run([
+	# The video takes its name once complete, as one cut short would pass for processed the next time
+	unfinished_path: str = f"{output_folder}/.{video_file}"
+	encoding = subprocess.run([
 		Config.FFMPEG_EXECUTABLE,
 		"-framerate", original_framerate,    # Use the original video's framerate for input frames
-		"-i", f"{p_upscaled_path}/%09d.jpg", # Use p_upscaled_path, not upscaled_path
+		"-i", numbered_frames(p_upscaled_path, ".jpg"),
 		"-i", input_path,                    # Input video for sound and metadata
 		"-b:v", f"{video_bitrate}k",         # Set the video bitrate (in kbps)
 		*Config.FFMPEG_ARGS,                 # Additional arguments from the config
 		"-r", original_framerate,            # Set the *output* video framerate
-		output_path,                         # Output video
+		unfinished_path,
 	], check=False)
+	if encoding.returncode == 0:
+		os.replace(unfinished_path, output_path)
+		return
+	with suppress(FileNotFoundError):
+		os.remove(unfinished_path)
+	warning(f"FFmpeg could not make '{video_file}', whose upscaled frames are kept in '{p_upscaled_path}'.")
+
+
+def extract_frames(input_path: str, frames_path: str) -> bool:
+	""" Write every frame of a video in a folder, emptied first, as PNG images without transparency since they become JPG.
+
+	Returns:
+		Whether the video could be read whole.
+	"""
+	debug(f"Extracting frames from '{input_path}'...")
+	shutil.rmtree(frames_path)
+	os.makedirs(frames_path)
+
+	command: list[str] = [Config.FFMPEG_EXECUTABLE, "-i", input_path, "-pix_fmt", "rgb24", numbered_frames(frames_path, ".png")]
+	extraction = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace", check=False)
+	if extraction.returncode != 0:
+		warning(f"FFmpeg could not read '{input_path}', which is left out:\n{extraction.stderr[-500:]}")
+	return extraction.returncode == 0
+
+
+def numbered_frames(folder: str, extension: str) -> str:
+	""" Pattern of the frames of a folder, as FFmpeg reads it.
+
+	>>> numbered_frames("progress/100% real.mp4", ".png")
+	'progress/100%% real.mp4/%09d.png'
+	"""
+	return f"{folder.replace('%', '%%')}/%09d{extension}"
 
 
 def resolve_upscale_ratio(extracted_frame: str, upscaled_frame: str | None) -> int:

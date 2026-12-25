@@ -49,15 +49,17 @@ class FdCapture:
 
 	Args:
 		file:          Log file receiving the text.
+		fds:           Descriptors to copy, 1 for stdout and 2 for stderr.
 		strip_colors:  Whether the log receives the text without ANSI colors.
 		ignore_lineup: Whether the log receives what a terminal ends up showing, see :class:`~stouputils.print.LineState`.
 	"""
-	def __init__(self, file: IO[Any], *, strip_colors: bool, ignore_lineup: bool) -> None:
+	def __init__(self, file: IO[Any], fds: list[int], *, strip_colors: bool, ignore_lineup: bool) -> None:
 		self.file: IO[Any] = file
+		self.fds: list[int] = fds
 		self.strip_colors: bool = strip_colors
 		self.ignore_lineup: bool = ignore_lineup
 		self.channels: list[FdChannel] = []
-		""" The two redirected descriptors, empty while not capturing """
+		""" The redirected descriptors, empty while not capturing """
 		self.thread: threading.Thread | None = None
 		""" Thread copying what the descriptors receive """
 
@@ -79,7 +81,7 @@ class FdCapture:
 	def start(self) -> None:
 		""" Point stdout and stderr at the reader thread. """
 		flush_all()
-		self.channels = [self.redirect(fd) for fd in (1, 2)]
+		self.channels = [self.redirect(fd) for fd in self.fds]
 		self.thread = threading.Thread(target=self.copy_forever, name="stouputils-fd-capture", daemon=True)
 		self.thread.start()
 

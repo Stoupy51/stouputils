@@ -11,7 +11,12 @@ from typing import IO, Any
 
 from ..io.utils import safe_close
 
+# Constants
+END_OF_OUTPUT: bytes = b"\0end of output\0"
+""" Message that stops the listener, after everything sent before it. """
 
+
+# Classes
 class PipeWriter:
 	""" A line-buffered writer sending each finished line, and whatever a flush finds, to a multiprocessing Connection.
 
@@ -132,6 +137,8 @@ class CaptureOutput:
 					try:
 						data: bytes = self.read_conn.recv_bytes()
 					except (EOFError, OSError, BrokenPipeError):
+						data = END_OF_OUTPUT
+					if data == END_OF_OUTPUT:
 						_handle_buffer()
 						break
 
@@ -153,14 +160,17 @@ class CaptureOutput:
 		self._thread.start()
 
 	def join_listener(self, timeout: float | None = None) -> None:
-		""" Wait for the listener thread to finish (until EOF). """
-		if self._thread is None:
+		""" Wait for the listener thread to write what it received so far, once the processes writing to it are done.
+
+		It is told where to stop, since a process killed as it started may leave the pipe open for good on Windows.
+		"""
+		listener = self._thread
+		if listener is None:
 			safe_close(self.read_conn)
 			self.read_fd = -1
 			return
-		self._thread.join(timeout)
-
-		# If thread finished, ensure read fd is closed and clear thread
-		if self._thread and not self._thread.is_alive():
-			self._thread = None
+		with suppress(OSError):
+			self.write_conn.send_bytes(END_OF_OUTPUT)
+		self.parent_close_write()
+		listener.join(timeout)
 

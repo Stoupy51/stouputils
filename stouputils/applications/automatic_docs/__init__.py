@@ -80,6 +80,7 @@ from .common import (
 	generate_version_selector as generate_version_selector,
 	get_versions_from_github as get_versions_from_github,
 	keep_recent_patches as keep_recent_patches,
+	remove_folder as remove_folder,
 )
 from .docstring import (
 	DIRECTIVE_PATTERN as DIRECTIVE_PATTERN,

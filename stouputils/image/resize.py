@@ -50,6 +50,8 @@ def image_resize[T: "Image.Image | NDArray[np.number]"](
 	>>> pil_image: Image.Image = Image.new('RGB', (200, 100))
 	>>> image_resize(pil_image, 50).size
 	(50, 25)
+	>>> [image_resize(Image.new("L", (width, 1)), 512).size for width in (100, 107, 1000)]
+	[(512, 5), (512, 4), (512, 1)]
 	>>> # Test with different return types
 	>>> resized_array = image_resize(array, 50, return_type=np.ndarray)
 	>>> isinstance(resized_array, np.ndarray)
@@ -85,12 +87,9 @@ def image_resize[T: "Image.Image | NDArray[np.number]"](
 		# Determine which dimension to use for scaling based on min_or_max function
 		max_dimension: int = min_or_max(width, height)
 
-		# Calculate scaling factor
-		scale: float = max_result_size / max_dimension
-
-		# Calculate new dimensions while preserving aspect ratio
-		new_width: int = int(width * scale)
-		new_height: int = int(height * scale)
+		# Calculate new dimensions while preserving aspect ratio, in integers since a float may end just under the exact size
+		new_width: int = max(1, width * max_result_size // max_dimension)
+		new_height: int = max(1, height * max_result_size // max_dimension)
 
 		# Resize the image with the calculated dimensions
 		new_image: Image.Image = pil_image.resize((new_width, new_height), resampling)

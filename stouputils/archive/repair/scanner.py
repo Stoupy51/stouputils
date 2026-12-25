@@ -12,6 +12,7 @@ __lazy_modules__ = ALWAYS_LAZY
 import bisect
 import struct
 import zlib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import ClassVar
 
@@ -30,6 +31,19 @@ class LocalHeader:
 	""" Entry name as decoded from the header. """
 	data_start: int
 	""" Offset of the first compressed byte, right after the name and extra fields. """
+	crc: int | None
+	""" Checksum of the content, None when the header leaves it to a record after the content. """
+
+@dataclass(frozen=True)
+class RecoveredContent:
+	""" Content of an entry, once decompressed. """
+	content: bytes
+	end: int
+	""" Offset right after the compressed content. """
+	complete: bool
+	""" Whether the compressed content told where it ends, which only a deflated one does. """
+	intact: bool
+	""" Whether it is the content that was archived, neither cut short nor altered. """
 
 @dataclass(frozen=True)
 class CentralEntry:
@@ -42,6 +56,8 @@ class CentralEntry:
 	""" Compressed size announced by the directory. """
 	local_offset: int
 	""" Announced offset of the matching local header, used as a hint only. """
+	crc: int
+	""" Checksum of the content. """
 
 # Only __post_init__ writes a field, once, to index the signatures of the archive it just read
 @dataclass
@@ -67,6 +83,8 @@ class ZipScanner:
 	""" Size of a central directory entry, before its variable length name, extra and comment fields. """
 	UTF8_NAME_FLAG: ClassVar[int] = 0x0800
 	""" General purpose bit telling that the entry name is utf-8 encoded instead of cp437. """
+	LATE_CHECKSUM_FLAG: ClassVar[int] = 0x0008
+	""" General purpose bit telling that the checksum and the sizes come after the content, their fields being zero. """
 	SEARCH_BACKWARD: ClassVar[int] = 32
 	""" How far before a broken offset hint a local header is looked for. """
 	SEARCH_FORWARD: ClassVar[int] = 8192
@@ -201,7 +219,7 @@ class ZipScanner:
 
 		try:
 			(
-				_sig, _ver, flags, method, _mtime, _mdate, _crc, csize, _usize, name_len, extra_len,
+				_sig, _ver, flags, method, _mtime, _mdate, crc, csize, _usize, name_len, extra_len,
 			) = struct.unpack("<4s5H3L2H", self.data[offset:offset + self.LOCAL_HEADER_SIZE])
 		except struct.error:
 			return None
@@ -218,64 +236,56 @@ class ZipScanner:
 			flags=int(flags),
 			name=self.decode_name(self.data[name_start:name_end], int(flags)),
 			data_start=extra_end,
+			crc=None if flags & self.LATE_CHECKSUM_FLAG else int(crc),
 		)
 
-	def decode_range(self, method: int, data_start: int, end: int) -> tuple[bytes, int] | None:
+	def decode_range(self, method: int, data_start: int, end: int, crc: int | None) -> RecoveredContent | None:
 		""" Decompress a candidate byte range.
 
 		Args:
 			method:     Compression method, 0 for stored and 8 for deflated
 			data_start: Offset of the first compressed byte
 			end:        Offset where the compressed stream is assumed to end
+			crc:        Checksum the content should have, None when it is unknown
 		Returns:
-			Content and offset right after it, or None when it does not decode
+			Content of the range, or None when it does not decode
 		"""
 		compressed: bytes = self.data[data_start:end]
-		try:
-			if method == 0:
-				return compressed, end
-
-			if method == 8:
-				decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
-				content: bytes = decompressor.decompress(compressed) + decompressor.flush()
-				used: int = len(compressed) - len(decompressor.unused_data)
-				if used > 0:
-					return content, data_start + used
-				return content, end
-		except Exception:  # noqa: BLE001 # a damaged archive may raise anything as it is parsed
+		if method == 0:
+			return RecoveredContent(compressed, end, complete=False, intact=crc in (None, zlib.crc32(compressed)))
+		if method != 8:
 			return None
 
-		return None
+		decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
+		try:
+			content: bytes = decompressor.decompress(compressed) + decompressor.flush()
+		except zlib.error:
+			return None
+		intact: bool = decompressor.eof and crc in (None, zlib.crc32(content))
+		return RecoveredContent(content, end - len(decompressor.unused_data), complete=decompressor.eof, intact=intact)
 
-	def extract_content(self, method: int, data_start: int, size_hint: int | None) -> tuple[bytes, int] | None:
-		""" Decompress an entry, trying the announced size first and then guessed ends.
+	def extract_content(self, method: int, data_start: int, size_hints: Iterable[int], crc: int | None) -> RecoveredContent | None:
+		""" Decompress an entry, trying the announced sizes first and then guessed ends, until one gives the whole content.
 
 		Args:
 			method:     Compression method, 0 for stored and 8 for deflated
 			data_start: Offset of the first compressed byte
-			size_hint:  Compressed size announced by a header, when there is one
+			size_hints: Compressed sizes announced by the headers
+			crc:        Checksum the content should have, None when it is unknown
 		Returns:
-			Content and offset right after it, or None when nothing decodes
+			The whole content, else the first that decodes, None when nothing does
 		"""
-		if data_start < 0 or data_start > self.size:
-			return None
-
-		ends: list[int] = []
-		if size_hint is not None and size_hint >= 0 and data_start + size_hint <= self.size:
-			ends.append(data_start + size_hint)
-
-		next_signature: int = self.next_signature(data_start)
-		if next_signature > data_start:
-			ends.append(next_signature)
-		if next_signature != self.size:
+		ends: list[int] = [data_start + size for size in size_hints] + [self.next_signature(data_start)]
+		if method == 8:
 			ends.append(self.size)
 
-		for end in ends:
-			content = self.decode_range(method, data_start, end)
-			if content is not None:
-				return content
-
-		return None
+		first: RecoveredContent | None = None
+		for end in dict.fromkeys(ends):
+			found: RecoveredContent | None = self.decode_range(method, data_start, end, crc) if end <= self.size else None
+			if found is not None and (found.intact or found.complete):
+				return found
+			first = first or found
+		return first
 
 	def central_entries(self) -> list[CentralEntry]:
 		""" Read every readable central directory entry.
@@ -291,7 +301,7 @@ class ZipScanner:
 
 			try:
 				(
-					_sig, _ver_made, _ver_needed, flags, method, _mtime, _mdate, _crc, csize, _usize,
+					_sig, _ver_made, _ver_needed, flags, method, _mtime, _mdate, crc, csize, _usize,
 					name_len, extra_len, comment_len, _disk_start, _int_attr, _ext_attr, local_offset,
 				) = struct.unpack("<4s6H3L5H2L", self.data[idx:idx + self.CENTRAL_HEADER_SIZE])
 			except struct.error:
@@ -310,6 +320,7 @@ class ZipScanner:
 				method=int(method),
 				csize=int(csize),
 				local_offset=int(local_offset),
+				crc=int(crc),
 			))
 			idx = block_end
 

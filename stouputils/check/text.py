@@ -8,6 +8,7 @@ __lazy_modules__ = ALWAYS_LAZY
 # Imports
 import re
 from collections.abc import Iterable, Iterator
+from io import StringIO
 
 from .rules import CheckConfig, Violation
 
@@ -21,6 +22,15 @@ CODE_FENCE: re.Pattern[str] = re.compile(r"\s*(?:```|~~~)")
 """ Line opening or closing a fenced code block of a Markdown file. """
 
 # Functions
+def file_lines(text: str) -> list[str]:
+	""" The lines of a file as Python and editors number them, while ``str.splitlines`` also counts what follows a form feed.
+
+	>>> file_lines("a\\r\\nb\\x0cc\\n"), "a\\r\\nb\\x0cc\\n".splitlines()
+	(['a', 'b\\x0cc'], ['a', 'b', 'c'])
+	"""
+	return [line.removesuffix("\n") for line in StringIO(text, newline=None)]
+
+
 def text_errors(suffix: str, text: str, config: CheckConfig) -> Iterator[Violation]:
 	""" Violations of the rules on the text of a file, by its suffix: the length of a ``.py``, the history words of a ``.md``.
 
@@ -32,7 +42,7 @@ def text_errors(suffix: str, text: str, config: CheckConfig) -> Iterator[Violati
 	>>> [(v.line, v.rule) for v in text_errors(".md", "# Title\\n\\nIt is no longer used.\\n", config)]
 	[(3, 'narrative-words')]
 	"""
-	if suffix == ".py" and (lines := len(text.rstrip("\r\n").splitlines())) > config.file_max_lines:
+	if suffix == ".py" and (lines := len(file_lines(text.rstrip("\r\n")))) > config.file_max_lines:
 		yield Violation(1, "long-file", f"{lines} lines, the limit is {config.file_max_lines}, split it by what each part does")
 	if suffix == ".md":
 		yield from narrative_errors(markdown_prose(text))
@@ -45,7 +55,7 @@ def markdown_prose(text: str) -> Iterator[tuple[int, str]]:
 	[(1, 'one'), (5, 'two')]
 	"""
 	fenced: bool = False
-	for number, line in enumerate(text.splitlines(), start=1):
+	for number, line in enumerate(file_lines(text), start=1):
 		if CODE_FENCE.match(line):
 			fenced = not fenced
 		elif not fenced:

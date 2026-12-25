@@ -12,7 +12,6 @@ __lazy_modules__ = ALWAYS_LAZY
 import os
 from typing import Any
 
-from ....io.json import json_dump
 from ....io.path import clean_path
 from .forges import get_edit_url, get_source_url
 from .theming import DEFAULT_DARK_STYLE, DEFAULT_LIGHT_STYLE, get_theme_options
@@ -25,11 +24,11 @@ def python_literal(value: dict[str, Any]) -> str:
 	Args:
 		value: Mapping to render
 	Returns:
-		The literal, with JSON booleans translated back to Python ones
-	>>> python_literal({"a": True, "b": False})
-	'{\\n\\t"a": True,\\n\\t"b": False\\n}\\n'
+		The literal, with one entry per line
+	>>> python_literal({"a": True, "b": {"repo": "truecolor"}})
+	"{\\n\\t'a': True,\\n\\t'b': {'repo': 'truecolor'},\\n}\\n"
 	"""
-	return json_dump(value, max_level=1).replace("true", "True").replace("false", "False")
+	return "{\n" + "".join(f"\t{key!r}: {item!r},\n" for key, item in value.items()) + "}\n"
 
 
 def get_sphinx_conf_content(
@@ -101,9 +100,9 @@ from typing import Any
 sys.path.insert(0, "{parent_of_project_dir}")
 
 # Project information
-project: str = "{project}"
-copyright: str = "{copyright}"
-author: str = "{author}"
+project: str = {project!r}
+copyright: str = {copyright!r}
+author: str = {author!r}
 release: str = "{current_version}"
 
 # General configuration
@@ -161,7 +160,7 @@ html_theme: str = "{html_theme}"
 html_static_path: list[str] = ["_static"]
 html_css_files: list[str] = ["custom.css"]
 html_logo: str = "{html_logo}"
-html_title: str = "{project}"
+html_title: str = {project!r}
 html_favicon: str = "{html_favicon}"
 
 # Syntax highlighting, one palette per colour mode
@@ -203,7 +202,7 @@ autodoc_default_options: dict[str, bool | str] = {{
 	"members": True,
 	"member-order": "bysource",
 	"special-members": False,
-	"undoc-members": False,
+	"undoc-members": {not skip_undocumented},
 	"private-members": False,
 	"show-inheritance": True,
 	"ignore-module-all": True,

@@ -10,6 +10,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import os
+import shutil
 from collections import defaultdict
 from collections.abc import Callable
 
@@ -21,6 +22,12 @@ from ...print.message import info
 
 
 # Functions
+def remove_folder(path: str) -> None:
+	""" Remove a folder with all it holds, if there is one. """
+	if os.path.exists(path):
+		shutil.rmtree(path)
+
+
 def check_base_dependencies() -> None:
 	""" Check for each auto-docs requirement if it is installed.
 
@@ -67,12 +74,12 @@ def get_versions_from_github(github_user: str, github_repo: str, recent_minor_ve
 	"""
 	import requests
 	try:
-		response = requests.get(f"https://api.github.com/repos/{github_user}/{github_repo}/contents?ref=gh-pages")
+		response = requests.get(f"https://api.github.com/repos/{github_user}/{github_repo}/contents?ref=gh-pages", timeout=30)
 		if response.status_code != 200:
 			return []
 		contents: list[dict[str, str]] = response.json()
 		all_versions: list[str] = sorted(
-			[d["name"].replace("v", "") for d in contents if d["type"] == "dir" and d["name"].startswith("v")],
+			[d["name"].removeprefix("v") for d in contents if d["type"] == "dir" and d["name"].startswith("v")],
 			key=version_to_float,
 			reverse=True,
 		)

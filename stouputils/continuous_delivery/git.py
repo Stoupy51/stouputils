@@ -32,11 +32,18 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-from ..decorators import handle_error
 from ..io.path import super_open
 from ..parallel.subprocess import kill_process_tree
 from ..print.message import info, progress, warning
-from .cd_utils import clean_version, format_changelog, version_to_float
+from .cd_utils import format_changelog, tag_sort_key
+
+# Constants
+REMOTE_ADDRESSES: tuple[re.Pattern[str], ...] = (
+	re.compile(r"git@([^:/]+):(.+?)(?:\.git)?/?$"),
+	re.compile(r"ssh://(?:[^/@]*@)?([^:/]+)(?::\d+)?/(.+?)(?:\.git)?/?$"),
+	re.compile(r"https?://(?:[^/]*@)?([^/]+)/(.+?)(?:\.git)?/?$"),
+)
+""" The shapes a remote's address has, each one capturing the host then the path of the repository's web page. """
 
 
 def run_git_command(args: list[str], cwd: str | Path | None = None, timeout: float | None = None) -> str:
@@ -84,22 +91,12 @@ def get_local_tags(cwd: str | None = None) -> list[tuple[str, str]]:
 		List of (tag_name, commit_sha) tuples, sorted by version (newest first)
 	"""
 	try:
-		output: str = run_git_command(["tag", "--format=%(refname:short) %(objectname:short)"], cwd=cwd)
+		# The second name is the commit an annotated tag leads to, empty for a lightweight one, whose object is the commit
+		output: str = run_git_command(["tag", "--format=%(refname:short) %(*objectname:short) %(objectname:short)"], cwd=cwd)
 	except RuntimeError:
 		return []
-	if not output:
-		return []
-
-	tags: list[tuple[str, str]] = []
-	for line in output.split("\n"):
-		if line.strip():
-			parts = line.strip().split(" ", 1)
-			if len(parts) == 2:
-				tags.append((parts[0], parts[1]))
-
-	# Sort by version (newest first)
-	tags.sort(key=lambda x: version_to_float(x[0], error=False) or 0, reverse=True)
-	return tags
+	tags: list[tuple[str, str]] = [(parts[0], parts[1]) for line in output.splitlines() if (parts := line.split())]
+	return sorted(tags, key=lambda tag: tag_sort_key(tag[0]), reverse=True)
 
 
 def get_latest_tag(cwd: str | None = None, exclude_version: str | None = None) -> tuple[str, str] | tuple[None, None]:
@@ -115,8 +112,7 @@ def get_latest_tag(cwd: str | None = None, exclude_version: str | None = None) -
 
 	# Exclude specified version if provided
 	if exclude_version:
-		clean_exclude: str = clean_version(exclude_version, keep="ab")
-		tags = [t for t in tags if clean_version(t[0], keep="ab") != clean_exclude]
+		tags = [t for t in tags if t[0].removeprefix("v") != exclude_version.removeprefix("v")]
 
 	if not tags:
 		return None, None
@@ -131,49 +127,31 @@ def get_commits_since_tag(tag: str, cwd: str | None = None) -> list[tuple[str, s
 		cwd: Working directory for the git command
 	Returns:
 		List of (sha, message) tuples
+	Raises:
+		:py:exc:`RuntimeError`: If the repository has no such tag
 	"""
-	try:
-		# Get commits from tag to HEAD
-		output: str = run_git_command(
-			["log", f"{tag}..HEAD", "--format=%H%x00%s%x00%b%x1E"],
-			cwd=cwd
-		)
-		return parse_commit_log(output)
-	except RuntimeError as e:
-		warning(f"Failed to get commits since tag '{tag}': {e}")
-		return []
+	return parse_commit_log(run_git_command(["log", f"{tag}..HEAD", "--format=%H%x00%s%x00%b%x1E"], cwd=cwd))
 
 
 def get_commits_since_date(date_str: str, cwd: str | None = None) -> list[tuple[str, str]]:
 	""" Get all commits since a specific date.
 
 	Args:
-		date_str: Date string (supports multiple formats via dateutil)
+		date_str: Date string, the day before the month in 05/01/2026 (supports more formats when dateutil is installed)
 		cwd:      Working directory for the git command
 	Returns:
 		List of (sha, message) tuples
 	"""
-	# Parse the date using dateutil for flexibility
+	# The formats known without dateutil come first, so that a date means the same day whether it is installed or not
 	try:
-		from dateutil import parser as date_parser
-		parsed_date = date_parser.parse(date_str)
-		# Format as ISO 8601 for git
-		iso_date: str = parsed_date.strftime("%Y-%m-%dT%H:%M:%S")
-	except ImportError:
-		# Fallback: try common formats manually
 		iso_date: str = parse_date_fallback(date_str)
-	except Exception as e:
-		raise ValueError(f"Could not parse date '{date_str}': {e}") from e
-
-	try:
-		output: str = run_git_command(
-			["log", f"--since={iso_date}", "--format=%H%x00%s%x00%b%x1E"],
-			cwd=cwd
-		)
-		return parse_commit_log(output)
-	except RuntimeError as e:
-		warning(f"Failed to get commits since date '{date_str}': {e}")
-		return []
+	except ValueError as unknown_format:
+		try:
+			from dateutil import parser as date_parser
+			iso_date = date_parser.parse(date_str).strftime("%Y-%m-%dT%H:%M:%S")
+		except Exception as e:
+			raise unknown_format from e
+	return parse_commit_log(run_git_command(["log", f"--since={iso_date}", "--format=%H%x00%s%x00%b%x1E"], cwd=cwd))
 
 
 def get_commits_since_commit(commit_sha: str, cwd: str | None = None) -> list[tuple[str, str]]:
@@ -184,16 +162,10 @@ def get_commits_since_commit(commit_sha: str, cwd: str | None = None) -> list[tu
 		cwd:        Working directory for the git command
 	Returns:
 		List of (sha, message) tuples
+	Raises:
+		:py:exc:`RuntimeError`: If the repository has no such commit
 	"""
-	try:
-		output = run_git_command(
-			["log", f"{commit_sha}..HEAD", "--format=%H%x00%s%x00%b%x1E"],
-			cwd=cwd
-		)
-		return parse_commit_log(output)
-	except RuntimeError as e:
-		warning(f"Failed to get commits since commit '{commit_sha}': {e}")
-		return []
+	return parse_commit_log(run_git_command(["log", f"{commit_sha}..HEAD", "--format=%H%x00%s%x00%b%x1E"], cwd=cwd))
 
 
 def parse_date_fallback(date_str: str) -> str:
@@ -290,9 +262,9 @@ def parse_remote_url(remote_url: str) -> tuple[str, str, str] | None:
 
 	Supports:
 	- SSH format: git@github.com:user/repo.git
-	- SSH format: git@gitlab.example.com:group/repo.git
+	- SSH format: ssh://git@gitlab.example.com:2222/group/repo.git
 	- HTTPS format: https://github.com/user/repo.git
-	- HTTPS format: https://gitlab.example.com/group/repo.git
+	- HTTPS format: https://user:token@gitlab.example.com/group/repo.git, whose user and token are left out
 
 	Args:
 		remote_url: Git remote URL
@@ -312,27 +284,17 @@ def parse_remote_url(remote_url: str) -> tuple[str, str, str] | None:
 	('gitlab', 'https://gitlab.company.com/team/repo', 'team/repo')
 	>>> parse_remote_url("git@custom-server.com:user/repo.git")
 	('gitlab', 'https://custom-server.com/user/repo', 'user/repo')
+	>>> parse_remote_url("https://user:token@github.com/Stoupy51/stouputils.git")
+	('github', 'https://github.com/Stoupy51/stouputils', 'Stoupy51/stouputils')
+	>>> parse_remote_url("ssh://git@gitlab.example.com:2222/group/project.git")
+	('gitlab', 'https://gitlab.example.com/group/project', 'group/project')
 	>>> parse_remote_url("invalid-url") is None
 	True
 	"""
-	# SSH format: git@host:path.git
-	ssh_match = re.match(r"git@([^:]+):(.+?)(?:\.git)?$", remote_url)
-	if ssh_match:
-		host = ssh_match.group(1)
-		path = ssh_match.group(2)
-		host_type = detect_host_type(host)
-		base_url = f"https://{host}/{path}"
-		return host_type, base_url, path
-
-	# HTTPS format: https://host/path.git
-	https_match = re.match(r"https?://([^/]+)/(.+?)(?:\.git)?$", remote_url)
-	if https_match:
-		host = https_match.group(1)
-		path = https_match.group(2)
-		host_type = detect_host_type(host)
-		base_url = f"https://{host}/{path}"
-		return host_type, base_url, path
-
+	for shape in REMOTE_ADDRESSES:
+		if address := shape.match(remote_url):
+			host, path = address.groups()
+			return detect_host_type(host), f"https://{host}/{path}", path
 	return None
 
 
@@ -435,36 +397,36 @@ def generate_local_changelog(
 def local_commits(mode: str, value: str | None, cwd: str | None) -> tuple[list[tuple[str, str]], str | None]:
 	""" The commits a local changelog covers, and the git ref its comparison link starts from.
 
+	Messages go to the standard error, as the changelog itself is often redirected to a file.
+
 	Args:
 		mode:  "tag", "date" or "commit".
 		value: Tag name, date or commit SHA, the latest tag being used when None in "tag" mode.
 	Returns:
 		The ``(sha, message)`` commits, and the starting tag or commit, None in "date" mode or when the repository has no tag.
 	Raises:
-		ValueError: If the mode is unknown, or its value missing in "date" and "commit" modes.
+		ValueError:   If the mode is unknown, or its value missing in "date" and "commit" modes.
+		RuntimeError: If git does not know the tag or the commit, or the folder is no repository.
 	"""
 	if mode == "tag":
 		tag_name: str | None = value or get_latest_tag(cwd=cwd)[0]
 		if tag_name:
 			commits: list[tuple[str, str]] = get_commits_since_tag(tag_name, cwd=cwd)
-			progress(f"Found {len(commits)} commits since tag '{tag_name}'")
+			progress(f"Found {len(commits)} commits since tag '{tag_name}'", file=sys.stderr)
 			return commits, tag_name
-		info("No tags found in the repository. Showing all commits.")
-		try:
-			return parse_commit_log(run_git_command(["log", "--format=%H%x00%s%x00%b%x1E"], cwd=cwd)), None
-		except RuntimeError:
-			return [], None
+		info("No tags found in the repository. Showing all commits.", file=sys.stderr)
+		return parse_commit_log(run_git_command(["log", "--format=%H%x00%s%x00%b%x1E"], cwd=cwd)), None
 	if mode == "date":
 		if not value:
 			raise ValueError("Date value is required for 'date' mode")
 		commits = get_commits_since_date(value, cwd=cwd)
-		progress(f"Found {len(commits)} commits since {value}")
+		progress(f"Found {len(commits)} commits since {value}", file=sys.stderr)
 		return commits, None
 	if mode == "commit":
 		if not value:
 			raise ValueError("Commit SHA is required for 'commit' mode")
 		commits = get_commits_since_commit(value, cwd=cwd)
-		progress(f"Found {len(commits)} commits since commit '{value[:7]}'")
+		progress(f"Found {len(commits)} commits since commit '{value[:7]}'", file=sys.stderr)
 		return commits, value
 	raise ValueError(f"Unknown mode: {mode}. Valid modes are: tag, date, commit")
 
@@ -483,13 +445,13 @@ def remote_url_formatters(
 
 	formatters = create_url_formatter(remotes[remote])
 	if not formatters:
-		warning(f"Could not parse remote URL: {remotes[remote]}")
+		# The address itself is not shown, as it may hold an access token
+		warning(f"The address of remote '{remote}' leads to no web page")
 		return None, None
-	info(f"Using remote '{remote}' for commit URLs")
+	info(f"Using remote '{remote}' for commit URLs", file=sys.stderr)
 	return formatters
 
 
-@handle_error(message="Error while generating changelog")
 def changelog_cli() -> None:
 	""" CLI interface for generating changelogs from local git history.
 

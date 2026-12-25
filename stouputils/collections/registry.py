@@ -147,7 +147,7 @@ class Registry[T: Any](dict[str, T]):
 			for dest_key in destinations:
 				if dest_key in self:
 					raise KeyError(f"The name '{dest_key}' is already registered.")
-				self[dest_key] = obj
+			self.update((dest_key, obj) for dest_key in destinations)
 
 			return obj
 

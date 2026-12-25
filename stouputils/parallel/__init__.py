@@ -51,6 +51,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 from .capturer import (
+	END_OF_OUTPUT as END_OF_OUTPUT,
 	CaptureOutput as CaptureOutput,
 	PipeWriter as PipeWriter,
 )
@@ -66,6 +67,7 @@ from .common import (
 	starmap as starmap,
 )
 from .multi import (
+	WorkerState as WorkerState,
 	capture_subprocess_output as capture_subprocess_output,
 	doctest_slow as doctest_slow,
 	doctest_square as doctest_square,
@@ -73,6 +75,7 @@ from .multi import (
 	multithreading as multithreading,
 	process_title_wrapper as process_title_wrapper,
 	run_pool as run_pool,
+	start_worker as start_worker,
 	wrap_for_workers as wrap_for_workers,
 )
 from .subprocess import (

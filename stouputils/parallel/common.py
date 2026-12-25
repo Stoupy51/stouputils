@@ -59,8 +59,8 @@ def set_process_priority(nice_value: int) -> None:
 			handle = kernel32.GetCurrentProcess()
 			kernel32.SetPriorityClass(handle, priority)
 		else:
-			# Unix-like systems
-			os.nice(nice_value)
+			# os.nice() would add the value again at each task a worker runs
+			os.setpriority(os.PRIO_PROCESS, 0, nice_value)
 
 # "Private" function to use starmap using args[0](*args[1])
 def starmap[T, R](args: tuple[Callable[[T], R], list[T]]) -> R:
@@ -188,7 +188,7 @@ def normalize_parallel_params(
 
 	Handles max_workers normalization, verbose flag, handle_parameters call,
 	bar_format color substitution, and smooth_tqdm miniters/mininterval setup.
-	Mutates tqdm_kwargs in place for smooth_tqdm settings.
+	Mutates tqdm_kwargs in place for the total and the smooth_tqdm settings, unless the caller gave them.
 	Returns:
 		(args_list, max_workers_int, verbose, desc, func, bar_format)
 	"""
@@ -219,6 +219,7 @@ def normalize_parallel_params(
 		bar_format = bar_format.replace(Cfg.MAGENTA, color)
 
 	# Setup tqdm kwargs for smooth progress bar if enabled
+	tqdm_kwargs.setdefault("total", len(args_list))
 	if smooth_tqdm:
 		tqdm_kwargs.setdefault("mininterval", 0.0)
 		try:
@@ -247,6 +248,6 @@ def run_sequential(
 	""" Execute func over args sequentially, with optional tqdm progress bar. """
 	if verbose:
 		from tqdm.auto import tqdm
-		return [func(arg) for arg in tqdm(args, total=len(args), desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs)]
+		return [func(arg) for arg in tqdm(args, desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs)]
 	return [func(arg) for arg in args]
 

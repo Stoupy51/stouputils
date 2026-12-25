@@ -126,6 +126,7 @@ from .main import (
 	get_install_path_linux as get_install_path_linux,
 	install_program as install_program,
 	prompt_for_path as prompt_for_path,
+	unzip_programs as unzip_programs,
 )
 from .windows import (
 	add_to_path_windows as add_to_path_windows,

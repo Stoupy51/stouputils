@@ -132,43 +132,9 @@ def simple_cache[T](
 		cache: dict[Any, T] = {}
 		CACHE_CLEARERS.append(cache.clear)
 		if callable(method):
-			key_func: Callable[[tuple[Any, ...], dict[str, Any]], Any] = method
-
-			@safe_wraps(func)
-			def wrapper(*args: Any, **kwargs: Any) -> T:
-				key: Any = key_func(args, kwargs)
-				try:
-					return cache[key]
-				except KeyError:
-					pass
-				result: T = func(*args, **kwargs)
-				cache[key] = result
-				return result
-
-		elif method == "str":
-			@safe_wraps(func)
-			def wrapper(*args: Any, **kwargs: Any) -> T:
-				key: str = str(args) if not kwargs else str(args) + str(kwargs)
-				try:
-					return cache[key]
-				except KeyError:
-					pass
-				result: T = func(*args, **kwargs)
-				cache[key] = result
-				return result
-
+			wrapper: Callable[..., T] = cached_by_key(func, cache, method)
 		else:
-			@safe_wraps(func)
-			def wrapper(*args: Any, **kwargs: Any) -> T:
-				key: bytes = pickle_dumps((args, kwargs))
-				try:
-					return cache[key]
-				except KeyError:
-					pass
-				result: T = func(*args, **kwargs)
-				cache[key] = result
-				return result
-
+			wrapper = cached_by_str(func, cache) if method == "str" else cached_by_pickle(func, cache)
 		set_wrapper_name(wrapper, get_wrapper_name("stouputils.decorators.simple_cache", func))
 		return wrapper
 
@@ -176,4 +142,51 @@ def simple_cache[T](
 	if func is None:
 		return decorator
 	return decorator(func)
+
+
+def cached_by_key[T](
+	func: Callable[..., T], cache: dict[Any, T], key_func: Callable[[tuple[Any, ...], dict[str, Any]], Any],
+) -> Callable[..., T]:
+	""" The wrapper of :func:`simple_cache` for a method given as a function. """
+	@safe_wraps(func)
+	def wrapper(*args: Any, **kwargs: Any) -> T:
+		key: Any = key_func(args, kwargs)
+		try:
+			return cache[key]
+		except KeyError:
+			pass
+		result: T = func(*args, **kwargs)
+		cache[key] = result
+		return result
+	return wrapper
+
+
+def cached_by_str[T](func: Callable[..., T], cache: dict[Any, T]) -> Callable[..., T]:
+	""" The wrapper of :func:`simple_cache` for the str method. """
+	@safe_wraps(func)
+	def wrapper(*args: Any, **kwargs: Any) -> T:
+		key: str = str(args) if not kwargs else str(args) + str(kwargs)
+		try:
+			return cache[key]
+		except KeyError:
+			pass
+		result: T = func(*args, **kwargs)
+		cache[key] = result
+		return result
+	return wrapper
+
+
+def cached_by_pickle[T](func: Callable[..., T], cache: dict[Any, T]) -> Callable[..., T]:
+	""" The wrapper of :func:`simple_cache` for the pickle method. """
+	@safe_wraps(func)
+	def wrapper(*args: Any, **kwargs: Any) -> T:
+		key: bytes = pickle_dumps((args, kwargs))
+		try:
+			return cache[key]
+		except KeyError:
+			pass
+		result: T = func(*args, **kwargs)
+		cache[key] = result
+		return result
+	return wrapper
 

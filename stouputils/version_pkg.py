@@ -23,6 +23,7 @@ from .lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import re
 import sys
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -38,6 +39,8 @@ class VersionPrinter:
 	'msgspec'
 	>>> VersionPrinter.dependency_name('numpy; python_version >= "3.14"')
 	'numpy'
+	>>> VersionPrinter.dependency_name('uv-build~=0.13'), VersionPrinter.dependency_name('tool @ https://example.org/tool.zip')
+	('uv-build', 'tool')
 	"""
 	main_package: str = "stouputils"
 	""" Package the report starts from. """
@@ -74,10 +77,7 @@ class VersionPrinter:
 		Returns:
 			Name of the required package, ex: "msgspec"
 		"""
-		name: str = requirement
-		for separator in (">", "<", "=", "[", ";"):
-			name = name.split(separator)[0]
-		return name.strip()
+		return re.split(r"[^\w.-]", requirement, maxsplit=1)[0]
 
 	@classmethod
 	def dependencies_of(cls, package_name: str, *, with_extras: bool = True) -> list[str]:
@@ -274,10 +274,9 @@ def show_version_cli() -> None:
 				sys.argv.pop(pos + 1)  # Remove depth argument
 		sys.argv.pop(pos)  # Remove the --tree/-t argument
 
-	# Handle specific package argument
-	if len(sys.argv) >= 3 and not sys.argv[2].startswith("-"):
-		return show_version(sys.argv[2], max_depth=max_depth)
-
-	# Else, show default package version
-	return show_version(max_depth=max_depth)
+	# Show the package asked for, stouputils by default
+	package: str = sys.argv[2] if len(sys.argv) >= 3 and not sys.argv[2].startswith("-") else "stouputils"
+	if not VersionPrinter.version_of(package):
+		raise ValueError(f"Package '{package}' is not installed")
+	return show_version(package, max_depth=max_depth)
 

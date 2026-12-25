@@ -56,6 +56,8 @@ def numpy_to_gif(
 		assert array.shape[-1] in (1, 3), (
 			f"For 4D arrays, the last dimension must be 1 or 3 (channels), got shape {array.shape} instead."
 		)
+		if array.shape[-1] == 1:
+			array = array[..., 0]
 
 	# Create directory if needed
 	if mkdir:

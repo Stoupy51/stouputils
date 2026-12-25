@@ -134,8 +134,10 @@ def check_executable(
 	try:
 		result: subprocess.CompletedProcess[str] = subprocess.run(
 			[executable, "-h"],
-			capture_output=True,
-			text=True,  # Decode stdout/stderr as text
+			stdout=subprocess.PIPE,
+			stderr=subprocess.STDOUT,  # FFmpeg gives its version there
+			text=True,
+			errors="replace",
 			check=False # Don't raise exception on non-zero exit code
 		)
 

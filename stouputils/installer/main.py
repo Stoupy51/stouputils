@@ -19,10 +19,12 @@ import shutil
 import tarfile
 import zipfile
 from collections.abc import Callable
+from functools import partial
 from tempfile import TemporaryDirectory
 
 import requests
 
+from ..config import StouputilsConfig as Cfg
 from ..decorators import LogLevels, handle_error
 from ..print.message import debug, info, warning
 from .common import (
@@ -58,19 +60,17 @@ def extract_archive(
 	"""
 	os.makedirs(extraction_path, exist_ok=True)
 
-	# Check if the archive contains a single folder
+	# If all files are in a single root directory, which a tar also lists by itself, without a slash
 	file_list: list[str] = get_file_list_func()
-	root_dirs: set[str] = {item.split('/')[0] + '/' for item in file_list if '/' in item}
-
-	# If all files are in a single root directory
-	if len(root_dirs) == 1 and all(item.startswith(next(iter(root_dirs))) for item in file_list):
+	roots: set[str] = {item.split('/')[0] for item in file_list}
+	if len(roots) == 1 and any('/' in item for item in file_list):
 		# Extract to a temporary location first
 		temp_extract_path: str = os.path.join(temp_dir, "extracted")
 		os.makedirs(temp_extract_path, exist_ok=True)
 		extract_func(temp_extract_path)
 
 		# Move contents from the single folder to the final path
-		single_folder_path: str = os.path.join(temp_extract_path, next(iter(root_dirs)).rstrip('/'))
+		single_folder_path: str = os.path.join(temp_extract_path, roots.pop())
 		for item in os.listdir(single_folder_path):
 			src_path: str = os.path.join(single_folder_path, item)
 			dst_path: str = os.path.join(extraction_path, item)
@@ -83,6 +83,15 @@ def extract_archive(
 		# Normal extraction if not a single folder
 		extract_func(extraction_path)
 		debug(f"Extracted program to '{extraction_path}'")
+
+
+def unzip_programs(archive: zipfile.ZipFile, folder: str) -> None:
+	""" Extract a zip, leaving its programs the right to be run, which the zipfile module drops. """
+	for entry in archive.infolist():
+		path: str = archive.extract(entry, folder)
+		run_rights: int = entry.external_attr >> 16 & 0o111
+		if run_rights and not entry.is_dir():
+			os.chmod(path, os.stat(path).st_mode | run_rights)
 
 
 # Functions
@@ -122,7 +131,7 @@ def get_install_path(
 	platform_str = str(platform_str).lower()
 	if platform_str == "windows":
 		return get_install_path_windows(program_name, ask_global, add_path=add_path, append_to_path=append_to_path)
-	if platform_str == "linux":
+	if platform_str in ("linux", "darwin"):
 		return get_install_path_linux(program_name, ask_global, add_path=add_path, append_to_path=append_to_path)
 	warning(f"Unsupported platform for automatic install path: {platform_str}")
 	return ""
@@ -150,7 +159,7 @@ def add_to_path(install_path: str, platform_str: str = platform.system()) -> boo
 	platform_str = str(platform_str).lower()
 	if platform_str == "windows":
 		return add_to_path_windows(install_path) is True
-	if platform_str == "linux":
+	if platform_str in ("linux", "darwin"):
 		return add_to_path_linux(install_path) is True
 	warning(f"Unsupported platform for automatic add to PATH: {platform_str}")
 	return False
@@ -168,7 +177,7 @@ def install_program(
 	""" Install a program to a specific path from a local zip file or URL.
 
 	Args:
-		input_path:     Path to a zip file or a download URL.
+		input_path:     Path to a zip file, a tar file or a directory, or a download URL.
 		install_path:   The directory to extract the program into, we ask user for a path if not provided.
 		platform_str:   The platform you are running on (ex: "Windows", "Linux", "Darwin", ...),
 			we use this to determine the installation path if not provided.
@@ -227,13 +236,13 @@ def install_program(
 		# Download the program if it's a URL
 		if input_path.startswith("http"):
 			info(f"Downloading program from '{input_path}'")
-			response: requests.Response = requests.get(input_path)
+			response: requests.Response = requests.get(input_path, timeout=Cfg.HTTP_TIMEOUT)
 			if response.status_code != 200:
 				warning(f"Failed to download program from '{input_path}', reason: {response.reason}")
 				return False
 
 			# Save the program to a temporary directory
-			temp_file: str = os.path.join(temp_dir, "program.zip")
+			temp_file: str = os.path.join(temp_dir, "program")
 			with open(temp_file, "wb") as f:
 				f.write(response.content)
 			program_path = temp_file
@@ -242,32 +251,32 @@ def install_program(
 			program_path = input_path
 			debug(f"Using local program path '{program_path}'")
 
+		# If it's a directory, we just need to copy it
+		if os.path.isdir(program_path):
+			shutil.copytree(program_path, final_install_path, dirs_exist_ok=True)
+
 		# Extract the program if it's a zip file
-		if program_path.endswith(".zip"):
+		elif zipfile.is_zipfile(program_path):
 			with zipfile.ZipFile(program_path, "r") as zip_ref:
 				extract_archive(
 					final_install_path,
 					temp_dir,
-					zip_ref.extractall,
+					partial(unzip_programs, zip_ref),
 					zip_ref.namelist
 				)
 
-		# Extract the program if it's a tar.xz file
-		elif program_path.endswith(".tar.xz"):
-			with tarfile.open(program_path, "r:xz") as tar_ref:
+		# Extract the program if it's a tar file, however it is compressed
+		elif tarfile.is_tarfile(program_path):
+			with tarfile.open(program_path) as tar_ref:
 				extract_archive(
 					final_install_path,
 					temp_dir,
-					tar_ref.extractall,
+					partial(tar_ref.extractall, filter="data"),
 					tar_ref.getnames
 				)
 
-		# Else, it's a directory so we just need to copy it
-		elif os.path.isdir(program_path):
-			shutil.copytree(program_path, final_install_path)
-
 		else:
-			warning(f"Failed to install program, input path is not a zip, tar.xz file or directory: '{program_path}'")
+			warning(f"Failed to install program, input path is not a zip, tar file or directory: '{program_path}'")
 			return False
 
 	# If add_path is True, and the installation path was provided, we add it to the PATH environment variable

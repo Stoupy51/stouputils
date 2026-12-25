@@ -174,6 +174,12 @@ def auto_crop(
 	>>> cropped_pil.size
 	(51, 51)
 
+	>>> # A picture keeps its colors, even when one channel is empty or when they are in a palette
+	>>> red = Image.new("RGB", (100, 100))
+	>>> red.paste((255, 0, 0), (20, 30, 60, 80))
+	>>> [(cropped.size, cropped.getpixel((0, 0))) for cropped in (auto_crop(red), auto_crop(red.quantize()))]
+	[((40, 50), (255, 0, 0)), ((40, 50), (255, 0, 0))]
+
 	>>> # Test with threshold
 	>>> array_gray = np.ones((100, 100), dtype=np.uint8) * 10
 	>>> array_gray[20:80, 30:70] = 255
@@ -246,9 +252,12 @@ def auto_crop(
 	import numpy as np
 	from PIL import Image
 
-	# Convert to numpy array and store original type
+	# Convert to numpy array and store original type, the pixels of a palette image being only places in its palette
 	original_was_pil: bool = isinstance(image, Image.Image)
-	image_array: NDArray[T] = np.array(image) if original_was_pil else image
+	as_pil: bool = original_was_pil if return_type == "same" else return_type == Image.Image
+	if isinstance(image, Image.Image):
+		image = cast("NDArray[T]", np.array(image.convert()))
+	image_array: NDArray[T] = image
 
 	# Content is what lies above the threshold, the mask (when given) deciding for rows and columns
 	threshold_function = threshold if threshold is not None else cast(Callable[["NDArray[T]"], int | float], np.min)
@@ -258,13 +267,12 @@ def auto_crop(
 		mask = above if image_array.ndim == 2 else np.any(above, axis=2)
 	contents: list[NDArray[np.bool_]] = [np.any(mask, axis=1), np.any(mask, axis=0)]
 
-	# A 3D array also crops its depth, unless no slice holds content
+	# A 3D array also crops its depth, unless no slice holds content or it is made of a picture's channels
 	if image_array.ndim == 3:
 		depth: NDArray[np.bool_] = np.any(image_array > threshold_value, axis=(0, 1))
-		contents.append(depth if depth.any() else np.ones_like(depth))
+		contents.append(depth if depth.any() and not (original_was_pil or as_pil) else np.ones_like(depth))
 
 	cropped, offsets = crop_to_content(image_array, contents, padding_per_axis(padding, image_array.ndim), contiguous=contiguous)
-	as_pil: bool = original_was_pil if return_type == "same" else return_type == Image.Image
 	result: Any = Image.fromarray(cropped) if as_pil else cropped
 	return (result, offsets) if return_offsets else result
 

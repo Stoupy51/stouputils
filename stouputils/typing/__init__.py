@@ -64,9 +64,11 @@ from .extension_points import (
 	set_member_flag as set_member_flag,
 )
 from .runtime import (
+	JSON_SCALARS as JSON_SCALARS,
 	convert_to_serializable as convert_to_serializable,
 	is_generic_instance as is_generic_instance,
 	is_sequence as is_sequence,
 	matches_generic_alias as matches_generic_alias,
+	value_of_alias as value_of_alias,
 )
 

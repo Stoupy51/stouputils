@@ -67,7 +67,7 @@ class MetricCurve:
 		>>> curve.admits(3, 2.0)
 		False
 		"""
-		return self.lower <= (value - self.last_val) / (step - self.last_step) <= self.upper
+		return math.isfinite(self.last_val) and self.lower <= (value - self.last_val) / (step - self.last_step) <= self.upper
 
 	def hold(self, step: int, value: float, tolerance: float) -> None:
 		""" Keep a point back, narrowing the slopes a line may still leave the last written point on.
@@ -95,8 +95,9 @@ class CurveCompressor:
 
 	:py:meth:`feed` takes the points a step produced and hands back only those worth writing, keyed by the step
 	each one belongs to. A point is usually held until a later one proves the line cannot reach it,
-	so the step handed back is rarely the step just fed. :py:meth:`flush` releases what is still held, and every curve then
-	ends where the run did. :py:meth:`compress` does both for a single curve already complete.
+	so the step handed back is rarely the step just fed. A NaN or an infinite value, which no line reaches, is written at once.
+	:py:meth:`flush` releases what is still held, and every curve then ends where the run did.
+	:py:meth:`compress` does both for a single curve already complete.
 
 	>>> compressor = CurveCompressor()
 	>>> compressor.feed({"loss": 1.0}, 0)
@@ -127,6 +128,8 @@ class CurveCompressor:
 		{0: 1.0, 2: 0.0, 3: 1.0}
 		>>> CurveCompressor.compress(dict(enumerate([0.0, 1.0, 2.0, 3.0, 4.0])))
 		{0: 0.0, 4: 4.0}
+		>>> CurveCompressor.compress(dict(enumerate([math.inf, 1.0, 2.0, 3.0, math.nan, 4.0, 5.0, 6.0])))
+		{0: inf, 1: 1.0, 3: 3.0, 4: nan, 5: 4.0, 7: 6.0}
 		"""
 		compressor = CurveCompressor(tolerance)
 		kept: dict[int, float] = {}
@@ -153,18 +156,24 @@ class CurveCompressor:
 			# A key writes its first point straight away, which is what gives the next ones a line to leave from
 			curve: MetricCurve | None = self.curves.get(key)
 			if curve is None:
-				self.curves[key] = MetricCurve(last_step=step, last_val=value, low=value, high=value)
+				curve = self.curves[key] = MetricCurve(last_step=step, last_val=value, low=math.inf, high=-math.inf)
 				batched[step][key] = value
-				continue
-			curve.low, curve.high = min(curve.low, value), max(curve.high, value)
+
+			finite: bool = math.isfinite(value)
+			if finite:
+				curve.low, curve.high = min(curve.low, value), max(curve.high, value)
 			if step <= curve.last_step:
 				continue
 
 			held: tuple[int, float] | None = curve.pending
-			if held is not None and not curve.admits(step, value):
+			if held is not None and not (finite and curve.admits(step, value)):
 				batched[held[0]][key] = held[1]
 				curve.anchor(held[0], held[1])
-			curve.hold(step, value, self.tolerance)
+			if finite:
+				curve.hold(step, value, self.tolerance)
+			else:
+				batched[step][key] = value
+				curve.anchor(step, value)
 		return dict(batched)
 
 	def flush(self) -> dict[int, dict[str, float]]:

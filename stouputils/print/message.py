@@ -11,6 +11,7 @@ from typing import Any, TextIO, cast
 from ..config import StouputilsConfig as Cfg
 from .color_formatting import format_colored
 from .common import PrintMemory
+from .progress_tqdm import bars_aside
 from .utils import current_time, is_same_print
 
 
@@ -34,27 +35,20 @@ def info(
 		use_colored:  Whether to use the :py:func:`colored` function to format the message
 		print_kwargs: Keyword arguments to pass to the print function
 	"""
-	# Use stdout if no file is specified
-	if file is None:
-		file = sys.stdout
+	shown: list[str] = [str(value) for value in values]
+	if use_colored:
+		shown = [format_colored(*values).replace(Cfg.RESET, Cfg.RESET+color)]
+	message: str = f"{prefix}{color}[{text} {current_time()}]"
 
-	# If file is a list, recursively call info() for each file
-	if isinstance(file, list):
-		for f in file:
-			info(*values, color=color, text=text, prefix=prefix, file=f, use_colored=use_colored, **print_kwargs)
-	else:
-		# Build the message with prefix, color, text and timestamp
-		message: str = f"{prefix}{color}[{text} {current_time()}]"
+	# A repeated message is written over the previous one, with a counter
+	if is_same_print(*shown, color=color, text=text, prefix=prefix, **print_kwargs):
+		separator, end = print_kwargs.get("sep"), print_kwargs.get("end")
+		whole: str = (" " if separator is None else separator).join([prefix, *shown, "\n" if end is None else end])
+		message = f"{Cfg.LINE_UP * whole.count('\n')}{message} (x{PrintMemory.nb_values})"
 
-		# If this is a repeated print, add a line up and counter
-		if is_same_print(*values, color=color, text=text, prefix=prefix, **print_kwargs):
-			message = f"{Cfg.LINE_UP}{message} (x{PrintMemory.nb_values})"
-
-		# Print the message with the values and reset color
-		if use_colored:
-			print(message, format_colored(*values).replace(Cfg.RESET, Cfg.RESET+color), Cfg.RESET, file=file, **print_kwargs)
-		else:
-			print(message, *values, Cfg.RESET, file=file, **print_kwargs)
+	for each in file if isinstance(file, list) else [sys.stdout if file is None else file]:
+		with bars_aside(each):
+			print(message, *shown, Cfg.RESET, file=each, **print_kwargs)
 
 def debug(*values: Any, flush: bool = True, color: str = Cfg.CYAN, text: str = "DEBUG", **print_kwargs: Any) -> None:
 	""" Print a debug message looking like "[DEBUG HH:MM:SS] message" in cyan by default. """

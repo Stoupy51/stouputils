@@ -8,6 +8,7 @@ __lazy_modules__ = ALWAYS_LAZY
 import signal
 import sys
 import threading
+import time
 from collections.abc import Callable
 from typing import Any, overload
 
@@ -87,7 +88,7 @@ def timeout[T](
 
 
 def run_with_alarm[T](func: Callable[..., T], args: tuple[Any, ...], kwargs: dict[str, Any], seconds: float, message: str) -> T:
-	""" Call ``func`` under a SIGALRM timer, which interrupts it wherever it is, restoring the previous handler afterwards.
+	""" Call ``func`` under a SIGALRM timer, which interrupts it wherever it is, restoring the previous timer afterwards.
 
 	Raises:
 		TimeoutError:        If the call outlasts ``seconds``, carrying ``message``.
@@ -97,6 +98,12 @@ def run_with_alarm[T](func: Callable[..., T], args: tuple[Any, ...], kwargs: dic
 		raise TimeoutError(message)
 
 	if sys.platform != "win32":
+		begin: float = time.monotonic()
+		enclosing: float = signal.getitimer(signal.ITIMER_REAL)[0]
+		if 0 < enclosing <= seconds:
+			# The timeout this call is made under comes first, and interrupts it as well
+			return func(*args, **kwargs)
+
 		old_handler = signal.signal(signal.SIGALRM, timeout_handler)
 		signal.setitimer(signal.ITIMER_REAL, seconds)
 		try:
@@ -104,6 +111,8 @@ def run_with_alarm[T](func: Callable[..., T], args: tuple[Any, ...], kwargs: dic
 		finally:
 			signal.setitimer(signal.ITIMER_REAL, 0)
 			signal.signal(signal.SIGALRM, old_handler)
+			if enclosing:
+				signal.setitimer(signal.ITIMER_REAL, max(enclosing - (time.monotonic() - begin), 0.001))
 	raise NotImplementedError("SIGALRM exists on Unix only")
 
 

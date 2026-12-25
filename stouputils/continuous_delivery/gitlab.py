@@ -13,6 +13,7 @@ __lazy_modules__ = ALWAYS_LAZY
 from typing import Any
 from urllib.parse import quote
 
+from ..config import StouputilsConfig as Cfg
 from ..decorators import handle_error, measure_time
 from .cd_utils import handle_response
 from .release_common import (
@@ -193,13 +194,10 @@ def upload_gitlab_assets(config: PlatformConfig) -> list[dict[str, str]]:
 			f"release-assets/{config.version}/{quoted_file_name}"
 		)
 
+		# The file is sent as it is read, since the timeout would count for the whole of a content held in memory
 		with open(file_path, "rb") as f:
-			upload_response: requests.Response = requests.put(
-				package_url,
-				headers=config.headers,
-				data=f.read()
-			)
-			handle_response(upload_response, f"Failed to upload {file_name} to package registry")
+			upload_response: requests.Response = requests.put(package_url, headers=config.headers, data=f, timeout=Cfg.HTTP_TIMEOUT)
+		handle_response(upload_response, f"Failed to upload {file_name} to package registry")
 
 		asset_links.append(
 			{

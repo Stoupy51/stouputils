@@ -6,6 +6,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import os
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from ..io.path import super_open
@@ -18,17 +19,14 @@ if TYPE_CHECKING:
 
 # Functions
 def add_default_colors_to_segments(
-	segments: "list[NDArray[Any]]",
+	segments: "Sequence[NDArray[Any]]",
 	*,
 	skip_unique_color: bool = False
 ) -> "list[tuple[NDArray[Any], tuple[float, float, float, float]]]":
-	""" Ensure all segments have an associated RGB color. If a segment is provided as a bare array, assign it a default color.
+	""" Put each segment in a tuple with a default RGBA color.
 
 	Args:
-		segments:          List of segments, where each segment is either a 3D array or a tuple of (array, rgba_color).
 		skip_unique_color: If True, do not assign a unique color to the first segment.
-	Returns:
-		List of segments as (array, rgba_color) tuples, with default colors assigned where needed.
 	"""
 	from ..config import StouputilsConfig
 	cycle = StouputilsConfig.SEGMENTS_COLOR_CYCLE
@@ -43,7 +41,7 @@ def add_default_colors_to_segments(
 
 def numpy_segments_to_obj(
 	path: str,
-	segments: "list[tuple[NDArray[Any], tuple[float, float, float, float]]] | list[NDArray[Any]]",
+	segments: "Sequence[tuple[NDArray[Any], tuple[float, ...]]] | Sequence[NDArray[Any]]",
 	spacing: tuple[float, float, float] = (1.0, 1.0, 1.0),
 	threshold: float = 0.5,
 	step_size: int = 1,
@@ -55,8 +53,7 @@ def numpy_segments_to_obj(
 
 	Args:
 		path:      Path to the output .obj file (a .mtl file is created alongside it).
-		segments:  List of (array, rgb_color) tuples. Each array is a 3D segmentation mask.
-			RGB values should be floats in [0.0, 1.0].
+		segments:  3D segmentation masks, each alone or in a tuple with its color, RGB or RGBA floats in [0.0, 1.0].
 		spacing:   Voxel spacing along each axis, passed to marching cubes.
 		threshold: Iso-surface threshold for marching cubes (0.5 for binary masks).
 		step_size: Step size for marching cubes (higher = coarser mesh, faster).
@@ -79,7 +76,7 @@ def numpy_segments_to_obj(
 	import numpy as np
 	from numpy.typing import NDArray
 	assert len(segments) > 0, "At least one segment must be provided."
-	if is_generic_instance(segments, list[NDArray[Any]]):
+	if is_generic_instance(segments, Sequence[NDArray[Any]]):
 		segments = add_default_colors_to_segments(segments)
 	assert all(isinstance(seg, tuple) and len(seg) == 2 for seg in segments), "Each segment must be a tuple of (array, rgb_color)."
 	assert all(array.ndim == 3 for array, _ in segments), "All input arrays must be 3D."
@@ -107,7 +104,8 @@ def numpy_segments_to_obj(
 
 	# Process each segment
 	vertex_offset: int = 0  # running total of vertices written so far
-	for seg_idx, (array, (r, g, b, a)) in enumerate(segments):
+	for seg_idx, (array, (r, g, b, *alpha)) in enumerate(segments):
+		a: float = alpha[0] if alpha else 1.0
 
 		# Name for this segment's material (used in MTL and referenced in OBJ)
 		mat_name: str = f"seg_{seg_idx}"
@@ -140,9 +138,9 @@ def numpy_segments_to_obj(
 			f"usemtl {mat_name}",
 			"",
 		]
-		obj_lines.extend(f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in verts)
+		obj_lines.extend(f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in verts.tolist())
 		# Faces are offset by all the vertices written so far
-		obj_lines.extend(f"f {a+1+vertex_offset} {b+1+vertex_offset} {c+1+vertex_offset}" for a, b, c in faces)
+		obj_lines.extend(f"f {a} {b} {c}" for a, b, c in (faces + 1 + vertex_offset).tolist())
 		obj_lines.append("")
 
 		vertex_offset += len(verts)

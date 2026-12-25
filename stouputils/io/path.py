@@ -7,10 +7,10 @@ __lazy_modules__ = ALWAYS_LAZY
 # Imports
 import io
 import os
-import secrets
 import shutil
 import stat
 import sys
+from collections.abc import Buffer
 from contextlib import suppress
 from pathlib import Path
 from types import TracebackType
@@ -59,8 +59,8 @@ def relative_path(file_path: str | Path, relative_to: str | Path = "") -> str:
 	if not relative_to:
 		relative_to = os.getcwd()
 	file_path = clean_path(file_path)
-	relative_to = clean_path(relative_to)
-	if file_path.startswith(relative_to):
+	relative_to = clean_path(relative_to, trailing_slash=False) or clean_path(os.getcwd())
+	if f"{file_path}/".startswith(f"{relative_to}/"):
 		return clean_path(os.path.relpath(file_path, relative_to)) or "."
 	return file_path or "."
 
@@ -79,7 +79,7 @@ def super_copy(src: str | Path, dst: str | Path, *, create_dir: bool = True, sym
 	# Disable symlink functionality on Windows as it uses shortcuts instead of proper symlinks
 	symlink = symlink and os.name != "nt"
 	src, dst = os.fspath(src), os.fspath(dst)
-	if create_dir:
+	if create_dir and os.path.dirname(dst):
 		os.makedirs(os.path.dirname(dst), exist_ok=True)
 
 	is_dir: bool = os.path.isdir(src)
@@ -94,7 +94,9 @@ def super_copy(src: str | Path, dst: str | Path, *, create_dir: bool = True, sym
 			shutil.rmtree(dst)
 		else:
 			os.remove(dst)
-	os.symlink(src.rstrip("/"), dst.rstrip("/"), target_is_directory=is_dir)
+	# A link is followed from the folder it is in, not from the current one
+	target: str = src if os.path.isabs(src) else os.path.relpath(src, os.path.dirname(dst.rstrip("/")) or ".")
+	os.symlink(target.rstrip("/"), dst.rstrip("/"), target_is_directory=is_dir)
 	return dst
 
 # For easy file management
@@ -187,10 +189,12 @@ class _ReplacingFile(io.FileIO):
 			PermissionError: The directory refuses a new file, or the owner of the old one cannot be given back
 		"""
 		# In the same directory, as os.replace() only renames within one filesystem
-		self.temporary: str = f"{os.path.dirname(target) or '.'}/.{os.path.basename(target)}.{secrets.token_hex(4)}.tmp"
+		self.temporary: str = f"{os.path.dirname(target) or '.'}/.{os.path.basename(target)}.{os.urandom(4).hex()}.tmp"
 		""" Where the content goes until the file is closed """
 		self.failed: bool = False
 		""" Whether the block writing the file raised, which keeps the old one """
+		self.incomplete: bool = False
+		""" Whether the last write failed, as on a full disk, which keeps the old one too """
 		super().__init__(self.temporary, "x")
 		self.name = target
 
@@ -205,12 +209,19 @@ class _ReplacingFile(io.FileIO):
 				self.close()
 				raise
 
+	def write(self, data: Buffer, /) -> int:
+		""" Write to the temporary file, which also happens as the file is closed, once its ``with`` block has ended well. """
+		self.incomplete = True
+		written: int = super().write(data)
+		self.incomplete = False
+		return written
+
 	def close(self) -> None:
-		""" Rename the temporary file over the one it replaces, or remove it if its ``with`` block raised. """
+		""" Rename the temporary file over the one it replaces, or remove it if it was not written whole. """
 		if self.closed:
 			return
 		super().close()
-		if self.failed:
+		if self.failed or self.incomplete:
 			os.remove(self.temporary)
 			return
 

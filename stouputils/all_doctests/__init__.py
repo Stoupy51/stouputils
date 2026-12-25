@@ -34,6 +34,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 from .launch import (
+	all_doctests_cli as all_doctests_cli,
 	filter_modules as filter_modules,
 	find_modules as find_modules,
 	import_modules as import_modules,
@@ -45,6 +46,8 @@ from .reexports import (
 	module_public_names as module_public_names,
 )
 from .utils import (
+	SHELL_BLOCK as SHELL_BLOCK,
 	test_module_with_progress as test_module_with_progress,
+	without_shell_blocks as without_shell_blocks,
 )
 

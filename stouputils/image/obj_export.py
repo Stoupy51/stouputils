@@ -135,10 +135,10 @@ def numpy_to_obj(
 	]
 
 	# Add vertices
-	content_lines.extend(f"v {a:.6f} {b:.6f} {c:.6f}" for a, b, c in verts)
+	content_lines.extend(f"v {a:.6f} {b:.6f} {c:.6f}" for a, b, c in verts.tolist())
 
 	# Add faces (OBJ format is 1-indexed, simple format without normals)
-	content_lines.extend(f"f {a+1} {b+1} {c+1}" for a, b, c in faces)
+	content_lines.extend(f"f {a} {b} {c}" for a, b, c in (faces + 1).tolist())
 
 	# Write to .obj file
 	with super_open(path, "w") as f:

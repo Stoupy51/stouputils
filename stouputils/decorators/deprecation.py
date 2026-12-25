@@ -6,7 +6,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 from collections.abc import Callable
-from traceback import format_exc
+from traceback import format_stack
 from typing import Any, overload
 
 from ..print.message import error, warning
@@ -75,9 +75,9 @@ def deprecated[T](
 			if error_log == LogLevels.WARNING:
 				warning(msg)
 			elif error_log == LogLevels.WARNING_TRACEBACK:
-				warning(f"{msg}\n{format_exc()}")
+				warning(f"{msg}\n{''.join(format_stack()[:-1])}")
 			elif error_log == LogLevels.ERROR_TRACEBACK:
-				error(f"{msg}\n{format_exc()}", exit=True)
+				error(f"{msg}\n{''.join(format_stack()[:-1])}", exit=True)
 			elif error_log == LogLevels.RAISE_EXCEPTION:
 				raise DeprecationWarning(msg)
 

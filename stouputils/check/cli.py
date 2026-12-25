@@ -92,17 +92,17 @@ def check_cli() -> None:
 def expand_paths(paths: Iterable[Path]) -> Iterator[Path]:
 	""" Files as given, and every file under a directory that git tracks or does not ignore.
 
-	Outside a git repository, a directory expands to every file below it whose path has no hidden part.
+	Outside a git repository, or without git, a directory expands to every file below it whose path has no hidden part.
 	"""
 	for path in paths:
 		if not path.is_dir():
 			yield path
 			continue
 		command: list[str] = ["git", "-C", str(path), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
-		listing: subprocess.CompletedProcess[str] = subprocess.run(command, capture_output=True, text=True, check=False)
-		if listing.returncode == 0:
-			candidates: Iterable[Path] = (path / name for name in listing.stdout.split("\0") if name)
-		else:
+		try:
+			listing: str = subprocess.run(command, capture_output=True, encoding="utf-8", errors="surrogateescape", check=True).stdout
+			candidates: Iterable[Path] = (path / name for name in listing.split("\0") if name)
+		except (FileNotFoundError, subprocess.CalledProcessError):
 			candidates = (file for file in path.rglob("*") if not any(part.startswith(".") for part in file.relative_to(path).parts))
 		yield from (file for file in candidates if file.is_file())
 
@@ -118,7 +118,7 @@ def check_file(path: Path, config: CheckConfig) -> list[Violation]:
 			return []
 		data: bytes = head + file.read()
 	try:
-		text: str = data.decode("utf-8")
+		text: str = data.decode("utf-8-sig")
 	except UnicodeDecodeError:
 		return []
 

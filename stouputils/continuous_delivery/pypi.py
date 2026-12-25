@@ -18,26 +18,33 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
-from typing import Any
 
 from ..decorators import LogLevels, handle_error
-from .pyproject import read_pyproject
 
+# Constants
+BUILD_ARGUMENTS: frozenset[str] = frozenset({
+	"patch", "minor", "major", "none", "--no_bump", "--no-bump", "--publish", "--upload", "--help", "-h", "help"
+})
+""" Arguments ``stouputils build`` knows. """
+
+
+def run_module(*command: str) -> int:
+	""" Run a module of the current Python, such as ``run_module("pip", "--version")``, and give back its return code. """
+	return subprocess.run([sys.executable, "-m", *command], check=False).returncode
 
 def update_pip_and_required_packages() -> int:
 	""" Update pip and required packages.
 	Returns:
 		Return code of the subprocess.run call.
 	"""
-	command: str = f"{sys.executable} -m pip install --upgrade pip setuptools build twine pkginfo packaging"
-	return subprocess.run(command, shell=True, check=False).returncode
+	return run_module("pip", "install", "--upgrade", "pip", "setuptools", "build", "twine", "pkginfo", "packaging")
 
 def build_package() -> int:
 	""" Build the package.
 	Returns:
 		Return code of the subprocess.run call.
 	"""
-	return subprocess.run(f"{sys.executable} -m build", shell=True, check=False).returncode
+	return run_module("build")
 
 def upload_package(repository: str, filepath: str) -> int:
 	""" Upload the package to PyPI.
@@ -48,7 +55,7 @@ def upload_package(repository: str, filepath: str) -> int:
 	Returns:
 		Return code of the subprocess.run call.
 	"""
-	return subprocess.run(f"{sys.executable} -m twine upload --verbose -r {repository} {filepath}", shell=True, check=False).returncode
+	return run_module("twine", "upload", "--verbose", "-r", repository, filepath)
 
 @handle_error(message="Error while doing the pypi full routine", error_log=LogLevels.ERROR_TRACEBACK)
 def pypi_full_routine(
@@ -92,7 +99,8 @@ def pypi_full_routine(
 
 	# Upload the most recent file(s)
 	for file in files[:last_files]:
-		upload_package_function(repository, f"{dist_directory}/{file}")
+		if upload_package_function(repository, f"{dist_directory}/{file}") != 0:
+			raise Exception(f"Error while uploading '{file}'")
 
 def pypi_full_routine_using_uv() -> None:
 	""" Full build and publish routine using 'uv' command line tool.
@@ -121,27 +129,19 @@ def pypi_full_routine_using_uv() -> None:
 """.strip())
 		return
 
-	# Get package name from pyproject.toml
-	pyproject_data: dict[str, Any] = read_pyproject("pyproject.toml")
-	package_name: str = pyproject_data["project"]["name"]
-	package_dir: str = package_name
-	if not os.path.isdir(package_dir):
-		package_dir = "src/" + package_name
-
 	# Increment version in pyproject.toml
 	if "--no-bump" not in sys.argv and "--no_bump" not in sys.argv:
 		increment: str = next((arg for arg in reversed(sys.argv) if arg in ("patch", "minor", "major", "none")), "patch")
-		if increment != "none" and subprocess.run(f"uv version --bump {increment} --frozen", shell=True, check=False).returncode != 0:
+		if increment != "none" and run_module("uv", "version", "--bump", increment, "--frozen") != 0:
 			raise Exception("Error while incrementing version using 'uv version'")
 
 	# Build the package using 'uv build'
 	import shutil
 	shutil.rmtree("dist", ignore_errors=True)
-	if subprocess.run(f"{sys.executable} -m uv build", shell=True, check=False).returncode != 0:
+	if run_module("uv", "build") != 0:
 		raise Exception("Error while building the package using 'uv build'")
 
 	# Upload the most recent file to PyPI using 'uv publish'
-	publish_requested: bool = "--upload" in sys.argv or "--publish" in sys.argv
-	if publish_requested and subprocess.run(f"{sys.executable} -m uv publish", shell=True, check=False).returncode != 0:
+	if ("--upload" in sys.argv or "--publish" in sys.argv) and run_module("uv", "publish") != 0:
 		raise Exception("Error while publishing the package using 'uv publish'")
 

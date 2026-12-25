@@ -27,5 +27,8 @@ def sort_dict_keys[T](dictionary: dict[T, Any], order: list[T], *, reverse: bool
 	>>> sort_dict_keys({'b': 2, 'a': 1, 'c': 3, 'd': 4}, order=["c", "b"])
 	{'c': 3, 'b': 2, 'a': 1, 'd': 4}
 	"""
-	return dict(sorted(dictionary.items(), key=lambda x: order.index(x[0]) if x[0] in order else len(order), reverse=reverse))
+	ranks: dict[T, int] = {}
+	for rank, key in enumerate(order):
+		ranks.setdefault(key, rank)
+	return dict(sorted(dictionary.items(), key=lambda x: ranks.get(x[0], len(order)), reverse=reverse))
 

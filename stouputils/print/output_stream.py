@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import IO, Any, Literal
+from typing import IO, Any, Literal, TextIO, cast
 
 from .utils import remove_colors
 
@@ -197,10 +197,13 @@ class TeeTarget:
 		return self.ascii_text(text)
 
 	def ascii_text(self, text: str) -> str:
-		""" The text with its non-ASCII characters replaced when ascii_only is set. """
-		if not self.ascii_only or text.isascii():
-			return text
-		return "".join(c if ord(c) < 128 else "?" for c in text.replace("█", "#"))
+		""" The text with the characters that the output cannot hold replaced, every non-ASCII one when ascii_only is set. """
+		encoding: str = "ascii" if self.ascii_only else getattr(self.file, "encoding", None) or "utf-8"
+		try:
+			text.encode(encoding)
+		except UnicodeEncodeError:
+			return text.replace("█", "#").encode(encoding, errors="replace").decode(encoding)
+		return text
 
 
 # TeeMultiOutput class to duplicate output to multiple file-like objects
@@ -212,7 +215,7 @@ class TeeMultiOutput:
 	Args:
 		*files:        One or more file-like objects that have write and flush methods
 		strip_colors:  Strip ANSI color codes from output sent to these files
-		ascii_only:    Replace non-ASCII characters with their ASCII equivalents for non-stdout/stderr files
+		ascii_only:    Replace non-ASCII characters with their ASCII equivalents in every file but the first, which stands for stdout
 		ignore_lineup: Write to non-terminal outputs what a terminal ends up showing, see :class:`LineState`
 	>>> import sys
 	>>> f = open("logfile.txt", "w")
@@ -224,10 +227,10 @@ class TeeMultiOutput:
 	def __init__(
 		self, *files: IO[Any], strip_colors: bool = True, ascii_only: bool = True, ignore_lineup: bool = True
 	) -> None:
+		outputs: list[IO[Any]] = [inner for file in files for inner in (file.files if isinstance(file, TeeMultiOutput) else (file,))]
 		self.targets: tuple[TeeTarget, ...] = tuple(
-			TeeTarget(inner, strip_colors=strip_colors, ascii_only=ascii_only, ignore_lineup=ignore_lineup)
-			for file in files
-			for inner in (file.files if isinstance(file, TeeMultiOutput) else (file,))
+			TeeTarget(output, strip_colors=strip_colors, ascii_only=ascii_only and number > 0, ignore_lineup=ignore_lineup)
+			for number, output in enumerate(outputs)
 		)
 		""" Outputs written to, the first one standing for the stream this object replaces """
 		self.removable: bool = False
@@ -248,6 +251,11 @@ class TeeMultiOutput:
 			return self.targets[0].file.encoding   # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownVariableType]
 		except (IndexError, AttributeError):
 			return "utf-8"
+
+	@property
+	def buffer(self) -> IO[bytes]:
+		""" Binary stream of the first file, which the other files receive nothing from. """
+		return cast(TextIO, self.targets[0].file).buffer
 
 	def write(self, obj: str) -> int:
 		""" Write the object to every output listening to the current thread.

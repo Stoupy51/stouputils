@@ -37,24 +37,15 @@ def add_to_path_windows(install_path: str) -> bool | None:
 	import winreg
 	winreg_any: Any = winreg
 	with winreg_any.OpenKey(winreg_any.HKEY_CURRENT_USER, "Environment", 0, winreg_any.KEY_READ | winreg_any.KEY_WRITE) as key:
-
-		# Get the number of values in the registry key
-		num_values: int = cast(int, winreg_any.QueryInfoKey(key)[1])
-
-		# Find the index of the 'Path' value
-		path_index = -1
-		for i in range(num_values):
-			if winreg_any.EnumValue(key, i)[0] == 'Path':
-				path_index = i
-				break
-
-		# Get the current path value
-		current_path: str = cast(str, winreg_any.EnumValue(key, path_index)[1])
+		# A user without a PATH of their own has no such value
+		try:
+			folders: list[str] = cast(str, winreg_any.QueryValueEx(key, "Path")[0]).rstrip(";").split(";")
+		except FileNotFoundError:
+			folders = []
 
 		# Check if path is already present
-		if install_path not in current_path.split(';'):
-			new_path: str = f"{current_path};{install_path}"
-			winreg_any.SetValueEx(key, "Path", 0, winreg_any.REG_EXPAND_SZ, new_path)
+		if install_path not in folders:
+			winreg_any.SetValueEx(key, "Path", 0, winreg_any.REG_EXPAND_SZ, ";".join([*folders, install_path]))
 			debug(f"Added '{install_path}' to user PATH. Please restart your terminal for changes to take effect.")
 		else:
 			debug(f"'{install_path}' is already in user PATH.")

@@ -7,29 +7,28 @@ __lazy_modules__ = ALWAYS_LAZY
 # Imports
 import hashlib
 import zipfile
+from collections.abc import Callable
 
-from ..config import StouputilsConfig as Cfg
+from ..io.utils import read_chunks
 from ..print.message import warning
 
 
 # Function to compute the SHA-256 hash of a file
-def get_file_hash(file_path: str) -> str | None:
+def get_file_hash(file_path: str, on_read: Callable[[int], object] | None = None) -> str | None:
 	""" Computes the SHA-256 hash of a file.
 
 	Args:
-		file_path: Path to the file
+		on_read: Called with the number of bytes of each chunk read, such as the ``update`` of a progress bar
 	Returns:
 		SHA-256 hash as a hexadecimal string or None if an error occurs
 	"""
 	try:
 		sha256_hash = hashlib.sha256()
 		with open(file_path, "rb") as f:
-			# Use larger chunks for better I/O performance
-			while True:
-				chunk = f.read(Cfg.CHUNK_SIZE)
-				if not chunk:
-					break
+			for chunk in read_chunks(f):
 				sha256_hash.update(chunk)
+				if on_read is not None:
+					on_read(len(chunk))
 		return sha256_hash.hexdigest()
 	except OSError as e:
 		warning(f"Error computing hash for file {file_path}: {e}")

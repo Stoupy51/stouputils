@@ -48,15 +48,20 @@ from .config import (
 from .image import (
 	check_upscaler_executable as check_upscaler_executable,
 	convert_frame as convert_frame,
+	convert_frames as convert_frames,
 	create_temp_dir_for_not_upscaled as create_temp_dir_for_not_upscaled,
 	get_all_files as get_all_files,
+	get_not_upscaled as get_not_upscaled,
+	is_upscaled as is_upscaled,
 	upscale as upscale,
 	upscale_folder as upscale_folder,
 	upscale_images as upscale_images,
 )
 from .video import (
 	check_ffmpeg_executable as check_ffmpeg_executable,
+	extract_frames as extract_frames,
 	get_recommended_bitrate as get_recommended_bitrate,
+	numbered_frames as numbered_frames,
 	probe_framerate as probe_framerate,
 	resolve_upscale_ratio as resolve_upscale_ratio,
 	upscale_video as upscale_video,

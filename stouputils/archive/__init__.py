@@ -49,6 +49,7 @@ from .cli import (
 	archive_cli as archive_cli,
 )
 from .creation import (
+	list_files as list_files,
 	make_archive as make_archive,
 	matches_any as matches_any,
 	zip_folder as zip_folder,
@@ -57,6 +58,7 @@ from .repair import (
 	CentralEntry as CentralEntry,
 	LocalHeader as LocalHeader,
 	RecoveredArchive as RecoveredArchive,
+	RecoveredContent as RecoveredContent,
 	ZipScanner as ZipScanner,
 	repair_zip_file as repair_zip_file,
 )

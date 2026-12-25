@@ -7,6 +7,7 @@ __lazy_modules__ = ALWAYS_LAZY
 # Imports
 import os
 import shutil
+from pathlib import Path
 
 from ..config import StouputilsConfig as Cfg
 from .path import clean_path
@@ -50,13 +51,10 @@ def create_junction(source: str, target: str) -> None:
 		target: The target directory the junction points to
 	"""
 	import subprocess
-	# mklink requires backslashes on Windows
+	# mklink requires backslashes on Windows, and quotes for a "&" not to start another command
 	src_win = source.replace("/", "\\")
 	tgt_win = target.replace("/", "\\")
-	result = subprocess.run(
-		["cmd", "/c", "mklink", "/J", src_win, tgt_win],
-		capture_output=True, text=True, check=False
-	)
+	result = subprocess.run(f'mklink /J "{src_win}" "{tgt_win}"', shell=True, capture_output=True, text=True, check=False)
 	if result.returncode != 0:
 		raise OSError(f"Failed to create junction: {result.stderr.strip()}")
 
@@ -93,6 +91,7 @@ def copytree_with_progress(
 
 	Uses :func:`~stouputils.print.progress_bar.progress_bar` to display progress while copying each file.
 	Directory structure is created automatically. Existing files at the destination are overwritten.
+	A symbolic link to a directory is copied as a link to the same directory.
 
 	Args:
 		source:      Path to the source directory to copy
@@ -120,12 +119,20 @@ def copytree_with_progress(
 	if not os.path.isdir(source):
 		raise NotADirectoryError(f"Source '{source}' is not a directory")
 
+	# Left out without a word otherwise, a folder that cannot be read would be lost once its source is deleted
+	def refuse(error: OSError) -> None:
+		raise error
+
 	# Collect all files to copy
 	all_files: list[tuple[str, str]] = []
-	for dirpath, _, filenames in os.walk(source):
+	for dirpath, dirnames, filenames in os.walk(source, onerror=refuse):
 		rel_dir = os.path.relpath(dirpath, source)
 		dst_dir = os.path.join(destination, rel_dir) if rel_dir != "." else destination
 		os.makedirs(dst_dir, exist_ok=True)
+		for dirname in dirnames:
+			link, copied_link = os.path.join(dirpath, dirname), os.path.join(dst_dir, dirname)
+			if os.path.islink(link) and not os.path.lexists(copied_link):
+				os.symlink(os.path.realpath(link), copied_link, target_is_directory=True)
 		for filename in filenames:
 			src_file = os.path.join(dirpath, filename)
 			dst_file = os.path.join(dst_dir, filename)
@@ -202,6 +209,10 @@ def redirect_folder(
 	if is_junction(source):
 		warning(f"Source '{source}' is already a symlink or junction, skipping.")
 		return destination
+
+	# The source is deleted once copied, and a copy inside it would go with it
+	if Path(destination).resolve().is_relative_to(Path(source).resolve()):
+		raise ValueError(f"Destination '{destination}' is inside the source '{source}'")
 
 	# Check if destination already exists and is not empty
 	if os.path.isdir(destination) and os.listdir(destination):
@@ -285,10 +296,11 @@ def create_link(source: str, target: str, link_type: str) -> None:
 				os.makedirs(source, exist_ok=True)
 				info(f"Creating bind mount '{source}' -> '{target}'")
 				create_bind_mount(source, target)
+				bound, mount_point = (path.replace(" ", r"\040") for path in (target, os.path.abspath(source)))
 				warning(
 					"Bind mounts do not persist across reboots. "
 					"To make it permanent, add this line to /etc/fstab:\n"
-					f"\t{target} {os.path.abspath(source)} none bind 0 0"
+					f"\t{bound} {mount_point} none bind 0 0"
 				)
 			return
 		except OSError:
@@ -314,7 +326,7 @@ def redirect_cli() -> None:
 	group = parser.add_mutually_exclusive_group()
 	group.add_argument(
 		"--hardlink", "--junction", action="store_const", const="junction", dest="link_type",
-		help="Use a junction (Windows) or fallback to symlink (Linux/macOS)",
+		help="Use a junction (Windows) or a bind mount (Linux, with sudo), else a symlink",
 	)
 	group.add_argument("--symlink", action="store_const", const="symlink", dest="link_type", help="Use a symbolic link")
 	args = parser.parse_args()

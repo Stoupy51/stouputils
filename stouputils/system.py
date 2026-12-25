@@ -38,6 +38,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import os
+import sys
 from contextlib import suppress
 
 # Constants
@@ -56,7 +57,7 @@ MEGABYTE: int = 1024 ** 2
 
 # Functions
 def cpu_limit() -> float:
-	""" Cores this process may use, falling back to the host's count outside a capped container.
+	""" Cores this process may use: the host's, unless it is bound to some of them or its container has a lower cap.
 
 	Fractional on purpose: a pod may be given half a core, and rounding that up or down is wrong either way.
 	This is the ceiling itself, not a worker count. :py:attr:`StouputilsConfig.CPU_COUNT` is the latter,
@@ -65,8 +66,9 @@ def cpu_limit() -> float:
 	>>> cpu_limit() > 0
 	True
 	"""
+	cores: int = len(os.sched_getaffinity(0)) if sys.platform == "linux" else os.cpu_count() or 1
 	quota: float | None = parse_cpu_max(read_limit_file(CPU_MAX_PATH))
-	return quota if quota is not None else float(os.cpu_count() or 1)
+	return float(cores) if quota is None else min(quota, float(cores))
 
 
 def memory_limit_megabytes() -> float:

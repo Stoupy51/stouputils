@@ -59,6 +59,7 @@ from .common import (
 	RESET as RESET,
 	YELLOW as YELLOW,
 	PrintMemory as PrintMemory,
+	enable_terminal_colors as enable_terminal_colors,
 )
 from .debugging import (
 	breakpoint as breakpoint,
@@ -94,6 +95,8 @@ from .output_stream import (
 	TeeTarget as TeeTarget,
 )
 from .progress_tqdm import (
+	bars_aside as bars_aside,
+	bytes_progress as bytes_progress,
 	progress_bar as progress_bar,
 )
 from .utils import (

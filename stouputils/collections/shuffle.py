@@ -28,6 +28,8 @@ def affine_permutation_generator(n: int, seed: int = 0) -> Generator[int]:
 	[6, 3, 0, 7, 4, 1, 8, 5, 2, 9]
 	>>> list(affine_permutation_generator(10, seed=42))
 	[4, 5, 6, 7, 8, 9, 0, 1, 2, 3]
+	>>> list(affine_permutation_generator(1)), list(affine_permutation_generator(0))
+	([0], [])
 
 	Make sure all elements are visited:
 	>>> sorted(list(affine_permutation_generator(100, seed=42))) == list(range(100))
@@ -43,6 +45,9 @@ def affine_permutation_generator(n: int, seed: int = 0) -> Generator[int]:
 	Permutation 3: 10301763665736925951...
 	Permutation 4: 26761054438763512697...
 	"""
+	if n < 2:
+		yield from range(n)
+		return
 	randomizer = random.Random(seed)
 
 	# Choose a multiplier 'a' that is coprime with 'n'
@@ -83,6 +88,8 @@ def feistel_permutation_generator(n: int, seed: int = 0) -> Generator[int]:
 
 	Make sure all elements are visited:
 	>>> sorted(list(feistel_permutation_generator(100, seed=42))) == list(range(100))
+	True
+	>>> sorted(feistel_permutation_generator(100, seed=-1)) == list(range(100))
 	True
 
 	We can have infinite permutations without blowing up memory:
@@ -126,7 +133,7 @@ class FeistelHelpers:
 			The PRF output.
 		"""
 		# Convert input to bytes
-		seed_bytes: bytes = seed.to_bytes(8, "little", signed=False)
+		seed_bytes: bytes = (seed % 2**64).to_bytes(8, "little", signed=False)
 		round_bytes: bytes = round_no.to_bytes(4, "little", signed=False)
 		value_bytes: bytes = value.to_bytes((out_bits + 7) // 8, "little", signed=False)
 

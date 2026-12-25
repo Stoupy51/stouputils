@@ -121,10 +121,10 @@ def multiprocessing[T, R](
 	capturer: CaptureOutput | None = CaptureOutput() if capture_output else None
 	if capturer is not None:
 		capturer.start_listener()
-	worker_func, worker_args = wrap_for_workers(task, args, nice, resolve_process_title(process_title), capturer)
+	worker_func, worker_args = wrap_for_workers(task, args, nice, resolve_process_title(process_title), captured=capture_output)
 	try:
 		return run_pool(
-			worker_func, worker_args, max_workers, chunksize,
+			worker_func, worker_args, max_workers, chunksize, capturer,
 			verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs,
 		)
 	except RuntimeError as e:
@@ -132,17 +132,16 @@ def multiprocessing[T, R](
 			raise
 		with SetMPStartMethod("spawn" if mp.get_start_method() != "spawn" else "fork"):
 			return run_pool(
-			worker_func, worker_args, max_workers, chunksize,
-			verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs,
-		)
+				worker_func, worker_args, max_workers, chunksize, capturer,
+				verbose=verbose, desc=desc, bar_format=bar_format, ascii=ascii, tqdm_kwargs=tqdm_kwargs,
+			)
 	finally:
 		if capturer is not None:
-			capturer.parent_close_write()
 			capturer.join_listener(timeout=5.0)
 
 
 def wrap_for_workers(
-	func: Callable[..., Any], args: list[Any], nice: int | None, process_title: str | None, capturer: CaptureOutput | None
+	func: Callable[..., Any], args: list[Any], nice: int | None, process_title: str | None, *, captured: bool
 ) -> tuple[Callable[..., Any], list[Any]]:
 	""" The function workers call and its arguments, wrapped in turn for the niceness, process title and output capture asked for.
 
@@ -153,8 +152,8 @@ def wrap_for_workers(
 		args, func = [(nice, func, arg) for arg in args], nice_wrapper
 	if process_title is not None:
 		args, func = [(process_title, i, func, arg) for i, arg in enumerate(args)], process_title_wrapper
-	if capturer is not None:
-		args, func = [(capturer, func, arg) for arg in args], capture_subprocess_output
+	if captured:
+		args, func = [(func, arg) for arg in args], capture_subprocess_output
 	return func, args
 
 
@@ -163,6 +162,7 @@ def run_pool(
 	args: list[Any],
 	max_workers: int,
 	chunksize: int,
+	capturer: CaptureOutput | None,
 	*,
 	verbose: bool,
 	desc: str,
@@ -171,14 +171,32 @@ def run_pool(
 	tqdm_kwargs: dict[str, Any],
 ) -> JsonList:
 	""" Map func over args in a process pool, behind a tqdm progress bar when verbose. """
-	if verbose:
-		from tqdm.contrib.concurrent import process_map  # pyright: ignore[reportUnknownVariableType]
-		return list(process_map(  # pyright: ignore[reportCallIssue, reportUnknownArgumentType]
-			func, args, max_workers=max_workers, chunksize=chunksize, desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs,
-		))
 	from concurrent.futures import ProcessPoolExecutor
-	with ProcessPoolExecutor(max_workers=max_workers) as executor:
-		return list(executor.map(func, args, chunksize=chunksize))
+	if not verbose:
+		with ProcessPoolExecutor(max_workers, initializer=start_worker, initargs=(capturer, None)) as executor:
+			return list(executor.map(func, args, chunksize=chunksize))
+
+	# The bars that the function may draw in each process take turns with this one through a lock they share
+	from tqdm.auto import tqdm
+	lock = tqdm.get_lock()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+	initargs: tuple[Any, ...] = (capturer, getattr(lock, "mp_lock", lock))  # pyright: ignore[reportUnknownArgumentType]
+	with ProcessPoolExecutor(max_workers, initializer=start_worker, initargs=initargs) as executor:
+		results = executor.map(func, args, chunksize=chunksize)
+		return list(tqdm(results, desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs))
+
+
+class WorkerState:
+	""" What a worker process receives once, as it starts, because sending it with each task takes longer than most tasks. """
+	capturer: CaptureOutput | None = None
+
+
+# "Private" function to prepare a worker process (must be at module level for pickling)
+def start_worker(capturer: CaptureOutput | None, bar_lock: Any) -> None:
+	""" Keep the capturer for the tasks to come, and share the lock of the progress bars when there is one. """
+	WorkerState.capturer = capturer
+	if bar_lock is not None:
+		from tqdm.auto import tqdm
+		tqdm.set_lock(bar_lock)  # pyright: ignore[reportUnknownMemberType]
 
 
 def multithreading[T, R](
@@ -263,7 +281,7 @@ def multithreading[T, R](
 		if verbose:
 			with ThreadPoolExecutor(max_workers) as executor:
 				return list(tqdm(
-					executor.map(func, args), total=len(args), desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs,  # pyright: ignore[reportArgumentType, reportUnknownArgumentType]
+					executor.map(func, args), desc=desc, bar_format=bar_format, ascii=ascii, **tqdm_kwargs,  # pyright: ignore[reportArgumentType, reportUnknownArgumentType]
 				))
 		else:
 			with ThreadPoolExecutor(max_workers) as executor:
@@ -275,17 +293,17 @@ def multithreading[T, R](
 
 
 # "Private" function for capturing multiprocessing subprocess
-def capture_subprocess_output[T, R](args: tuple[CaptureOutput, Callable[[T], R], T]) -> R:
-	""" Wrapper function to execute the target function in a subprocess with optional output capture.
+def capture_subprocess_output[T, R](args: tuple[Callable[[T], R], T]) -> R:
+	""" Wrapper function to execute the target function in a worker, its stdout/stderr going to the capturer the worker started with.
 
 	Args:
-		tuple[CaptureOutput,Callable,T]: Tuple containing:
-			CaptureOutput: Capturer object to redirect stdout/stderr
+		tuple[Callable,T]: Tuple containing:
 			Callable: Target function to execute
 			T: Argument to pass to the target function
 	"""
-	capturer, func, arg = args
-	capturer.redirect()
+	func, arg = args
+	if WorkerState.capturer is not None:
+		WorkerState.capturer.redirect()
 	try:
 		return func(arg)
 	finally:

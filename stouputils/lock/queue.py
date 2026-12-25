@@ -12,6 +12,7 @@ import sys
 import time
 import uuid
 from contextlib import suppress
+from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, cast
 
 from ..decorators import abstract
@@ -25,8 +26,37 @@ if TYPE_CHECKING:
 	import redis
 
 
+def _is_stale(last_sign: float, stale_timeout: float | None) -> bool:
+	""" Whether the last sign of life of a waiter is too old, a second being the least it is given between two of them. """
+	return stale_timeout is not None and time.time() - last_sign >= max(stale_timeout, 1.0)
+
+
+def _has_ended(pid: int, last_sign: float) -> bool:
+	""" Whether the process that gave a sign of life at that time is gone, even if its pid is another process's by now.
+
+	>>> _has_ended(os.getpid(), time.time()), _has_ended(os.getpid(), 0.0)
+	(False, True)
+	"""
+	import psutil
+	try:
+		process = psutil.Process(pid)
+		if process.create_time() > last_sign + 1.0:
+			return True
+		# Windows has no zombies, and answers slowly
+		return sys.platform != "win32" and process.status() == psutil.STATUS_ZOMBIE
+	except psutil.NoSuchProcess:
+		return True
+
+
 class BaseTicketQueue:
 	""" Base API for ticket queues. """
+
+	def is_turn(self, ticket: int) -> bool:
+		""" Whether a ticket is the head of the queue, once the dead and stale ones before it are removed. """
+		while not self.is_head(ticket):
+			if not self.cleanup_stale():
+				return False
+		return True
 
 	@abstract
 	def register(self) -> tuple[int, str]:
@@ -41,7 +71,17 @@ class BaseTicketQueue:
 		raise NotImplementedError
 
 	@abstract
-	def cleanup_stale(self) -> None:
+	def refresh(self, member: str) -> None:
+		""" Tell that a member still waits, which gives it back its place if it was taken for a dead one. """
+		raise NotImplementedError
+
+	@abstract
+	def cleanup_stale(self) -> bool:
+		""" Remove the head of the queue when it is dead, or gave no sign of life for the stale timeout.
+
+		Returns:
+			Whether it was removed.
+		"""
 		raise NotImplementedError
 
 	@abstract
@@ -87,6 +127,7 @@ class FileTicketQueue(BaseTicketQueue):
 	>>> p = os.path.join(qd, m2)
 	>>> os.utime(p, (0, 0))
 	>>> q.cleanup_stale()
+	True
 	>>> q.is_empty()
 	True
 	>>> q.maybe_cleanup()
@@ -161,25 +202,20 @@ class FileTicketQueue(BaseTicketQueue):
 			if os.path.exists(p):
 				os.remove(p)
 
-	def cleanup_stale(self) -> None:
-		""" Remove stale head ticket if its mtime exceeds the stale timeout. """
-		stale: float | None = self.stale_timeout
-		if stale is None:
-			return
-		with suppress(Exception):
-			files: list[str] = sorted(os.listdir(self.queue_dir))
-			if not files:
-				return
+	def refresh(self, member: str) -> None:
+		with suppress(OSError):
+			os.makedirs(self.queue_dir, exist_ok=True)
+			Path(self.queue_dir, member).touch()
 
-			head: str = files[0]
+	def cleanup_stale(self) -> bool:
+		with suppress(Exception):
+			head: str = min(name for name in os.listdir(self.queue_dir) if name != "seq")
 			p: str = os.path.join(self.queue_dir, head)
-			try:
-				mtime: float = os.path.getmtime(p)
-			except OSError:
-				return
-			if time.time() - mtime >= stale:
-				with suppress(Exception):
-					os.remove(p)
+			mtime: float = os.path.getmtime(p)
+			if _is_stale(mtime, self.stale_timeout) or _has_ended(int(head.split(".")[1]), mtime):
+				os.remove(p)
+				return True
+		return False
 
 	def is_empty(self) -> bool:
 		"""Return True if the queue directory contains no ticket files.
@@ -268,7 +304,7 @@ class RedisTicketQueue(BaseTicketQueue):
 		client: redis.Redis = self.ensure_client()
 		# redis-py may have a partly unknown return type; cast to int for Pylance
 		ticket: Any = client.incr(f"{self.name}:seq")
-		ts_ms: int = int(time.monotonic() * 1000)
+		ts_ms: int = int(time.time() * 1000)
 		token: str = uuid.uuid4().hex
 		member: str = f"{ticket}:{token}:{ts_ms}"
 		client.zadd(f"{self.name}:queue", {member: ticket})
@@ -292,27 +328,19 @@ class RedisTicketQueue(BaseTicketQueue):
 			client: redis.Redis = self.ensure_client()
 			client.zrem(f"{self.name}:queue", member)
 
-	def cleanup_stale(self) -> None:
-		stale: float | None = self.stale_timeout
-		if stale is None:
-			return
+	def refresh(self, member: str) -> None:
+		with suppress(Exception):
+			self.ensure_client().zadd(f"{self.name}:queue", {member: int(member.split(":")[0])})
+
+	def cleanup_stale(self) -> bool:
 		with suppress(Exception):
 			client: redis.Redis = self.ensure_client()
 			# zrange may return an Awaitable or a list of bytes; cast to list[bytes]
 			head = cast(list[bytes], client.zrange(f"{self.name}:queue", 0, 0))  # type: ignore[reportUnknownMemberType]
-			if not head:
-				return
-
-			head_member: str = head[0].decode()
-			parts: list[str] = head_member.split(":" )
-			if len(parts) < 3:
-				return
-
-			ts_ms: int = int(parts[2])
-			age: float = (time.monotonic() * 1000) - ts_ms
-			if age >= (stale * 1000):
-				with suppress(Exception):
-					client.zrem(f"{self.name}:queue", head_member)
+			if head and _is_stale(int(head[0].decode().split(":")[2]) / 1000, self.stale_timeout):
+				client.zrem(f"{self.name}:queue", head[0])
+				return True
+		return False
 
 	def is_empty(self) -> bool:
 		try:

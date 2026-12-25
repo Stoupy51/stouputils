@@ -6,6 +6,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import os
+from inspect import unwrap
 
 from ..config import StouputilsConfig as Cfg
 from ..print.message import debug, error, info
@@ -20,13 +21,13 @@ def archive_cli() -> None:
 	.. code-block:: bash
 
 		# Repair a corrupted zip file
-		python -m stouputils.archive repair /path/to/corrupted.zip /path/to/repaired.zip
+		stouputils archive repair /path/to/corrupted.zip /path/to/repaired.zip
 
 		# Create a zip archive
-		python -m stouputils.archive make /path/to/source /path/to/destination.zip
+		stouputils archive make /path/to/source /path/to/destination.zip
 
 		# Create a zip archive with ignore patterns
-		python -m stouputils.archive make /path/to/source /path/to/destination.zip --ignore "*.pyc,__pycache__"
+		stouputils archive make /path/to/source /path/to/destination.zip --ignore "*.pyc,__pycache__"
 	"""
 	import argparse
 	import sys
@@ -68,6 +69,7 @@ def archive_cli() -> None:
 
 	args = parser.parse_args()
 
+	# Both functions report an error and let a script go on, where a command has to fail
 	if args.command == "repair":
 		input_file = args.input_file
 		if args.output_file:
@@ -79,7 +81,7 @@ def archive_cli() -> None:
 
 		debug(f"Repairing '{input_file}' to '{output_file}'...")
 		try:
-			repair_zip_file(input_file, output_file)
+			unwrap(repair_zip_file)(input_file, output_file)
 			info(f"Successfully repaired zip file: {output_file}")
 		except Exception as e:  # noqa: BLE001 # told to the user before the command exits
 			error(f"Error repairing zip file: {e}", exit=False)
@@ -88,7 +90,7 @@ def archive_cli() -> None:
 	elif args.command == "make":
 		debug(f"Creating archive from '{args.source}' to '{args.destination}'...")
 		try:
-			make_archive(
+			unwrap(make_archive)(
 				source=args.source,
 				destinations=args.destination,
 				create_dir=args.create_dir,

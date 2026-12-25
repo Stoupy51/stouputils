@@ -18,7 +18,7 @@ from ....decorators import LogLevels, handle_error
 from ....io.json import json_dump
 from ....io.path import clean_path
 from ....print.message import info
-from ..common import generate_redirect_html, get_versions_from_github
+from ..common import generate_redirect_html, get_versions_from_github, remove_folder
 from .conf_file import get_sphinx_conf_content
 from .index_page import generate_index_md
 from .module_pages import write_module_pages
@@ -39,18 +39,22 @@ def generate_documentation(
 		modules_dir: Modules directory
 		project_dir: Project directory
 		build_dir:   Build directory
+	Raises:
+		RuntimeError: If Sphinx fails, after telling why
 	"""
 	write_module_pages(project_dir, modules_dir)
 
 	# Build HTML documentation
 	from sphinx.cmd.build import main as sphinx_build_main
-	sphinx_build_main([
+	exit_code: int = sphinx_build_main([
 		"-b", "html",
 		"-a",
 		"-v",
 		source_dir,
 		build_dir,
 	])
+	if exit_code != 0:
+		raise RuntimeError(f"Sphinx could not build '{source_dir}'")
 
 
 def write_version_switcher(path: str, site_url: str, versions: list[str]) -> None:
@@ -132,9 +136,10 @@ def sphinx_docs(
 
 	# Setup paths
 	root_path = clean_path(root_path)
+	project_dir = project_dir or f"{root_path}/{project}"
 
 	# A src/ layout puts the package one folder below the repository root, and source links must say so
-	package_parent: str = clean_path(os.path.dirname(project_dir)) if project_dir else root_path
+	package_parent: str = clean_path(os.path.dirname(project_dir))
 	relative_parent: str = package_parent.removeprefix(root_path).strip("/")
 	source_prefix: str = f"{relative_parent}/" if relative_parent else ""
 	if not repo_url and github_user and github_repo:
@@ -148,7 +153,7 @@ def sphinx_docs(
 	html_dir: str = f"{docs_dir}/build/html"
 
 	# Remove "v" from version if it is a string (just in case)
-	version = version.replace("v", "") if isinstance(version, str) else version
+	version = version.removeprefix("v") if isinstance(version, str) else version
 
 	# Modify build directory if version is specified
 	latest_dir: str = f"{html_dir}/latest"
@@ -167,8 +172,7 @@ def sphinx_docs(
 	generate_index_function(readme_path=readme_path, index_path=index_path, project=project)
 
 	# Clean up old module documentation
-	if os.path.exists(modules_dir):
-		shutil.rmtree(modules_dir)
+	remove_folder(modules_dir)
 	os.makedirs(modules_dir, exist_ok=True)
 
 	# The version being built is not on gh-pages yet, so the published list lacks it
@@ -211,7 +215,7 @@ def sphinx_docs(
 	generate_docs_function(
 		source_dir=source_dir,
 		modules_dir=modules_dir,
-		project_dir=project_dir if project_dir else f"{root_path}/{project}",
+		project_dir=project_dir,
 		build_dir=build_dir,
 	)
 
@@ -223,8 +227,7 @@ def sphinx_docs(
 	# If version is specified, copy the build directory to latest too
 	# This is useful for GitHub Actions to prevent re-building the documentation from scratch without the version
 	if version:
-		if os.path.exists(latest_dir):
-			shutil.rmtree(latest_dir)
+		remove_folder(latest_dir)
 		shutil.copytree(build_dir, latest_dir, dirs_exist_ok=True)
 
 	info("Documentation updated successfully!")

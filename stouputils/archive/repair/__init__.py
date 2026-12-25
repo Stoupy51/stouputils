@@ -18,6 +18,7 @@ from .repair import (
 from .scanner import (
 	CentralEntry as CentralEntry,
 	LocalHeader as LocalHeader,
+	RecoveredContent as RecoveredContent,
 	ZipScanner as ZipScanner,
 )
 

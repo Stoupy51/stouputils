@@ -51,12 +51,19 @@ from .cli import (
 )
 from .consolidate import (
 	build_file_registry as build_file_registry,
+	check_entry as check_entry,
 	consolidate_backups as consolidate_backups,
+	copy_entry as copy_entry,
+	list_backups_up_to as list_backups_up_to,
 )
 from .create import (
 	add_file_to_zip as add_file_to_zip,
-	backup_entries as backup_entries,
 	create_delta_backup as create_delta_backup,
+	list_changed_files as list_changed_files,
+	list_deleted_files as list_deleted_files,
+	next_backup_path as next_backup_path,
+	remove_interrupted_backups as remove_interrupted_backups,
+	write_backup as write_backup,
 )
 from .hash import (
 	extract_hash_from_zipinfo as extract_hash_from_zipinfo,
@@ -66,10 +73,19 @@ from .limiter import (
 	limit_backups as limit_backups,
 )
 from .retrieve import (
+	BACKUP_NAME as BACKUP_NAME,
+	DELETED_FILES as DELETED_FILES,
+	MERGED_PREFIX as MERGED_PREFIX,
+	backup_date as backup_date,
 	get_all_previous_backups as get_all_previous_backups,
-	get_backup_sort_key as get_backup_sort_key,
 	is_file_in_any_previous_backup as is_file_in_any_previous_backup,
+	list_backups as list_backups,
 	read_backup_hashes as read_backup_hashes,
+	read_deleted_files as read_deleted_files,
+)
+from .source import (
+	SourceFile as SourceFile,
+	SourceScanner as SourceScanner,
 )
 
 if __name__ == "__main__":

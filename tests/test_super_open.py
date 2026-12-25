@@ -26,6 +26,21 @@ def test_a_writer_killed_mid_write_leaves_the_previous_file_whole(tmp_path: Path
 	assert stp.json_load(state) == {"conversations": ["first"]}
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot limit the size of a file")
+def test_a_write_that_only_fails_as_the_file_closes_keeps_the_previous_one(tmp_path: Path) -> None:
+	""" As on a full disk, where the content still in memory finds no room. """
+	(tmp_path / "state.txt").write_text("previous")
+	writer: str = (
+		"import resource, signal, stouputils as stp\n"
+		"signal.signal(signal.SIGXFSZ, signal.SIG_IGN)\n"
+		"resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096))\n"
+		"with stp.super_open('state.txt', 'w') as f:\n"
+		"    f.write('x' * 6000)\n"
+	)
+	subprocess.run([sys.executable, "-c", writer], cwd=tmp_path, capture_output=True, check=False)
+	assert (tmp_path / "state.txt").read_text() == "previous"
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows files have no permission bits beyond read-only")
 def test_the_new_file_keeps_the_permissions_of_the_one_it_replaces(tmp_path: Path) -> None:
 	secret: Path = tmp_path / "token.json"

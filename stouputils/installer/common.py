@@ -5,6 +5,7 @@ from ..lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import os
 from typing import Literal
 
 from ..print.message import warning
@@ -21,7 +22,7 @@ def prompt_for_path(prompt_message: str, default_path: str) -> str:
 		The path entered by the user, or the default path if they pressed Enter.
 	"""
 	warning(f"{prompt_message}\nPress Enter to use this path, or type a new path to override it: ")
-	return input() or default_path
+	return os.path.expanduser(input()) or default_path
 
 
 def ask_install_type(ask_global: int, default_local_path: str, default_global_path: str | None) -> Literal["g", "l"]:

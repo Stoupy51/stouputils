@@ -42,6 +42,8 @@ def json_dump(
 	'{\n\t"a": [[1,2,3]],\n\t"b": 2\n}\n'
 	>>> json_dump({"a": [[1,2,3]], "b": 2}, max_level = 2)
 	'{\n\t"a": [\n\t\t[1,2,3]\n\t],\n\t"b": 2\n}\n'
+	>>> json_dump({"a": [[1,2,3]], "b": 2}, max_level = 1, indent = 2)
+	'{\n  "a": [[1,2,3]],\n  "b": 2\n}\n'
 	>>> json_dump({"a": [[1,2,3]], "b": 2}, max_level = 3)
 	'{\n\t"a": [\n\t\t[\n\t\t\t1,\n\t\t\t2,\n\t\t\t3\n\t\t]\n\t],\n\t"b": 2\n}\n'
 	>>> json_dump({"éà": "üñ"}, ensure_ascii = True, max_level = 0)
@@ -58,10 +60,10 @@ def json_dump(
 
 	# Limit max depth of indentation
 	if max_level > -1:
-		escape: str = re.escape(indent if isinstance(indent, str) else ' '*indent)
+		one_indent: str = f"(?:{re.escape(indent if isinstance(indent, str) else ' ' * indent)})"
 		pattern: re.Pattern[str] = re.compile(
-			r"\n" + escape + "{" + str(max_level + 1) + r",}(.*)"
-			r"|\n" + escape + "{" + str(max_level) + r"}([}\]])"
+			r"\n" + one_indent + "{" + str(max_level + 1) + r",}(.*)"
+			r"|\n" + one_indent + "{" + str(max_level) + r"}([}\]])"
 		)
 		content = pattern.sub(r"\1\2", content)
 

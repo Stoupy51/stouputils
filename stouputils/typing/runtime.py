@@ -6,10 +6,10 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import sys
-from collections.abc import Iterable, Mapping, MutableMapping, Sequence
-from dataclasses import asdict, is_dataclass
+from collections.abc import Collection, Iterable, Mapping, MutableMapping, Sequence
+from dataclasses import fields, is_dataclass
 from types import GenericAlias, UnionType
-from typing import Any, TypeAliasType, cast, get_origin, overload
+from typing import Any, TypeAliasType, cast, get_args, get_origin, overload
 
 from .aliases import ClassInfo, IterAny, JsonDict
 
@@ -17,6 +17,10 @@ if sys.version_info >= (3, 13):
 	from typing import TypeIs
 else:
 	from typing_extensions import TypeIs
+
+# Constants
+JSON_SCALARS: frozenset[type] = frozenset({str, int, float, bool, type(None)})
+""" Types of the values JSON holds as they are, most of those found in any data. """
 
 # Functions
 ## Is Generic Instance
@@ -65,9 +69,12 @@ def is_generic_instance(obj: Any, type_hint: Any) -> TypeIs[Any]:
 	False
 	>>> is_generic_instance({"a": 1}, "dict[str, int] | Mapping | JsonDict")
 	True
+	>>> type Table[V, K] = dict[K, V]
+	>>> is_generic_instance({"a": 1}, Table[int, str]), is_generic_instance({"a": 1}, Table[str, str])
+	(True, False)
 	"""
-	while isinstance(type_hint, TypeAliasType):
-		type_hint = type_hint.__value__
+	while isinstance(type_hint, TypeAliasType) or isinstance(get_origin(type_hint), TypeAliasType):
+		type_hint = value_of_alias(type_hint)
 	if isinstance(type_hint, str):
 		try:
 			type_hint = eval(type_hint, globals())
@@ -83,22 +90,40 @@ def is_generic_instance(obj: Any, type_hint: Any) -> TypeIs[Any]:
 		return matches_generic_alias(obj, type_hint)
 	return isinstance(obj, type_hint)
 
+def value_of_alias(alias: Any) -> Any:
+	""" The type that an alias made by the ``type`` statement stands for, a parameter it was not given being Any.
+
+	>>> type Table[V, K] = dict[K, V]
+	>>> value_of_alias(Table[int, str]), value_of_alias(Table), value_of_alias(JsonDict)
+	(dict[str, int], dict[typing.Any, typing.Any], dict[str, typing.Any])
+	"""
+	definition: TypeAliasType = get_origin(alias) or alias
+	value: Any = definition.__value__
+	given: dict[Any, Any] = dict(zip(definition.__type_params__, get_args(alias), strict=False))
+	parameters: tuple[Any, ...] = getattr(value, "__parameters__", ())
+	return value[tuple(given.get(parameter, Any) for parameter in parameters)] if parameters else value
+
 def matches_generic_alias(obj: Any, type_hint: GenericAlias) -> bool:
 	""" The part of :func:`is_generic_instance` that handles a parameterized type such as ``list[int]``.
 
 	The origin type is always checked. Its parameters are checked only for a one-parameter container, against every item,
-	and for a mapping, against every key and value. Any other parameterized type is matched on its origin alone.
+	for a mapping, against every key and value, and for ``type[...]``, against the class given.
+	Any other parameterized type is matched on its origin alone, as is an iterator, which reading its items would empty.
 
 	>>> matches_generic_alias({"a": 1}, dict[str, int]), matches_generic_alias([1, "x"], list[int])
 	(True, False)
-	>>> matches_generic_alias((1, "x"), tuple[int, str])
-	True
+	>>> matches_generic_alias((1, "x"), tuple[int, str]), matches_generic_alias(bool, type[int]), matches_generic_alias(str, type[int])
+	(True, True, False)
 	"""
-	if not isinstance(obj, get_origin(type_hint)):
+	origin: Any = get_origin(type_hint)
+	if not isinstance(obj, origin):
 		return False
+
 	args = type_hint.__args__
-	if len(args) == 1:
-		return all(is_generic_instance(item, args[0]) for item in obj)
+	if origin is type:
+		return args[0] is Any or issubclass(cast(type, obj), args[0])
+	if len(args) == 1 and isinstance(obj, Collection):
+		return all(is_generic_instance(item, args[0]) for item in cast(IterAny, obj))
 	if len(args) == 2 and isinstance(obj, dict | Mapping | MutableMapping):
 		return all(is_generic_instance(k, args[0]) and is_generic_instance(v, args[1]) for k, v in cast(JsonDict, obj).items())
 	return True
@@ -132,8 +157,9 @@ def is_sequence(obj: Any) -> TypeIs[Sequence[Any]]:
 def convert_to_serializable(obj: Any) -> Any:
 	""" Recursively convert objects to JSON-serializable forms.
 
-	Objects with a `to_dict()` or `asdict()` method are converted to their dictionary representation.
-	Dictionaries and lists are recursively processed.
+	Dataclasses and objects with a `to_dict()` method are converted to their dictionary representation,
+	arrays and their numbers to the Python ones that their `tolist()` method gives, and any other iterable to a list.
+	The content of each one is recursively processed.
 
 	Can also be used to convert nested structures containing custom objects,
 	such as defaultdict, dataclasses, or other user-defined types.
@@ -158,17 +184,23 @@ def convert_to_serializable(obj: Any) -> Any:
 	... class Point:
 	...     x: int
 	...     y: int
-	...     some_list: list[int]
-	>>> convert_to_serializable(Point(3, 4, [1, 2, 3]))
-	{'x': 3, 'y': 4, 'some_list': [1, 2, 3]}
+	...     some_set: set[int]
+	>>> convert_to_serializable(Point(3, 4, {1, 2, 3}))
+	{'x': 3, 'y': 4, 'some_set': [1, 2, 3]}
+	>>> convert_to_serializable(number * 2 for number in range(3))
+	[0, 2, 4]
 	"""
+	if type(obj) in JSON_SCALARS or isinstance(obj, type):
+		return cast(Any, obj)
 	if hasattr(obj, "to_dict"):
-		return obj.to_dict()
+		return convert_to_serializable(obj.to_dict())
 	if is_dataclass(obj):
-		return asdict(obj) # pyright: ignore[reportArgumentType]
-	if is_generic_instance(obj, JsonDict | Mapping | MutableMapping):
-		return {k: convert_to_serializable(v) for k, v in obj.items()}
-	if is_generic_instance(obj, IterAny) and not isinstance(obj, (str, bytes)):
-		return [convert_to_serializable(item) for item in obj]
+		return {field.name: convert_to_serializable(getattr(obj, field.name)) for field in fields(obj)}
+	if isinstance(obj, Mapping):
+		return {key: convert_to_serializable(value) for key, value in cast(Mapping[Any, Any], obj).items()}
+	if hasattr(obj, "tolist"):
+		return convert_to_serializable(obj.tolist())
+	if isinstance(obj, Iterable) and not isinstance(obj, str | bytes):
+		return [convert_to_serializable(item) for item in cast(IterAny, obj)]
 	return obj
 

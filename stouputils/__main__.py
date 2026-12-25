@@ -9,9 +9,9 @@ __lazy_modules__ = ALWAYS_LAZY
 # Imports
 import argparse
 import importlib
+import os
 import sys
-
-import argcomplete
+from io import TextIOWrapper
 
 from .decorators.error_handling import handle_error
 
@@ -31,13 +31,20 @@ parser.add_argument("command", nargs="?", choices=[
 	"--version", "-v", "version", "show_version", "all_doctests", "archive", "backup", "build", "changelog", "check", "redirect"
 ])
 parser.add_argument("args", nargs="*")
-argcomplete.autocomplete(parser)
+if "_ARGCOMPLETE" in os.environ:
+	import argcomplete
+	argcomplete.autocomplete(parser)
 
 
-@handle_error(message="Error while running 'stouputils'")
+@handle_error(message="Error while running 'stouputils'", callback=lambda _: sys.exit(1))
 def main(args: list[str] | None = None) -> None:
 	if args is not None:
 		sys.argv = [sys.argv[0], *args]
+
+	# Windows gives a redirected output an encoding without emojis nor box characters, where writing one raises
+	for stream in (sys.stdout, sys.stderr):
+		if isinstance(stream, TextIOWrapper):
+			stream.reconfigure(encoding="utf-8", errors="backslashreplace")
 	second_arg: str = sys.argv[1].lower() if len(sys.argv) >= 2 else ""
 
 	# Print the version of stouputils and its dependencies
@@ -47,12 +54,8 @@ def main(args: list[str] | None = None) -> None:
 
 	# Handle "all_doctests" command
 	if second_arg.replace("-", "_").startswith("all_doctest"):
-		root_dir: str = "." if len(sys.argv) == 2 else sys.argv[2]
-		pattern: str = sys.argv[3] if len(sys.argv) >= 4 else "*"
-		from .all_doctests.launch import launch_tests
-		if launch_tests(root_dir, pattern=pattern) > 0:
-			sys.exit(1)
-		return None
+		from .all_doctests.launch import all_doctests_cli
+		return all_doctests_cli()
 
 	# Subcommands with their own parser see the arguments that follow their name
 	if second_arg in SUBCOMMANDS:
@@ -62,7 +65,9 @@ def main(args: list[str] | None = None) -> None:
 
 	# Handle "build" command
 	if second_arg == "build":
-		from .continuous_delivery.pypi import pypi_full_routine_using_uv
+		from .continuous_delivery.pypi import BUILD_ARGUMENTS, pypi_full_routine_using_uv
+		if unknown := set(sys.argv[2:]) - BUILD_ARGUMENTS:
+			raise ValueError(f"Unknown arguments {sorted(unknown)}, see 'stouputils build --help'")
 		return pypi_full_routine_using_uv()
 
 	# Get version
@@ -92,6 +97,8 @@ def main(args: list[str] | None = None) -> None:
   {Cfg.GREEN}redirect{Cfg.RESET} <src> <dst> [--help]      Move a folder and create a link at the original path
 {Cfg.CYAN}{separator}{Cfg.RESET}
 """.strip())
+	if second_arg not in ("", "--help", "-h", "help"):
+		raise ValueError(f"Unknown command '{sys.argv[1]}'")
 	return None
 
 __all__ = ["main"]

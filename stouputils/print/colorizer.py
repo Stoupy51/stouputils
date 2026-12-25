@@ -41,14 +41,14 @@ class WordColorizer:
 	KEYWORDS: ClassVar[frozenset[str]] = frozenset({"class", "dtype", "type"})
 	""" Words always colored, whatever they look like. """
 
-	AFFIX_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^(\W*)(.*?)(\W*)$", re.ASCII)
-	""" Splits a token into leading punctuation, core text and trailing punctuation. """
+	OPENING_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^\W+", re.ASCII)
+	""" Matches the punctuation that opens a token. """
 	QUOTED_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^(\W*?)('[^']*'|\"[^\"]*\")(\W*)$")
 	""" Matches a token holding a quoted string, ex: "'some name':". """
 	NUMBER_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)")
 	""" Matches a number anywhere inside a token, ex: the two numbers of "scale=(0.5,". """
-	WORD_SPLIT_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"(\s+)")
-	""" Splits a text into tokens, keeping the whitespace as tokens of its own. """
+	WORD_SPLIT_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"(\s+|\x1b\[[0-?]*[ -/]*[@-~])")
+	""" Splits a text into tokens, keeping the whitespace and the escape sequences as tokens of their own. """
 
 	def wrap(self, text: str, *, bold: bool = False) -> str:
 		""" Surround a text with the color code and the reset code.
@@ -168,7 +168,7 @@ class WordColorizer:
 		Returns:
 			Colored token
 		"""
-		if word.isspace():
+		if word.isspace() or word.startswith("\x1b"):
 			return word
 
 		# A whole path is colored as-is, quotes and punctuation included
@@ -179,11 +179,12 @@ class WordColorizer:
 		if quoted:
 			return f"{quoted.group(1)}{self.wrap(quoted.group(2))}{quoted.group(3)}"
 
-		affixes: re.Match[str] | None = self.AFFIX_PATTERN.match(word)
-		prefix, core, suffix = affixes.groups() if affixes else ("", word, "")
+		# One end after the other, since a pattern reading both takes a time squared with the length of the word
+		opened: str = self.OPENING_PATTERN.sub("", word)
+		core: str = self.OPENING_PATTERN.sub("", opened[::-1])[::-1]
 		colored_core: str | None = self.colorize_core(core)
 		if colored_core is not None:
-			return f"{prefix}{colored_core}{suffix}"
+			return f"{word[:len(word) - len(opened)]}{colored_core}{opened[len(core):]}"
 
 		return self.NUMBER_PATTERN.sub(lambda match: self.wrap(match.group()), word)
 
