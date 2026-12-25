@@ -662,6 +662,22 @@ stouputils redirect "./my_folder" "/mnt/external/"
 
 </details>
 
+<details>
+<summary><b>⬆️ <code>uv_bump</code> - Raise the Minimum Versions</b></summary>
+
+Raise every `>=` of the `pyproject.toml` in the current folder to the latest version that all the Pythons of its `requires-python` can install, as `uv` resolves them.
+
+```bash
+stouputils uv_bump
+```
+
+**Notes:**
+- A package whose latest version needs a newer Python than your minimum gets the latest one that works on it
+- `==`, `~=` and upper limits are kept, as well as comments and the way each name is written
+- `uv.lock` is upgraded too, the environment is not: run `uv sync` for that
+
+</details>
+
 ### 📋 Examples Summary
 
 | Command                                                        | Description                             |
@@ -677,6 +693,7 @@ stouputils redirect "./my_folder" "/mnt/external/"
 | `stouputils build minor`                                       | Build with minor version bump           |
 | `stouputils changelog tag v1.0.0 -r origin -o CHANGELOG.md`    | Generate changelog to file              |
 | `stouputils redirect "C:/Games/MyGame" "D:/Games/" --hardlink` | Redirect folder with junction           |
+| `stouputils uv_bump`                                           | Raise the minimum versions              |
 
 ## ⭐ Star History
 

@@ -18,6 +18,7 @@ Components:
 - :py:mod:`~.gitlab`: GitLab-specific utilities (:py:func:`~gitlab.upload_to_gitlab`)
 - :py:mod:`~.pypi`: PyPI publishing tools (:py:func:`~pypi.pypi_full_routine`)
 - :py:mod:`~.pyproject`: pyproject.toml file management
+- :py:mod:`~.uv_bump`: Minimum versions of a pyproject.toml (:py:func:`~uv_bump.uv_bump_cli`)
 
 .. code-block:: bash
 
@@ -141,5 +142,11 @@ from .release_common import (
 	publish_release as publish_release,
 	upload_files as upload_files,
 	validate_required_keys as validate_required_keys,
+)
+from .uv_bump import (
+	MINIMUM_VERSION as MINIMUM_VERSION,
+	highlight_change as highlight_change,
+	raise_minimums as raise_minimums,
+	uv_bump_cli as uv_bump_cli,
 )
 

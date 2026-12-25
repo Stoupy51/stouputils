@@ -22,13 +22,14 @@ SUBCOMMANDS: dict[str, tuple[str, str]] = {
 	"changelog": ("stouputils.continuous_delivery.git", "changelog_cli"),
 	"check":     ("stouputils.check", "check_cli"),
 	"redirect":  ("stouputils.io.redirect", "redirect_cli"),
+	"uv_bump":   ("stouputils.continuous_delivery.uv_bump", "uv_bump_cli"),
 }
 """ Subcommands parsing their own arguments: the module holding each entry point, imported only when it runs. """
 
 # Argument Parser Setup for Auto-Completion
 parser = argparse.ArgumentParser(prog="stouputils", add_help=False)
 parser.add_argument("command", nargs="?", choices=[
-	"--version", "-v", "version", "show_version", "all_doctests", "archive", "backup", "build", "changelog", "check", "redirect"
+	"--version", "-v", "version", "show_version", "all_doctests", "build", *SUBCOMMANDS
 ])
 parser.add_argument("args", nargs="*")
 if "_ARGCOMPLETE" in os.environ:
@@ -95,6 +96,7 @@ def main(args: list[str] | None = None) -> None:
   {Cfg.GREEN}changelog{Cfg.RESET} --help                   Generate changelog from local git history (see --help for details)
   {Cfg.GREEN}check{Cfg.RESET} [path]...                    Report the style rules ruff cannot express (see --help for its rules)
   {Cfg.GREEN}redirect{Cfg.RESET} <src> <dst> [--help]      Move a folder and create a link at the original path
+  {Cfg.GREEN}uv_bump{Cfg.RESET}                            Raise the minimum versions of pyproject.toml, within its 'requires-python'
 {Cfg.CYAN}{separator}{Cfg.RESET}
 """.strip())
 	if second_arg not in ("", "--help", "-h", "help"):
