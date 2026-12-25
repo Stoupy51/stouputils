@@ -2,7 +2,7 @@
 📦 This module provides functions for creating and managing archives.
 
 - :py:func:`~repair.repair.repair_zip_file` - Try to repair a corrupted zip file by ignoring some of the errors
-- :py:func:`~creation.make_archive` - Create a zip archive from a source directory with consistent file timestamps.
+- :py:func:`~creation.make_archive` - Create a zip archive from a source directory, with the dates and the rights of its files
 - :py:func:`~cli.archive_cli` - Main entry point for command line usage
 
 .. code-block:: python
@@ -49,7 +49,7 @@ from .cli import (
 	archive_cli as archive_cli,
 )
 from .creation import (
-	list_files as list_files,
+	list_entries as list_entries,
 	make_archive as make_archive,
 	matches_any as matches_any,
 	zip_folder as zip_folder,

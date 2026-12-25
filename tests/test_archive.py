@@ -1,6 +1,9 @@
 """ What make_archive() puts in a zip, and what repair_zip_file() gets back from a damaged one. """
 # Imports
+import os
+import sys
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -46,14 +49,32 @@ def test_a_folder_receives_the_archive_under_the_name_of_its_source(
 	assert [path.name for path in (folder.parent / "out").iterdir()] == ["project.zip"]
 
 
-def test_files_written_in_another_order_give_the_same_archive(folder: Path) -> None:
+def test_the_same_files_give_the_same_archive_at_a_given_date(folder: Path) -> None:
+	""" Whatever the order and the dates they were written at. """
 	copy: Path = folder.parent / "copy"
-	(copy / "notes").mkdir(parents=True)
-	for name, content in reversed(FILES.items()):
-		(copy / name).write_bytes(content)
-	for source in (folder, copy):
-		stp.make_archive(str(source), f"{source}.zip")
+	for source, names in ((folder, list(FILES)), (copy, list(reversed(FILES)))):
+		(source / "notes").mkdir(parents=True, exist_ok=True)
+		(source / "empty").mkdir()
+		for seconds, name in enumerate(names):
+			(source / name).write_bytes(FILES[name])
+			os.utime(source / name, (1_700_000_000 + seconds * 60, 1_700_000_000 + seconds * 60))
+		stp.make_archive(str(source), f"{source}.zip", override_time=(2026, 1, 1, 0, 0, 0))
 	assert Path(f"{folder}.zip").read_bytes() == Path(f"{copy}.zip").read_bytes()
+
+
+def test_dates_rights_and_empty_folders_are_kept(folder: Path) -> None:
+	(folder / "logs").mkdir()
+	(folder / "logs/latest.log").write_text("left out")
+	script: Path = folder / "notes/0.txt"
+	script.chmod(0o755)
+	seconds: float = datetime(2024, 2, 29, 12, 30, 4).timestamp()
+	os.utime(script, (seconds, seconds))
+	stp.make_archive(str(folder), f"{folder}.zip", ignore_patterns="*.log")
+	with zipfile.ZipFile(f"{folder}.zip") as archive:
+		assert "logs/" in archive.namelist()
+		entry: zipfile.ZipInfo = archive.getinfo("notes/0.txt")
+	assert entry.date_time == (2024, 2, 29, 12, 30, 4)
+	assert entry.external_attr >> 16 & 0o777 == (0o644 if sys.platform == "win32" else 0o755)
 
 
 def test_a_zip_cut_short_gives_back_the_files_it_still_holds(folder: Path, tmp_path: Path) -> None:

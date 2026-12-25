@@ -34,8 +34,9 @@ def write_backup(folder: Path, week: int, files: dict[str, str], deleted: tuple[
 
 
 def stored(path: Path) -> dict[str, str]:
+	""" The files of a backup, without its folders. """
 	with zipfile.ZipFile(path) as zipf:
-		return {name: zipf.read(name).decode() for name in zipf.namelist() if name != app.DELETED_FILES}
+		return {name: zipf.read(name).decode() for name in zipf.namelist() if name != app.DELETED_FILES and not name.endswith("/")}
 
 
 def restored(folder: Path) -> dict[str, str]:
@@ -65,6 +66,13 @@ def back_up(source: Path, *exclude: str) -> dict[str, str]:
 	return restored(source.parent / "backups/server")
 
 
+def entries_after(source: Path) -> dict[str, zipfile.ZipInfo]:
+	""" Back up a server and give the files and folders of its restore, with their dates and rights. """
+	back_up(source)
+	with zipfile.ZipFile(source.parent / "backups/server/restored/all.zip") as zipf:
+		return zipf.NameToInfo
+
+
 def test_the_newest_version_wins_and_a_deleted_file_stays_deleted(tmp_path: Path) -> None:
 	write_backup(tmp_path, 0, {"s/plot": "old", "s/gone": "x", "s/back": "old", "s/kept": "k"}, prefix=app.MERGED_PREFIX)
 	write_backup(tmp_path, 1, {"s/plot": "new"}, deleted=("s/gone", "s/back"))
@@ -81,6 +89,30 @@ def test_only_what_changed_since_the_newest_version_is_saved(source: Path) -> No
 	assert stored(backups / zips(backups)[-1]) == {"server/server.properties": "motd=3"}
 	back_up(source)
 	assert len(zips(backups)) == 4
+
+
+def test_dates_and_empty_folders_come_back(source: Path) -> None:
+	(source / "world/playerdata").mkdir()
+	(source / "server.properties").write_text("motd=2")
+	for path, seconds in ((source / "server.properties", datetime(2024, 2, 29, 12, 30, 4).timestamp()), (source / "world", 0)):
+		os.utime(path, (seconds, seconds))
+	entries: dict[str, zipfile.ZipInfo] = entries_after(source)
+	assert entries["server/server.properties"].date_time == (2024, 2, 29, 12, 30, 4)
+	assert entries["server/world/"].date_time[0] == 1980
+	assert "server/world/playerdata/" in entries
+
+	(source / "world/playerdata").rmdir()
+	assert "server/world/playerdata/" not in entries_after(source)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such rights")
+def test_rights_come_back(source: Path) -> None:
+	""" Those of a program saved without them, then those that change while its content does not. """
+	script: Path = source / "server.properties"
+	for rights in (0o755, 0o640, 0o640):
+		script.chmod(rights)
+		assert entries_after(source)["server/server.properties"].external_attr >> 16 & 0o777 == rights
+	assert len(zips(source.parent / "backups/server")) == 3
 
 
 def test_a_file_changing_while_it_is_read_is_saved_again(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -177,6 +209,29 @@ def test_backups_inside_the_source_leave_themselves_out(source: Path) -> None:
 def test_backups_never_go_in_the_source_itself(source: Path) -> None:
 	app.create_delta_backup(str(source), str(source.parent))
 	assert zips(source) == []
+
+
+def test_two_sources_with_the_same_name_never_mix(source: Path) -> None:
+	""" Even once the backups that tell their source are merged. """
+	back_up(source)
+	backups: Path = source.parent / "backups/server"
+	newest: str = str(backups / zips(backups)[-1])
+	app.consolidate_backups(newest, newest)
+	other: Path = source.parent / "other/server"
+	other.mkdir(parents=True)
+	(other / "a.txt").write_text("a")
+	app.create_delta_backup(str(other), str(source.parent / "backups"))
+	assert restored(backups) == {"server/world/level.dat": "world", "server/server.properties": "motd=1"}
+
+
+def test_the_backups_of_a_source_that_moved_go_on(source: Path) -> None:
+	back_up(source)
+	moved: Path = source.parent / "moved/server"
+	moved.parent.mkdir()
+	source.rename(moved)
+	(moved / "server.properties").write_text("motd=2")
+	app.create_delta_backup(str(moved), str(source.parent / "backups"))
+	assert restored(source.parent / "backups/server") == {"server/world/level.dat": "world", "server/server.properties": "motd=2"}
 
 
 def test_exclusions_are_relative_to_the_source(source: Path) -> None:

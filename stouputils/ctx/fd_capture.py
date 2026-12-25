@@ -119,7 +119,7 @@ class FdCapture:
 			reader, writer = os.pipe()
 		os.dup2(writer, fd)
 		os.close(writer)
-		target = TeeTarget(self.file, strip_colors=self.strip_colors, ignore_lineup=self.ignore_lineup)
+		target = TeeTarget(self.file, strip_colors=self.strip_colors, ascii_only=False, ignore_lineup=self.ignore_lineup)
 		return FdChannel(fd=fd, saved=saved, reader=reader, target=target)
 
 	def copy_forever(self) -> None:

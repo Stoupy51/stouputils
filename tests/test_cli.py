@@ -53,7 +53,7 @@ def test_a_file_with_an_invalid_name_does_not_stop_a_backup(tmp_path: Path) -> N
 		(tmp_path / "server" / name).write_text("content")
 	assert run(tmp_path, "backup", "delta", "server", "backups").returncode == 0
 	with zipfile.ZipFile(next((tmp_path / "backups/server").iterdir())) as backup:
-		assert backup.namelist() == ["server/a", "server/z"]
+		assert backup.namelist() == ["server/", "server/a", "server/z"]
 
 
 def test_a_module_that_does_not_parse_fails_the_doctests(tmp_path: Path) -> None:

@@ -20,7 +20,7 @@ from ..io.path import clean_path, super_open
 from ..print.message import info, warning
 from ..print.progress_tqdm import bytes_progress
 from .hash import extract_hash_from_zipinfo
-from .retrieve import DELETED_FILES, list_backups, read_deleted_files
+from .retrieve import DELETED_FILES, list_backups, read_deleted_files, recorded_source
 
 
 # Function to consolidate multiple backups into one comprehensive backup
@@ -57,6 +57,7 @@ def consolidate_backups(zip_path: str, destination_zip: str) -> set[str]:
 		super_open(destination_zip, "wb") as file, zipfile.ZipFile(file, "w") as zipf_out,
 		bytes_progress(total, f"Consolidating '{os.path.basename(os.path.dirname(backups[0]))}'") as bar,
 	):
+		zipf_out.comment = os.fsencode(recorded_source(backups))
 		for backup_path, entries in groupby(file_registry.values(), key=lambda entry: entry[0]):
 			with open(backup_path, "rb") as source, zipfile.ZipFile(source) as zipf_in:
 				for _, inf in entries:

@@ -9,17 +9,25 @@ import fnmatch
 import os
 from dataclasses import dataclass, field
 
+from ..io.utils import zip_rights
 from ..print.message import warning
 
 
 # Classes
 @dataclass(frozen=True)
 class SourceFile:
-	""" A file to back up. """
+	""" A file or a folder to back up. """
 	path: str
 	arcname: str
-	""" Name in the backup, relative to the parent folder of the source. """
+	""" Name in the backup, relative to the parent folder of the source, with a slash at its end for a folder. """
 	size: int
+	""" Bytes of its content, 0 for a folder. """
+	rights: int
+	""" What :func:`~stouputils.io.utils.zip_rights` gives. """
+
+	@property
+	def is_folder(self) -> bool:
+		return self.arcname.endswith("/")
 
 
 # scan() fills files and unreadable as it goes through the folders
@@ -40,14 +48,14 @@ class SourceScanner:
 
 	def scan(self) -> None:
 		if not os.path.isdir(self.source_path):
-			self.files.append(SourceFile(self.source_path, self.base_name, os.path.getsize(self.source_path)))
+			self.take(self.source_path, self.base_name, os.stat(self.source_path))
 			return
 		folders: list[tuple[str, str]] = [(self.source_path, self.base_name)]
 		while folders:
 			folders += self.scan_folder(*folders.pop())
 
 	def scan_folder(self, folder: str, folder_name: str) -> list[tuple[str, str]]:
-		""" Take the files of one folder.
+		""" Take one folder and its files.
 
 		Returns:
 			The folders it holds, as ``(path, name in the backup)``.
@@ -55,6 +63,8 @@ class SourceScanner:
 		try:
 			with os.scandir(folder) as scanned:
 				entries: list[os.DirEntry[str]] = sorted(scanned, key=lambda entry: entry.name)
+			if folder_name:
+				self.take(folder, f"{folder_name}/", os.stat(folder))
 		except OSError as e:
 			self.report_unreadable(folder, folder_name, str(e))
 			return []
@@ -73,12 +83,16 @@ class SourceScanner:
 		""" Add an entry to the files. A pipe would block whoever opens it, and a linked folder may lead back to this one. """
 		try:
 			if entry.is_file():
-				self.files.append(SourceFile(entry.path, arcname, entry.stat().st_size))
+				self.take(entry.path, arcname, entry.stat())
 				return
 			reason: str = "it is a link to a folder" if entry.is_dir() else "it is neither a file nor a folder"
 		except OSError as e:
 			reason = str(e)
 		self.report_unreadable(entry.path, arcname, reason)
+
+	def take(self, path: str, arcname: str, stats: os.stat_result) -> None:
+		size: int = 0 if arcname.endswith("/") else stats.st_size
+		self.files.append(SourceFile(path, arcname, size, zip_rights(stats)))
 
 	def report_unreadable(self, path: str, arcname: str, reason: str) -> None:
 		self.unreadable.append(arcname)

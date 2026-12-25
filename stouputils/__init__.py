@@ -44,7 +44,7 @@ from .archive import (
 	RecoveredContent as RecoveredContent,
 	ZipScanner as ZipScanner,
 	archive_cli as archive_cli,
-	list_files as list_files,
+	list_entries as list_entries,
 	make_archive as make_archive,
 	matches_any as matches_any,
 	repair_zip_file as repair_zip_file,
@@ -57,6 +57,7 @@ from .backup import (
 	SourceFile as SourceFile,
 	SourceScanner as SourceScanner,
 	add_file_to_zip as add_file_to_zip,
+	add_folder_to_zip as add_folder_to_zip,
 	backup_cli as backup_cli,
 	backup_date as backup_date,
 	build_file_registry as build_file_registry,
@@ -73,9 +74,12 @@ from .backup import (
 	list_backups_up_to as list_backups_up_to,
 	list_changed_files as list_changed_files,
 	list_deleted_files as list_deleted_files,
+	may_be_current as may_be_current,
 	next_backup_path as next_backup_path,
 	read_backup_hashes as read_backup_hashes,
 	read_deleted_files as read_deleted_files,
+	recorded_source as recorded_source,
+	refuse_backups_of_another_source as refuse_backups_of_another_source,
 	remove_interrupted_backups as remove_interrupted_backups,
 	write_backup as write_backup,
 )
@@ -283,6 +287,7 @@ from .image import (
 )
 from .io import (
 	LINK_TYPE_ALIASES as LINK_TYPE_ALIASES,
+	ZIP_DATES as ZIP_DATES,
 	ask_link_type as ask_link_type,
 	clean_path as clean_path,
 	confirm_or_abort as confirm_or_abort,
@@ -307,6 +312,8 @@ from .io import (
 	safe_close as safe_close,
 	super_copy as super_copy,
 	super_open as super_open,
+	zip_entry as zip_entry,
+	zip_rights as zip_rights,
 )
 from .lazy import (
 	ALWAYS_LAZY as ALWAYS_LAZY,

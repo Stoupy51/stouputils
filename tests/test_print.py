@@ -91,9 +91,10 @@ def test_bytes_go_to_the_standard_output_under_a_log(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(("encoding", "shown"), [("utf-8", "été █"), ("cp1252", "été #")])
-def test_a_redirected_output_keeps_its_accents_under_a_log(tmp_path: Path, encoding: str, shown: str) -> None:
+def test_a_redirected_output_and_its_log_keep_their_accents(tmp_path: Path, encoding: str, shown: str) -> None:
 	script: str = "import stouputils as stp\nwith stp.LogToFile('run.log'):\n\tprint('\\xe9t\\xe9 \\u2588')"
 	environment: dict[str, str] = {**os.environ, "PYTHONIOENCODING": encoding}
 	result = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=environment, capture_output=True, check=True)
 	assert result.stdout.decode(encoding).strip() == shown
+	assert (tmp_path / "run.log").read_text(encoding="utf-8").strip() == "été █"
 

@@ -121,7 +121,9 @@ class LogToFile(AbstractBothContextManager["LogToFile"]):
 					tee = TeeMultiOutput(tee, strip_colors=self.strip_colors, ignore_lineup=self.ignore_lineup)
 					tee.removable = True
 					setattr(sys, name, tee)
-				tee.add_file(self.file, thread=thread, strip_colors=self.strip_colors, ignore_lineup=self.ignore_lineup)
+				tee.add_file(
+					self.file, thread=thread, strip_colors=self.strip_colors, ascii_only=False, ignore_lineup=self.ignore_lineup,
+				)
 				self.tees[name] = tee
 		return self
 

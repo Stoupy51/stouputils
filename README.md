@@ -377,6 +377,8 @@ stouputils archive --help
 
 <h4><code>archive make</code> - Create Archive</h4>
 
+Files keep their date and their rights, and empty folders are kept too.
+
 ```bash
 # Basic archive creation
 stouputils archive make ./my_folder ./backup.zip
@@ -427,6 +429,8 @@ stouputils backup --help
 <h4><code>backup delta</code> - Create Delta Backup</h4>
 
 Create an incremental backup containing only new or modified files since the last backup.
+Files keep their date and their rights, which `unzip` gives back.
+Backups go in a folder named after the source, so two sources with the same name need two destinations.
 
 ```bash
 # Basic delta backup

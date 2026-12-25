@@ -81,7 +81,10 @@ from .redirect import (
 	redirect_folder as redirect_folder,
 )
 from .utils import (
+	ZIP_DATES as ZIP_DATES,
 	read_chunks as read_chunks,
 	safe_close as safe_close,
+	zip_entry as zip_entry,
+	zip_rights as zip_rights,
 )
 

@@ -245,9 +245,9 @@ def test_capturing_descriptors_logs_what_bypasses_python(tmp_path: Path) -> None
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot capture the descriptors")
 def test_capturing_descriptors_leaves_out_the_stream_not_asked_for(tmp_path: Path) -> None:
-	script: str = "with stp.LogToFile('captured.log', capture_fd=True, tee_stderr=False):\n\tos.system('echo out; echo err >&2')"
+	script: str = "with stp.LogToFile('captured.log', capture_fd=True, tee_stderr=False):\n\tos.system('echo été; echo err >&2')"
 	assert run_script(tmp_path, f"import os\nimport stouputils as stp\n{script}").stderr == "err\n"
-	assert read(tmp_path / "captured.log") == "out\n"
+	assert read(tmp_path / "captured.log") == "été\n"
 
 
 def test_capturing_descriptors_is_skipped_outside_the_main_thread(tmp_path: Path) -> None:

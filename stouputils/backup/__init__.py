@@ -58,10 +58,12 @@ from .consolidate import (
 )
 from .create import (
 	add_file_to_zip as add_file_to_zip,
+	add_folder_to_zip as add_folder_to_zip,
 	create_delta_backup as create_delta_backup,
 	list_changed_files as list_changed_files,
 	list_deleted_files as list_deleted_files,
 	next_backup_path as next_backup_path,
+	refuse_backups_of_another_source as refuse_backups_of_another_source,
 	remove_interrupted_backups as remove_interrupted_backups,
 	write_backup as write_backup,
 )
@@ -80,8 +82,10 @@ from .retrieve import (
 	get_all_previous_backups as get_all_previous_backups,
 	is_file_in_any_previous_backup as is_file_in_any_previous_backup,
 	list_backups as list_backups,
+	may_be_current as may_be_current,
 	read_backup_hashes as read_backup_hashes,
 	read_deleted_files as read_deleted_files,
+	recorded_source as recorded_source,
 )
 from .source import (
 	SourceFile as SourceFile,

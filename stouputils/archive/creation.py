@@ -8,15 +8,15 @@ __lazy_modules__ = ALWAYS_LAZY
 import fnmatch
 import os
 from collections.abc import Iterator
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile, ZipInfo
 
 from ..decorators import LogLevels, handle_error
 from ..io.path import clean_path, super_copy, super_open
-from ..io.utils import read_chunks
+from ..io.utils import read_chunks, zip_entry
 from ..print.progress_tqdm import bytes_progress
 
 
-# Function that makes an archive with consistency (same zip file each time)
+# Function that makes an archive, the same zip file each time when it is given a date
 @handle_error
 def make_archive(
 	source: str,
@@ -26,17 +26,15 @@ def make_archive(
 	create_dir: bool = False,
 	ignore_patterns: str | None = None,
 ) -> bool:
-	""" Create a zip archive from a source directory with consistent file timestamps.
-	(Meaning deterministic zip file each time)
+	""" Create a zip archive from a source directory and copy it to one or more destinations.
 
-	Creates a zip archive from the source directory and copies it to one or more destinations.
-	Every file is dated from override_time, or from 1980-01-01 if it is not specified.
+	Files keep their date and their rights, and empty folders are kept too.
 	Uses the default compression level (6) with ZIP_DEFLATED algorithm, the maximum one being much slower for 0.5 % less.
 
 	Args:
 		source:          The source folder to archive
 		destinations:    The destination folder(s) or file(s) to copy the archive to
-		override_time:   The constant time to use for the archive
+		override_time:   Date given to every file instead of its own, which makes the same zip file each time from the same files
 			(e.g. (2024, 1, 1, 0, 0, 0) for 2024-01-01 00:00:00)
 		create_dir:      Whether to create the destination directory if it doesn't exist
 		ignore_patterns: Glob pattern(s) of the files to ignore, one pattern or several separated by commas
@@ -82,51 +80,54 @@ def make_archive(
 def zip_folder(
 	source: str, destination: str, ignore_patterns: list[str], override_time: tuple[int, int, int, int, int, int] | None
 ) -> None:
-	""" Write every file under ``source`` into a new zip, at its path relative to ``source``.
+	""" Write every file and empty folder under ``source`` into a new zip, at its path relative to ``source``.
 
-	The archive is the same byte for byte whenever the files are, and takes its name once complete.
+	The archive takes its name once complete.
 
 	Args:
 		ignore_patterns: Glob patterns of the files and folders left out, matched as in :func:`matches_any`.
-		override_time:   Timestamp given to every entry, None for 1980-01-01, the first date a zip can hold.
+		override_time:   Date given to every entry, None to keep the ones of the files.
 	Raises:
 		OSError: If ``source`` is not a folder, or one of its folders cannot be read
 	"""
 	# The files are listed first, so that an archive made inside its own source is not in itself
 	archive_path: str = os.path.normcase(os.path.abspath(destination))
-	files: list[tuple[str, str, int]] = [
-		file for file in list_files(os.path.abspath(source), ignore_patterns) if os.path.normcase(file[0]) != archive_path
+	entries: list[tuple[str, ZipInfo]] = [
+		found for found in list_entries(os.path.abspath(source), ignore_patterns) if os.path.normcase(found[0]) != archive_path
 	]
 	with (
 		super_open(destination, "wb") as target, ZipFile(target, "w") as zip,
-		bytes_progress(sum(size for _, _, size in files), f"Archiving '{os.path.basename(destination)}'") as bar,
+		bytes_progress(sum(entry.file_size for _, entry in entries), f"Archiving '{os.path.basename(destination)}'") as bar,
 	):
-		for path, name, size in files:
-			info: ZipInfo = ZipInfo(name)
-			info.compress_type = ZIP_DEFLATED
-			info.file_size = size
+		for path, entry in entries:
 			if override_time:
-				info.date_time = override_time
-			with open(path, "rb") as f, zip.open(info, "w") as entry:
+				entry.date_time = override_time
+			if entry.is_dir():
+				zip.open(entry, "w").close()
+				continue
+			with open(path, "rb") as f, zip.open(entry, "w") as content:
 				for chunk in read_chunks(f):
-					entry.write(chunk)
+					content.write(chunk)
 					bar.update(len(chunk))
 
 
-def list_files(folder: str, ignore_patterns: list[str], folder_name: str = "") -> Iterator[tuple[str, str, int]]:
-	""" Path, name in the archive and size of each file under a folder, in an order that depends on their names alone.
+def list_entries(folder: str, ignore_patterns: list[str], folder_name: str = "") -> Iterator[tuple[str, ZipInfo]]:
+	""" Path and entry of each file and empty folder under a folder, in an order that depends on their names alone.
 
 	Args:
 		folder_name: Name of the folder in the archive, with a slash at its end, empty for the source itself.
 	"""
 	with os.scandir(folder) as scanned:
-		entries: list[os.DirEntry[str]] = sorted(scanned, key=lambda entry: entry.name)
-	for entry in entries:
-		if entry.is_file() and not matches_any(f"{folder_name}{entry.name}", ignore_patterns):
-			yield entry.path, f"{folder_name}{entry.name}", entry.stat().st_size
-	for entry in entries:
-		if entry.is_dir(follow_symlinks=False) and not matches_any(entry.name, ignore_patterns):
-			yield from list_files(entry.path, ignore_patterns, f"{folder_name}{entry.name}/")
+		found: list[os.DirEntry[str]] = sorted(scanned, key=lambda entry: entry.name)
+	files = [entry for entry in found if entry.is_file() and not matches_any(f"{folder_name}{entry.name}", ignore_patterns)]
+	folders = [entry for entry in found if entry.is_dir(follow_symlinks=False) and not matches_any(entry.name, ignore_patterns)]
+	if folder_name and not files and not folders:
+		yield folder, zip_entry(os.stat(folder), folder_name)
+
+	for entry in files:
+		yield entry.path, zip_entry(entry.stat(), f"{folder_name}{entry.name}")
+	for entry in folders:
+		yield from list_entries(entry.path, ignore_patterns, f"{folder_name}{entry.name}/")
 
 
 def matches_any(path: str, patterns: list[str]) -> bool:
